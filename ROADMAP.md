@@ -7,7 +7,7 @@ The goal is a retro game on a modern screen: a cleaner look with the original fe
 
 - Remove blur, wrong sizes and faults.
 - Do not change shapes, colours, mood or haze. The PS2 game is the reference, not the PC version.
-- If the original game does not have a feature, keep it off by default. Corrections and the sharp HUD, menus and text are not new features.
+- From now on, keep each new feature off by default if the original game does not have it. The parts that are installed now stay on. Corrections and the sharp HUD, menus and text are not new features.
 - Keep the original textures of characters. Use only a higher render resolution and anti-aliasing to make them clearer. Do not upscale them.
 
 Test for each version: compare the old and the new recording of the same scene. If the new one feels like a different game, remove the change. A correction that brings back the PS2 look is permitted.
@@ -26,10 +26,14 @@ Test for each version: compare the old and the new recording of the same scene. 
 | 1.0.1 | Corrections only. Record the route again only if the picture changes. |
 
 ### Fixed route
-Make one recording of version 1.0 without mods. This is the baseline for all versions. Keep only SeparateSaves installed, because without it the game uses the launcher saves.
+Make one recording of version 1.0 without mods. This is the baseline for all versions.
+
+- Keep SeparateSaves and a loader for `.asi` files. Without them, the game uses the launcher saves.
+- Before you record, make sure that the game uses `GTA San Andreas 1.0 User Files`.
+- The baseline shows sharpness and faults. For colours, sky and light, compare with the PS2 game.
 
 This route is a proposal:
-1. Walk in Grove Street at dusk.
+1. Walk in Grove Street at dusk. Stay away from the mission marker, because it starts a cutscene.
 2. Drive on a freeway in daylight.
 3. Go through the city at night in the rain.
 4. Show the minimap and the weapon icons from near.
