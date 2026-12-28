@@ -26,16 +26,15 @@ F7 shows the road route to a target on the minimap while CJ drives. It has three
 `RoadGuide.ini`: `Key` is a Windows key code, as in `QuickSave.ini`. `Mode` keeps your last choice.
 
 ## CollectibleFinder
-F8 shows the collectibles that are near CJ on the minimap. It is off by default. An icon goes away when you finish the collectible.
+F8 shows on the large map how many collectibles are left in each district. It is off by default. The number is in the centre of the district and does not show the exact place, so you must still search. A number goes down when you finish a collectible.
 
-| Icon | Collectible |
+| Number | Collectible |
 |---|---|
-| Green | Gang tag that you did not paint |
-| Blue | Snapshot. Take a photo of it. |
-| Gold | Horseshoe |
-| White | Oyster |
+| Green | Gang tags that you did not paint |
+| Blue | Snapshots. Take a photo of each one. |
+| Gold | Horseshoes |
+| White | Oysters |
 
-A triangle that points up is above CJ. A triangle that points down is below CJ. A square is at the same height.
 `CollectibleFinder.ini`: `Key` is a Windows key code, as in `QuickSave.ini`. `Show` keeps your last choice.
 
 ## RestartMission

@@ -1,14 +1,19 @@
 #include <string.h>
 
-#include "CollectibleMarks.logic.h"
+#include <algorithm>
+#include <iterator>
+#include <string>
+#include <vector>
+
+#include "CollectibleDistricts.logic.h"
 #include "KeyPress.h"
 #include "game/Collectibles.h"
+#include "game/Districts.h"
+#include "game/LargeMap.h"
 #include "game/ScriptUpdate.h"
 #include "game/Text.h"
 
 using namespace SanAndreas10;
-
-const int IconSize = 1;
 
 static UpdateScripts originalUpdateScripts;
 
@@ -19,7 +24,7 @@ static char settingsPath[MAX_PATH];
 static Colour ColourOf(Collectible kind) {
   switch (kind) {
     case Collectible::GangTag:
-      return {54, 104, 44};
+      return {104, 176, 92};
     case Collectible::Snapshot:
       return {172, 203, 241};
     case Collectible::Horseshoe:
@@ -29,46 +34,60 @@ static Colour ColourOf(Collectible kind) {
   }
 }
 
-static IconShape ShapeFor(HeightMark mark) {
-  switch (mark) {
-    case HeightMark::Higher:
-      return IconShape::Higher;
-    case HeightMark::Lower:
-      return IconShape::Lower;
-    default:
-      return IconShape::SameHeight;
-  }
+static std::vector<DistrictArea> DistrictAreas() {
+  std::vector<DistrictArea> areas;
+  for (const DistrictData& district : Districts())
+    areas.push_back({district.name, (float)district.left,
+                     (float)district.bottom, (float)district.right,
+                     (float)district.top});
+
+  return areas;
 }
 
-static void DrawCollectible(Collectible kind, const Position& position,
-                            float playerHeight) {
-  ScreenPoint onMap = MinimapPoint(position.x, position.y);
-  if (!IsOnMinimap(onMap.x, onMap.y)) return;
-
-  IconShape shape = ShapeFor(HeightMarkFor(position.z, playerHeight));
-  DrawMinimapIcon(MinimapToScreen(onMap.x, onMap.y), IconSize, ColourOf(kind),
-                  shape);
-}
-
-static void DrawCollectibles() {
-  float playerHeight = PlayerPosition().z;
-  DrawingState plainDrawing;
+static std::vector<CollectiblePlace> RemainingCollectibles() {
+  std::vector<CollectiblePlace> places;
 
   for (const GangTagData& tag : GangTags()) {
     if (!IsTagFinished(tag.paint))
-      DrawCollectible(Collectible::GangTag, tag.position, playerHeight);
+      places.push_back({Collectible::GangTag, tag.position.x, tag.position.y});
   }
 
   for (const PickupData& pickup : Pickups()) {
     Collectible kind = CollectibleInPickup(pickup.model, pickup.type);
     if (kind != Collectible::None && !pickup.isWaiting)
-      DrawCollectible(kind, pickup.position, playerHeight);
+      places.push_back({kind, pickup.position.x, pickup.position.y});
+  }
+
+  return places;
+}
+
+static void DrawCount(const DistrictCount& count, NumberStyle& style) {
+  const float numberWidth = 12.0f;
+  int shownKinds =
+      CollectibleKinds - (int)std::count(std::begin(count.remaining),
+                                         std::end(count.remaining), 0);
+
+  ScreenPoint place = LargeMapToScreen(count.x, count.y);
+  place.x -= (shownKinds - 1) * numberWidth / 2 * ScreenUnit();
+
+  for (int kind = 0; kind < CollectibleKinds; kind++) {
+    if (!count.remaining[kind]) continue;
+
+    std::string number = std::to_string(count.remaining[kind]);
+    style.Print(place, number.c_str(), ColourOf((Collectible)kind));
+    place.x += numberWidth * ScreenUnit();
   }
 }
 
-static void __cdecl DrawIconsWithCollectibles() {
-  if (isShown && IsAlive() && !IsIndoors()) DrawCollectibles();
-  DrawOriginalMinimapIcons();
+static void __cdecl DrawIconsWithCounts() {
+  DrawOriginalMapIcons();
+  if (!isShown || !Player()) return;
+
+  DrawingState plainDrawing;
+  NumberStyle style;
+  for (const DistrictCount& count :
+       CountPerDistrict(DistrictAreas(), RemainingCollectibles()))
+    DrawCount(count, style);
 }
 
 static void ChangeShown() {
@@ -76,7 +95,8 @@ static void ChangeShown() {
 
   WritePrivateProfileStringA("CollectibleFinder", "Show", isShown ? "1" : "0",
                              settingsPath);
-  ShowHelp(isShown ? "Collectibles near you: on." : "Collectibles: off.");
+  ShowHelp(isShown ? "Collectibles on the large map: on."
+                   : "Collectibles on the large map: off.");
 }
 
 static void __cdecl UpdateScriptsAndShown() {
@@ -100,7 +120,7 @@ static void LoadSettings(HINSTANCE plugin) {
 BOOL WINAPI DllMain(HINSTANCE plugin, DWORD reason, LPVOID) {
   if (reason == DLL_PROCESS_ATTACH && IsRunning()) {
     LoadSettings(plugin);
-    if (HookMinimapIcons(&DrawIconsWithCollectibles))
+    if (HookLargeMapIcons(&DrawIconsWithCounts))
       HookScriptUpdate(&UpdateScriptsAndShown, originalUpdateScripts);
   }
 

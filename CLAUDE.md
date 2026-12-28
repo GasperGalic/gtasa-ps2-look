@@ -53,7 +53,7 @@ In this repository:
 | QuickSave | Ours. F5 opens the save menu when it is safe. Tested. |
 | RestartMission | Ours. F6 starts a failed story mission again. |
 | RoadGuide | Ours. F7 shows the road route on the minimap: off, your marker, or your marker and missions. |
-| CollectibleFinder | Ours. F8 shows near gang tags, snapshots, horseshoes and oysters on the minimap. Off by default. |
+| CollectibleFinder | Ours. F8 shows on the large map how many collectibles are left in each district, never the exact place. Off by default. |
 | SmoothTextOutline | Ours. Removes the steps in the outline of area names, clock and money. |
 | Sharp minimap, Sharp weapon icons, Sharp text, Sharp menus, Sharp moon, Sharp gang tags | Ours. Six folders in `modloader`, made by `tools/sharp-hud/build.py`. |
 | Sharp Los Santos | Ours. Optional trial, made by `tools/sharp-hud/sharpen_city.py`. The user can delete it. |
