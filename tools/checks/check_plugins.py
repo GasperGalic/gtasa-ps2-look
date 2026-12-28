@@ -73,7 +73,7 @@ def problems() -> Iterator[str]:
         yield from address_problems(name, path.read_text(encoding="utf-8"))
 
     plugins = {path.stem for path in PLUGINS.glob("*.cpp")}
-    tests = {path.stem for path in PLUGINS.glob("tests/*Test.cpp")}
+    tests = {path.stem for path in PLUGINS.glob("tests/*.cpp")}
     build = (PLUGINS / "build.bat").read_text(encoding="utf-8")
     yield from build_list_problems(plugins, tests, build)
 

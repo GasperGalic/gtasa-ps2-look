@@ -53,7 +53,7 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 - Each test protects one promise to the user or the player. The name of the test states the promise.
 - A `fix` PR for code has a test that fails without the fix. If that is not possible, write the reason in "Test".
 - Before you trust a new test, add a fault to the code and make sure that the test fails.
-- Put the decisions of a plugin in a `.logic.h` file, so that CI can test them without the game. Name each test file `<Name>Test.cpp`. A check makes sure that `plugin-1.0/build.bat` has each plugin and test.
+- Put the decisions of a plugin in a `.logic.h` file, so that CI can test them without the game. A check makes sure that `plugin-1.0/build.bat` has each plugin and test.
 - Do not write a test that only repeats the code. Do not use a coverage target.
 - Do not write automatic tests for the real game. Check it by hand, and write in the PR what you did not test.
 
