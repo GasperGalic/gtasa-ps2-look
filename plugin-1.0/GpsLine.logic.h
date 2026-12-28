@@ -38,24 +38,42 @@ inline Place NearestOnRoad(const Place& start, const Place& end,
           start.z + (end.z - start.z) * share};
 }
 
-inline FlatLine LineFrom(const Place& player, const std::vector<Place>& route) {
+inline size_t PieceAtHeight(const Place& player,
+                            const std::vector<Place>& route) {
   float shortest = std::numeric_limits<float>::infinity();
-  FlatPoint start = {};
-  size_t next = route.size();
+  size_t best = 0;
 
-  for (size_t i = 1; i < route.size(); i++) {
-    Place nearest = NearestOnRoad(route[i - 1], route[i], player);
+  for (size_t end = 1; end < route.size(); end++) {
+    Place nearest = NearestOnRoad(route[end - 1], route[end], player);
     float distance =
         DistanceWithHeight(FlatDistance(nearest, player), nearest.z - player.z);
     if (distance >= shortest) continue;
 
     shortest = distance;
-    start = {nearest.x, nearest.y};
-    next = i;
+    best = end;
   }
 
-  FlatLine line;
-  if (next < route.size()) line.push_back(start);
+  return best;
+}
+
+inline size_t PieceBelow(const Place& player, const std::vector<Place>& route,
+                         size_t end) {
+  auto distance = [&](size_t i) {
+    return FlatDistance(NearestOnRoad(route[i - 1], route[i], player), player);
+  };
+
+  while (end + 1 < route.size() && distance(end + 1) < distance(end)) end++;
+  while (end > 1 && distance(end - 1) < distance(end)) end--;
+  return end;
+}
+
+inline FlatLine LineFrom(const Place& player, const std::vector<Place>& route) {
+  if (route.size() < 2) return {};
+
+  size_t next = PieceBelow(player, route, PieceAtHeight(player, route));
+  Place start = NearestOnRoad(route[next - 1], route[next], player);
+
+  FlatLine line = {{start.x, start.y}};
   for (size_t i = next; i < route.size(); i++)
     line.push_back({route[i].x, route[i].y});
   return line;

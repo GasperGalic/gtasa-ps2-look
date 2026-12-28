@@ -94,9 +94,19 @@ static bool TestLineKeepsLoop() {
 }
 
 static bool TestLineDuringJump() {
-  std::vector<Place> hill = {{0, 0, 30}, {25, 0, 20}, {100, 0, 0}};
-  return Expect(StartsAt({26, 0, 31}, hill, {26, 0}, 2),
-                "the line stays below a vehicle that jumps");
+  std::vector<Place> down = {{0, 0, 30}, {25, 0, 20}, {100, 0, 0}};
+  std::vector<Place> up = {{0, 0, 0}, {75, 0, 20}, {100, 0, 30}};
+
+  for (float jump = 1; jump <= 15; jump++)
+    for (float x = 26; x < 75; x++) {
+      float heightDown = 20 - (x - 25) * 20 / 75 + jump;
+      float heightUp = x * 20 / 75 + jump;
+
+      if (!StartsAt({x, 0, heightDown}, down, {x, 0}, 2) ||
+          !StartsAt({x, 0, heightUp}, up, {x, 0}, 3))
+        return Expect(false, "the line stays below a vehicle that jumps");
+    }
+  return true;
 }
 
 static bool TestLineSkipsParallelRoad() {
