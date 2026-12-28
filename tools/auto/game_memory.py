@@ -20,6 +20,8 @@ CAMERA_ANGLE, CAMERA_HEIGHT = 0xB6F258, 0xB6F248
 MAP_CACHE_USED, MAP_CACHE_LIMIT = 0x8E4CB4, 0x8A5A80
 MENU_OPEN, MENU_PAGE, MENU_ITEM = 0xBA67A4, 0xBA68A5, 0xBA679C
 MATRIX, POSITION, SPEED, MODEL = 0x14, 0x30, 0x44, 0x22
+MONEY, HEALTH, ENTITY_AREA = 0xB7CE50, 0x540, 0x2F
+MISSION_START_OFFSET, MISSION_START_CODE = 0xF3D6, b"\x17\x04\x04"
 SCRIPT_LIMIT = 200
 
 
@@ -76,6 +78,22 @@ class Game(ProcessMemory):
     def area(self) -> int:
         return self.number(AREA)
 
+    def enter_area(self, area: int) -> None:
+        self.write(AREA, area.to_bytes(4, "little"))
+        self.write(self.player() + ENTITY_AREA, bytes([area]))
+
+    def money(self) -> int:
+        return self.number(MONEY)
+
+    def set_money(self, money: int) -> None:
+        self.write(MONEY, (money % 2**32).to_bytes(4, "little"))
+
+    def set_health(self, health: float) -> None:
+        self.write_floats(self.player() + HEALTH, health)
+
+    def is_cutscene_playing(self) -> bool:
+        return self.number(CUTSCENE_PLAYING, 1) != 0
+
     def is_menu_open(self) -> bool:
         return self.number(MENU_OPEN, 1) != 0
 
@@ -84,7 +102,7 @@ class Game(ProcessMemory):
 
     def has_control(self) -> bool:
         locked = self.number(CONTROL_LOCK, 2)
-        return not locked and not self.number(CUTSCENE_PLAYING, 1)
+        return not locked and not self.is_cutscene_playing()
 
     def script_space(self) -> int:
         code = MISSION_CHECK
@@ -97,6 +115,16 @@ class Game(ProcessMemory):
     def mission_flag(self) -> int:
         offset = self.number(MISSION_FLAG_OFFSET)
         return self.number(self.script_space() + offset) if offset else 0
+
+    def change_next_mission(self, mission: int) -> int:
+        start = self.script_space() + MISSION_START_OFFSET
+        size = len(MISSION_START_CODE)
+        if self.read(start, size) != MISSION_START_CODE:
+            raise OSError("The script does not start a mission here.")
+
+        previous = self.number(start + size, 1)
+        self.write(start + size, bytes([mission]))
+        return previous
 
     def scripts(self) -> Iterator[Script]:
         script = self.number(FIRST_SCRIPT)
