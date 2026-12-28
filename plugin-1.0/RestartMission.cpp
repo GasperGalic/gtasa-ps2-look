@@ -1,10 +1,12 @@
 #include "KeyPress.h"
 #include "RestartOffer.logic.h"
+#include "WeaponReturn.logic.h"
 #include "game/Mission.h"
 #include "game/Script.h"
 #include "game/ScriptUpdate.h"
 #include "game/State.h"
 #include "game/Text.h"
+#include "game/Weapons.h"
 
 using namespace SanAndreas10;
 
@@ -13,6 +15,23 @@ static KeyPress restartKey(VK_F6);
 static RestartOffer offer;
 static int startedMission;
 static Position missionStart;
+static WeaponSlots weaponsAtStart;
+
+static WeaponSlots CurrentWeapons() {
+  WeaponSlots slots;
+  for (const HeldWeapon& held : PlayerWeapons())
+    slots.push_back({held.type, held.ammo});
+
+  return slots;
+}
+
+static void RestartWithWeapons() {
+  std::vector<HeldWeapon> returned;
+  for (const Weapon& weapon : WeaponsToReturn(weaponsAtStart, CurrentWeapons()))
+    returned.push_back({weapon.type, weapon.ammo});
+
+  StartMissionAt(startedMission, missionStart, returned);
+}
 
 static bool CanRestart() {
   return IsAlive() && !IsIndoors() && !IsMenuOpen() && !IsCutscenePlaying() &&
@@ -27,6 +46,7 @@ static void __cdecl RememberMissionStart() {
   if (canStartAgain) {
     startedMission = RequestedMission();
     missionStart = PlayerPosition();
+    weaponsAtStart = CurrentWeapons();
   }
 
   offer.MissionStarted(canStartAgain);
@@ -44,7 +64,7 @@ static void __cdecl UpdateScriptsAndOfferRestart() {
       ShowHelp("Press F6 to start the mission again.");
       break;
     case RestartOffer::Restart:
-      StartMissionAt(startedMission, missionStart);
+      RestartWithWeapons();
       break;
     default:
       break;
