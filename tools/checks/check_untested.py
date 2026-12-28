@@ -11,12 +11,8 @@ from game_tests import Situation, current_situations
 
 LABEL = "not tested"
 TEST_SECTION = "## Test"
-UNTESTED = re.compile(
-    r"(?:\b(?:not|never|cannot)|n['\u2019]t)\s+(?:\w+\s+){0,2}test(?:ed)?\b"
-    r"|\buntested\b",
-    re.IGNORECASE,
-)
-NOTHING = re.compile(r"\W*(?:not tested|untested)\W+nothing\W*", re.IGNORECASE)
+NOT_TESTED = re.compile(r"\W*not tested\W+(.*)", re.IGNORECASE)
+NOTHING = re.compile(r"(?:nothing|none)\W*", re.IGNORECASE)
 ISSUE = re.compile(r"#(\d+)\b")
 CLOSED_ISSUE = re.compile(
     r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+"
@@ -59,12 +55,9 @@ def test_lines(body: str) -> list[str]:
     return lines[lines.index(TEST_SECTION) + 1 :]
 
 
-def untested_lines(body: str) -> list[str]:
-    return [
-        line
-        for line in test_lines(body)
-        if UNTESTED.search(line) and not NOTHING.fullmatch(line)
-    ]
+def not_tested_items(body: str) -> list[str]:
+    found = map(NOT_TESTED.fullmatch, test_lines(body))
+    return [item[1] for item in found if item]
 
 
 def issues_in(text: str) -> set[int]:
@@ -72,9 +65,16 @@ def issues_in(text: str) -> set[int]:
 
 
 def description_problems(body: str, open_issues: set[int]) -> Iterator[str]:
-    for line in untested_lines(body):
-        if not issues_in(line) & open_issues:
-            yield f'Add an open issue with the label "{LABEL}": {line}'
+    items = not_tested_items(body)
+    if not items:
+        yield (
+            f'Add one line to "{TEST_SECTION}": "- Not tested: nothing." '
+            'or "- Not tested: the part (#issue)."'
+        )
+
+    for item in items:
+        if not NOTHING.fullmatch(item) and not issues_in(item) & open_issues:
+            yield f'Add an open issue with the label "{LABEL}": {item}'
 
 
 def closing_problems(text: str, needed: set[int]) -> Iterator[str]:
@@ -92,8 +92,8 @@ def main() -> int:
 
     situations = current_situations()
     needed = {s.issue for s in situations if s.issue is not None}
-    needed |= issues_in("\n".join(untested_lines(body)))
     open_issues = open_untested_issues(os.environ["GITHUB_REPOSITORY"])
+    needed |= issues_in("\n".join(not_tested_items(body))) & open_issues
 
     found = [
         *list_issue_problems(situations, open_issues),

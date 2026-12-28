@@ -46,8 +46,9 @@ One or two sentences.
 
 ## Test
 - The test and its result.
+- Not tested: nothing.
 ```
-Use a maximum of five short items in "Test". If a part is not tested, the last item names the part and its open issue. See "Game tests".
+Use a maximum of five short items in "Test". The last item is always one line: `- Not tested: nothing.` or `- Not tested: the part (#issue).` See "Game tests".
 
 ## Tests
 - Each test protects one promise to the user or the player. The name of the test states the promise.

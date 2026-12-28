@@ -407,15 +407,14 @@ class CheckUntestedTest(unittest.TestCase):
 
     def test_description_needs_an_open_issue(self) -> None:
         for body, accepted in (
-            ("- The save loads.", True),
-            ("- Not tested: the jet (#60).", True),
             ("- Not tested: nothing.", True),
+            ("- Not tested: the jet (#60).", True),
+            ("- **Not tested:** the jet (#60).", True),
+            ("- The save loads.", False),
             ("- Not tested: the jet.", False),
-            ("- **Untested:** the jet (#59).", False),
-            ("- I did not test the jet.", False),
-            ("- I didn't test the jet.", False),
-            ("- The jet cannot be tested.", False),
-            ("- The jet was not yet tested.", False),
+            ("- Not tested: the jet (#59).", False),
+            ("- Not tested:\n  - the jet (#60)", False),
+            ("- Not tested: nothing in the air.", False),
         ):
             with self.subTest(body):
                 text = f"## What\nStop if not tested.\n## Test\n{body}"
