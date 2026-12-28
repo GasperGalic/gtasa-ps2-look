@@ -107,6 +107,18 @@ static bool IsWrongWay(const RoadMap& map, float fromX, float toX) {
   return false;
 }
 
+static bool HasTwoWayRoad(const RoadMap& map, float firstX, float secondX) {
+  int legalDirections = 0;
+  for (const RoadPoint& point : map)
+    for (const Road& road : point.roads) {
+      float endX = map[road.end].x;
+      bool joinsBoth = (point.x == firstX && endX == secondX) ||
+                       (point.x == secondX && endX == firstX);
+      if (joinsBoth && !road.isWrongWay) legalDirections++;
+    }
+  return legalDirections == 2;
+}
+
 static bool TestRoadMap() {
   RoadFiles files;
   bool areRead = files.Add(FirstArea()) && files.Add(SecondArea());
@@ -121,9 +133,20 @@ static bool TestRoadMap() {
   bool keepsOneWay =
       Expect(!IsWrongWay(map, -100.5f, 0) && IsWrongWay(map, 0, -100.5f),
              "a one-way road has one legal direction");
-  bool joinsAreas = Expect(!IsWrongWay(map, 0, 100) && !IsWrongWay(map, 100, 0),
-                           "a two-way road joins two files");
+  bool joinsAreas =
+      Expect(HasTwoWayRoad(map, 0, 100), "a two-way road joins two files");
   return hasMainRoads && keepsOneWay && joinsAreas;
+}
+
+static bool TestRepeatedFile() {
+  RoadFiles files;
+  bool areRead = files.Add(FirstArea()) && files.Add(FirstArea()) &&
+                 files.Add(SecondArea());
+  if (!Expect(areRead, "a repeated file is read")) return false;
+
+  RoadMap map = files.Build();
+  bool isSameMap = map.size() == 3 && HasTwoWayRoad(map, 0, 100);
+  return Expect(isSameMap, "a repeated file does not change the roads");
 }
 
 static bool TestRoadToRemovedPoint() {
@@ -153,12 +176,19 @@ static bool TestDamagedFiles() {
 
   Bytes tooManyLinks = file;
   tooManyLinks[sizeof(int) * 5 + 16] = 200;
-  return Expect(!RoadFiles().Add(tooManyLinks), "a wrong link is refused");
+  if (!Expect(!RoadFiles().Add(tooManyLinks), "a wrong link is refused"))
+    return false;
+
+  const unsigned int impossibleCount = 1u << 30;
+  Bytes tooManyPoints(file.size(), 0);
+  memcpy(tooManyPoints.data(), &impossibleCount, sizeof impossibleCount);
+  return Expect(!RoadFiles().Add(tooManyPoints),
+                "an impossible number of points is refused");
 }
 
 int main() {
   if (!TestRoadMap() || !TestRoadToRemovedPoint()) return 1;
-  if (!TestDamagedFiles()) return 1;
+  if (!TestRepeatedFile() || !TestDamagedFiles()) return 1;
 
   printf("Road files: all promises are true\n");
   return 0;
