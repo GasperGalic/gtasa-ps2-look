@@ -70,6 +70,8 @@ Nothing that is not tested goes into a release. `game-tests/` has one list of si
 
 The list `whole-game` is only necessary before a release.
 
+Before you merge a PR that changes a plugin or a picture tool, merge the newest `main` into it and wait for the checks. Two PRs that pass alone can make the results of a list old together. If this happens on `main`, record the situations again with step 2 or 3.
+
 ## Before a commit
 1. Make sure that there are no third-party mod files or secrets. The checks find only the usual file types.
 2. Put one topic in each commit.
