@@ -62,19 +62,19 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 2. Put one topic in each commit.
 
 ## Review and merge
-1. Make a branch and a PR for each change. Do not push directly to `main`. Open the PR as a draft, because the workflows do not run on a draft.
+1. Make a branch and a PR for each change. Do not push directly to `main`. Open the PR as a draft. The workflows also run on a draft, so push early.
 2. Run the `code-review` skill at the `medium` level on each PR.
 3. If the review finds problems, submit a GitHub review with one comment on each line that has a problem. Use the `COMMENT` event, because GitHub does not let an author request changes on their own PR.
 4. Tell the user in the chat: the PR link, the problems, and that the PR is ready for them to look at.
-5. Correct the real problems, then review the PR again. Put all corrections in one push, because each push starts the workflows again.
+5. Correct the real problems, then review the PR again.
 6. Resolve each review comment after its correction is pushed.
 7. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
-8. Mark the PR as ready for review, which starts the workflows. Wait for them: `gh pr checks <number> --watch`. Correct each failure. A draft has skipped checks, so make sure that each check shows "pass" and not "skipping". This includes "Build the plugins" if plugin code changed. GitHub does not block a merge with failed checks in this repository, so never merge with one.
+8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure. GitHub does not block a merge with failed checks in this repository, so never merge with one.
 9. If the risk is low and the first review found no problems, use a squash merge and delete the branch.
 10. If the review found problems, or the risk is medium or high, keep the PR open until the user approves it.
 11. For each open PR, tell the user if they must look at it, and why.
 
-Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command. A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until all review comments are resolved and the risk label is there.
+Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until all review comments are resolved and the risk label is there.
 
 Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --input review.json`:
 ```
@@ -86,6 +86,13 @@ Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --inp
 | Low | Documents, tools, or pictures that were checked in the game. Easy to undo. |
 | Medium | Plugin code, or settings that change how the game runs. |
 | High | Changes that can damage saves, the game exe or files of the user. |
+
+## Plugins from GitHub
+1. Merge `main` into the branch.
+2. Push with `git push --no-verify`. The check "Plugins" fails until step 4, because the plugins are old. Use `--no-verify` only here.
+3. Download `built-plugins` from the "Plugin build" run.
+4. Copy only the `.asi` files whose `.cpp` file or included headers changed. For example, `QuickSave`, `RestartMission` and `RoadGuide` share `KeyPress.h`. If `build.bat` changed, copy all of them. The other files come from a different compiler and are not tested.
+5. Run `python tools/checks/check_plugins.py --record`, commit the plugins and `build-record.json`, and push.
 
 ## Risk comment
 For a low risk, write only the first line: `Risk: low. One sentence with the reason.` For a medium or high risk, use this structure in short and simple STE:

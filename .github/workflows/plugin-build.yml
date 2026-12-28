@@ -2,24 +2,19 @@ name: Plugin build
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - plugin-*/**.cpp
-      - plugin-*/**.h
-      - plugin-*/build.bat
-      - .github/workflows/plugin-build.yml
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
   group: plugin-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     name: Build the plugins
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -31,3 +26,11 @@ jobs:
         if: ${{ !cancelled() }}
         shell: cmd
         run: call plugin-launcher\build.bat
+      - name: Keep the built plugins
+        uses: actions/upload-artifact@v7
+        with:
+          name: built-plugins
+          path: |
+            plugin-1.0/*.asi
+            plugin-launcher/*.asi
+          if-no-files-found: error
