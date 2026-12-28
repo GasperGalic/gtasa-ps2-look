@@ -11,7 +11,8 @@ DOMAINS = "save|memory|graphics|tools|docs|repo"
 TITLE = re.compile(rf"({TYPES})\(({DOMAINS})\): \S.*[^.\s]")
 BRANCH = re.compile(rf"({TYPES})/({DOMAINS})/[a-z0-9]+(-[a-z0-9]+)*")
 MAXIMUM_TITLE = 72
-EMAIL_IN_LINE = re.compile(r"^[\w -]+-by:.*<([^<>\s]+)>", re.M | re.I)
+PERSON_LINE = re.compile(r"^[\w -]+-by:.*", re.MULTILINE | re.IGNORECASE)
+EMAIL = re.compile(r"[^\s<>,;:]+@[^\s<>,;:]+")
 IDENTITY_EMAIL = re.compile(r"<([^<>]*)>")
 PUBLIC_EMAIL = re.compile(
     r".+@users\.noreply\.github\.com|noreply@github\.com", re.IGNORECASE
@@ -61,7 +62,7 @@ def attribution_problems(texts: Iterable[str]) -> Iterator[str]:
 
 
 def emails_in(text: str) -> list[str]:
-    return EMAIL_IN_LINE.findall(text)
+    return EMAIL.findall("\n".join(PERSON_LINE.findall(text)))
 
 
 def email_problems(emails: Iterable[str]) -> Iterator[str]:

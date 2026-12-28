@@ -22,9 +22,9 @@ LINT_EXCEPTIONS = {"tools/launcher/*"}
 TYPE_EXCEPTIONS = {"mypy-potrace"}
 FORBIDDEN_NAMES = {"dis.txt", "settings.local.json", ".env"}
 PERSONAL_FOLDER = re.compile(
-    rb"(?:\b[a-z]:[\\/]+(?:users|documents and settings)[\\/]+"
-    rb"|(?<![\w.])(?:/mnt)?(?:/[a-z])?/(?:users|home)/)"
-    rb"(?!public\b)[\w.\x80-\xff-]",
+    rb"(?:[a-z]:[\\/]+(?:users|documents and settings)[\\/]+"
+    rb"|(?:(?<![\w.])|-[il])(?:/mnt|/cygdrive)?(?:/[a-z])?/(?:users|home)/)"
+    rb"(?!public(?:[\\/\s\"']|$))[\w.\x80-\xff-]",
     re.IGNORECASE,
 )
 
@@ -57,7 +57,7 @@ def without_utf16(content: bytes) -> bytes:
 
 
 def personal_folder_problems(path: Path, content: bytes) -> Iterator[str]:
-    lines = without_utf16(content).split(b"\n")
+    lines = without_utf16(content).replace(b"\0", b"").split(b"\n")
     for number, line in enumerate(lines, 1):
         if PERSONAL_FOLDER.search(line):
             yield f"{path}:{number} shows the folder of a person. Remove it."

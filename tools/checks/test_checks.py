@@ -109,6 +109,10 @@ class CheckFilesTest(unittest.TestCase):
             f"see /home/{name}/games",
             f"/c/Users/{name}",
             f"/mnt/c/Users/{name}",
+            f"/cygdrive/c/Users/{name}",
+            f"-I/home/{name}",
+            f"-IC:/Users/{name}",
+            f"C:/Users/public-{name}",
             f"C:/Users/{accented}",
         )
         for text in paths:
@@ -118,10 +122,20 @@ class CheckFilesTest(unittest.TestCase):
                     found = personal_folder_problems(Path("a"), content)
                     self.assertTrue(list(found))
 
-        for text in (r"C:\Games\GTASA", "https://example.com/users/a", "/home"):
+        for text in (
+            r"C:\Games\GTASA",
+            "C:/Users/Public/a",
+            "https://example.com/users/a",
+            "/home",
+        ):
             with self.subTest(text):
                 found = personal_folder_problems(Path("a"), text.encode())
                 self.assertFalse(list(found))
+
+    def test_personal_folder_in_plugin(self) -> None:
+        wide_text = "C:/Users/Someone".encode("utf-16-le")
+        found = personal_folder_problems(Path("a.asi"), b"MZ\x01" + wide_text)
+        self.assertTrue(list(found))
 
     def test_forbidden_files(self) -> None:
         self.assertTrue(is_forbidden(Path("models/hud.txd")))
@@ -192,6 +206,9 @@ class CheckPullRequestTest(unittest.TestCase):
         message = "Title\n\nSigned-off-by: A <a@example.com>"
         self.assertEqual(emails_in(message), ["a@example.com"])
         self.assertFalse(emails_in("Write to <a@example.com>"))
+
+        two = "Reported-by: a@example.com, B <b@example.com>"
+        self.assertEqual(emails_in(two), ["a@example.com", "b@example.com"])
 
     def test_commit_message(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
