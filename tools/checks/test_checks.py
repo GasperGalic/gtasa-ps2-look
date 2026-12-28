@@ -100,7 +100,7 @@ class CheckFilesTest(unittest.TestCase):
         self.assertTrue(list(type_exception_problems("[mypy-a]\n")))
 
     def test_personal_folders(self) -> None:
-        name, accented = "Someone", "\u017dan"
+        name, accented, public = "Someone", "\u017dan", "public"
         paths = (
             rf"C:\Users\{name}\Games",
             rf"c:\\Users\\{name}",
@@ -112,7 +112,7 @@ class CheckFilesTest(unittest.TestCase):
             f"/cygdrive/c/Users/{name}",
             f"-I/home/{name}",
             f"-IC:/Users/{name}",
-            f"C:/Users/public-{name}",
+            f"C:/Users/{public}-{name}",
             f"C:/Users/{accented}",
         )
         for text in paths:
@@ -133,7 +133,8 @@ class CheckFilesTest(unittest.TestCase):
                 self.assertFalse(list(found))
 
     def test_personal_folder_in_plugin(self) -> None:
-        wide_text = "C:/Users/Someone".encode("utf-16-le")
+        name = "Someone"
+        wide_text = f"C:/Users/{name}".encode("utf-16-le")
         found = personal_folder_problems(Path("a.asi"), b"MZ\x01" + wide_text)
         self.assertTrue(list(found))
 
