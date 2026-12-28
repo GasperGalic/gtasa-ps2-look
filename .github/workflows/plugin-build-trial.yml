@@ -1,0 +1,34 @@
+name: Plugin build trial
+
+on:
+  push:
+    branches: [chore/repo/plugin-build-trial]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: main, ref: main }
+          - { name: pr16, ref: fix/save/forget-restart-offer }
+          - { name: pr17, ref: fix/graphics/check-road-files }
+          - { name: pr18, ref: fix/graphics/keep-route-loop }
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref }}
+      - shell: cmd
+        run: call plugin-1.0\build.bat
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          retention-days: 1
+          path: |
+            plugin-1.0/*.asi
+            plugin-1.0/build-record.json
