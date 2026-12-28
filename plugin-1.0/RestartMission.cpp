@@ -36,8 +36,8 @@ static void __cdecl RememberMissionStart() {
 static void __cdecl UpdateScriptsAndOfferRestart() {
   originalUpdateScripts();
 
-  GameMoment now = {FrameNumber(), GameTime(), IsMissionFailedShown(),
-                    CanRestart(), restartKey.WasJustPressed()};
+  GameMoment now = {FrameNumber(), GameTime(),   IsMissionFailedShown(),
+                    IsArrested(),  CanRestart(), restartKey.WasJustPressed()};
 
   switch (offer.Update(now)) {
     case RestartOffer::ShowMessage:
