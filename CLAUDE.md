@@ -33,6 +33,7 @@ In this repository:
 - `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder). Game addresses are only in `plugin-1.0/game/`.
 - `plugin-launcher/`: ClassicWide, for the launcher version only
 - `tools/sharp-hud/`: makes the sharp minimap, icons, text, moon, gang tags, menu and loading pictures from the game's own files
+- `game-tests/`: the situations to test in the game and their results. A release needs all of them.
 - `tools/checks/`: `verify.py` and its checks. The git hooks and the workflows use them.
 - `tools/auto/`: scripts that drive and measure the running 1.0 game. `tools/launcher/` is for the launcher version. `tools/shared/` is for both.
 - `README.md`: setup and settings for users
@@ -69,7 +70,7 @@ In this repository:
 - `tools/auto/launch_game.ps1` starts the game and accepts the display dialog. Add `-Keys "m:-3000,-3000 w:1"`, then run `tools.auto.start_new_game`.
 
 ## Testing rules
-- Change one thing at a time and test in the game before calling it done.
+- Change one thing at a time and test in the game before calling it done. Record the results in `game-tests/`.
 - Check the game isn't already running; the user may be playing. Only close a game you started.
 - The game pauses without focus, so tell the user before long tests.
 - Never force a save during a mission: that save crashes on load, even without mods.

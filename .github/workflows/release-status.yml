@@ -1,0 +1,32 @@
+name: Release status
+
+on:
+  push:
+    branches: [main]
+  issues:
+    types: [labeled, unlabeled, closed, reopened, deleted]
+
+permissions:
+  contents: read
+  issues: read
+  statuses: write
+
+concurrency:
+  group: release-status
+  cancel-in-progress: true
+
+jobs:
+  report:
+    name: Report the untested parts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python tools/checks/check_release.py --report
+        env:
+          GH_TOKEN: ${{ github.token }}

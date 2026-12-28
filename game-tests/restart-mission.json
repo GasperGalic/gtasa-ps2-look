@@ -1,0 +1,35 @@
+{
+  "files": [
+    "plugin-1.0/RestartMission.asi"
+  ],
+  "situations": {
+    "F6 starts the mission again after it fails while CJ is alive": {
+      "untested_issue": 58
+    },
+    "F6 starts the mission again after a death": {
+      "passed_version": "07bc00e1f527e385",
+      "proof": 10
+    },
+    "F6 starts the mission again after an arrest": {
+      "untested_issue": 58
+    },
+    "F6 works when CJ is in a vehicle": {
+      "untested_issue": 58
+    },
+    "F6 does nothing after 30 seconds": {
+      "untested_issue": 58
+    },
+    "F6 does nothing after a load of an earlier save": {
+      "untested_issue": 58
+    },
+    "F6 does nothing after a load of a later save": {
+      "untested_issue": 58
+    },
+    "F6 works for a mission in San Fierro and in Las Venturas": {
+      "untested_issue": 58
+    },
+    "A restarted mission runs to its end, and a save after it loads": {
+      "untested_issue": 58
+    }
+  }
+}
