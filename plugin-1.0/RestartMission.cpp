@@ -1,3 +1,6 @@
+#include <math.h>
+
+#include "ConditionReturn.logic.h"
 #include "KeyPress.h"
 #include "RestartOffer.logic.h"
 #include "WeaponReturn.logic.h"
@@ -16,6 +19,7 @@ static RestartOffer offer;
 static int startedMission;
 static Position missionStart;
 static WeaponSlots weaponsAtStart;
+static Condition conditionAtStart;
 
 static WeaponSlots CurrentWeapons() {
   WeaponSlots slots;
@@ -25,12 +29,20 @@ static WeaponSlots CurrentWeapons() {
   return slots;
 }
 
-static void RestartWithWeapons() {
+static Condition CurrentCondition() {
+  return {(int)ceilf(PlayerHealth()), (int)ceilf(PlayerArmour())};
+}
+
+static void RestartAsBefore() {
   std::vector<HeldWeapon> returned;
   for (const Weapon& weapon : WeaponsToReturn(weaponsAtStart, CurrentWeapons()))
     returned.push_back({weapon.type, weapon.ammo});
 
-  StartMissionAt(startedMission, missionStart, returned);
+  ConditionToReturn condition =
+      ConditionFor(conditionAtStart, CurrentCondition());
+
+  StartMissionAgain({startedMission, missionStart, returned, condition.health,
+                     condition.addedArmour});
 }
 
 static bool CanRestart() {
@@ -47,6 +59,7 @@ static void __cdecl RememberMissionStart() {
     startedMission = RequestedMission();
     missionStart = PlayerPosition();
     weaponsAtStart = CurrentWeapons();
+    conditionAtStart = CurrentCondition();
   }
 
   offer.MissionStarted(canStartAgain);
@@ -64,7 +77,7 @@ static void __cdecl UpdateScriptsAndOfferRestart() {
       ShowHelp("Press F6 to start the mission again.");
       break;
     case RestartOffer::Restart:
-      RestartWithWeapons();
+      RestartAsBefore();
       break;
     default:
       break;

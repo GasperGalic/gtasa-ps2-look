@@ -75,6 +75,18 @@ class GameScript {
     Word((short)model);
   }
 
+  void SetHealth(int health) {
+    Command(0x0223);
+    Variable(CharacterVariable);
+    Integer(health);
+  }
+
+  void AddArmour(int armour) {
+    Command(0x035F);
+    Variable(CharacterVariable);
+    Integer(armour);
+  }
+
   void LoadScene(const Position& position) {
     Command(0x03CB);
     Coordinates(position);
@@ -126,12 +138,19 @@ class GameScript {
   }
 };
 
-inline void StartMissionAt(int mission, const Position& start,
-                           const std::vector<HeldWeapon>& weapons) {
+struct MissionStart {
+  int mission;
+  Position position;
+  std::vector<HeldWeapon> weapons;
+  int health;
+  int addedArmour;
+};
+
+inline void StartMissionAgain(const MissionStart& start) {
   const short fadeTime = 500, waitTime = 700;
   const float standingHeight = 1.0f;
 
-  Position feet = start;
+  Position feet = start.position;
   feet.z -= standingHeight;
 
   GameScript script;
@@ -147,9 +166,12 @@ inline void StartMissionAt(int mission, const Position& start,
     script.PlacePlayer(feet);
 
   script.StopPlayerActions();
-  for (const HeldWeapon& weapon : weapons) script.GiveWeapon(weapon);
-  script.LoadScene(start);
-  script.StartMission(mission);
+  for (const HeldWeapon& weapon : start.weapons) script.GiveWeapon(weapon);
+  script.SetHealth(start.health);
+  if (start.addedArmour > 0) script.AddArmour(start.addedArmour);
+
+  script.LoadScene(start.position);
+  script.StartMission(start.mission);
 
   script.Run();
 }

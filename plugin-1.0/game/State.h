@@ -8,6 +8,8 @@ struct Position {
 
 inline DWORD Player() { return At<DWORD>(0xB6F5F0); }
 inline bool IsAlive() { return Player() && At<float>(Player() + 0x540) > 0.0f; }
+inline float PlayerHealth() { return At<float>(Player() + 0x540); }
+inline float PlayerArmour() { return At<float>(Player() + 0x548); }
 inline bool IsArrested() { return At<BYTE>(0xB7CD98 + 0xDC) == 2; }
 inline bool IsOnGround() { return At<DWORD>(Player() + 0x46C) & 1; }
 inline bool IsInVehicle() { return At<DWORD>(0xBA18FC) != 0; }
