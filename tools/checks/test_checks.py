@@ -413,6 +413,7 @@ class CheckUntestedTest(unittest.TestCase):
             ("- The save loads.", False),
             ("- Not tested: the jet.", False),
             ("- Not tested: the jet (#59).", False),
+            ("- Not tested: the jet (#59), the boat (#60).", False),
             ("- Not tested:\n  - the jet (#60)", False),
             ("- Not tested: nothing in the air.", False),
         ):

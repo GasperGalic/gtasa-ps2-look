@@ -73,8 +73,12 @@ def description_problems(body: str, open_issues: set[int]) -> Iterator[str]:
         )
 
     for item in items:
-        if not NOTHING.fullmatch(item) and not issues_in(item) & open_issues:
-            yield f'Add an open issue with the label "{LABEL}": {item}'
+        if NOTHING.fullmatch(item):
+            continue
+
+        issues = issues_in(item)
+        if not issues or issues - open_issues:
+            yield f'Use only open issues with the label "{LABEL}": {item}'
 
 
 def closing_problems(text: str, needed: set[int]) -> Iterator[str]:
