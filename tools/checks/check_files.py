@@ -1,3 +1,4 @@
+import codecs
 import configparser
 import re
 import subprocess
@@ -22,7 +23,8 @@ TYPE_EXCEPTIONS = {"mypy-potrace"}
 FORBIDDEN_NAMES = {"dis.txt", "settings.local.json", ".env"}
 PERSONAL_FOLDER = re.compile(
     rb"(?:\b[a-z]:[\\/]+(?:users|documents and settings)[\\/]+"
-    rb"|(?<![\w.])/(?:users|home)/)(?!public\b)[\w.-]",
+    rb"|(?<![\w.])(?:/mnt)?(?:/[a-z])?/(?:users|home)/)"
+    rb"(?!public\b)[\w.\x80-\xff-]",
     re.IGNORECASE,
 )
 
@@ -48,8 +50,15 @@ def is_forbidden(path: Path) -> bool:
     )
 
 
+def without_utf16(content: bytes) -> bytes:
+    if content.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return content.decode("utf-16", errors="replace").encode()
+    return content
+
+
 def personal_folder_problems(path: Path, content: bytes) -> Iterator[str]:
-    for number, line in enumerate(content.split(b"\n"), 1):
+    lines = without_utf16(content).split(b"\n")
+    for number, line in enumerate(lines, 1):
         if PERSONAL_FOLDER.search(line):
             yield f"{path}:{number} shows the folder of a person. Remove it."
 
@@ -74,6 +83,9 @@ def problems() -> Iterator[str]:
     for path in map(Path, filter(None, listing.split("\0"))):
         if is_forbidden(path):
             yield f"{path} must not be in the repository."
+
+        if not path.is_file():
+            continue
 
         content = path.read_bytes()
         yield from personal_folder_problems(path, content)

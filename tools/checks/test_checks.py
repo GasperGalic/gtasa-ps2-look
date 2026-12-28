@@ -18,6 +18,7 @@ from check_pull_request import (
     body_problems,
     check_commit_message,
     email_problems,
+    emails_in,
     title_problems,
 )
 from check_versions import include_problems, shared_address_problems
@@ -99,18 +100,23 @@ class CheckFilesTest(unittest.TestCase):
         self.assertTrue(list(type_exception_problems("[mypy-a]\n")))
 
     def test_personal_folders(self) -> None:
-        name = "Someone"
+        name, accented = "Someone", "\u017dan"
         paths = (
             rf"C:\Users\{name}\Games",
             rf"c:\\Users\\{name}",
             f"C:/Users/{name}/Games",
             f"/Users/{name}/games",
             f"see /home/{name}/games",
+            f"/c/Users/{name}",
+            f"/mnt/c/Users/{name}",
+            f"C:/Users/{accented}",
         )
         for text in paths:
-            with self.subTest(text):
-                found = personal_folder_problems(Path("a"), text.encode())
-                self.assertTrue(list(found))
+            for encoding in ("utf-8", "utf-16"):
+                with self.subTest(text, encoding=encoding):
+                    content = text.encode(encoding)
+                    found = personal_folder_problems(Path("a"), content)
+                    self.assertTrue(list(found))
 
         for text in (r"C:\Games\GTASA", "https://example.com/users/a", "/home"):
             with self.subTest(text):
@@ -182,6 +188,10 @@ class CheckPullRequestTest(unittest.TestCase):
         public = ["1+a@users.noreply.github.com", "noreply@github.com"]
         self.assertFalse(list(email_problems(public)))
         self.assertTrue(list(email_problems([*public, "a@example.com"])))
+
+        message = "Title\n\nSigned-off-by: A <a@example.com>"
+        self.assertEqual(emails_in(message), ["a@example.com"])
+        self.assertFalse(emails_in("Write to <a@example.com>"))
 
     def test_commit_message(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

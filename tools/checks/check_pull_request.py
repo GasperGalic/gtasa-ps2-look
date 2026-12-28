@@ -11,6 +11,8 @@ DOMAINS = "save|memory|graphics|tools|docs|repo"
 TITLE = re.compile(rf"({TYPES})\(({DOMAINS})\): \S.*[^.\s]")
 BRANCH = re.compile(rf"({TYPES})/({DOMAINS})/[a-z0-9]+(-[a-z0-9]+)*")
 MAXIMUM_TITLE = 72
+EMAIL_IN_LINE = re.compile(r"^[\w -]+-by:.*<([^<>\s]+)>", re.M | re.I)
+IDENTITY_EMAIL = re.compile(r"<([^<>]*)>")
 PUBLIC_EMAIL = re.compile(
     r".+@users\.noreply\.github\.com|noreply@github\.com", re.IGNORECASE
 )
@@ -58,9 +60,23 @@ def attribution_problems(texts: Iterable[str]) -> Iterator[str]:
         yield "Remove the Claude attribution from the commits and the PR."
 
 
+def emails_in(text: str) -> list[str]:
+    return EMAIL_IN_LINE.findall(text)
+
+
 def email_problems(emails: Iterable[str]) -> Iterator[str]:
     if any(not PUBLIC_EMAIL.fullmatch(email) for email in emails):
         yield "A commit shows a private email. Use your GitHub noreply address."
+
+
+def local_emails() -> list[str]:
+    identities = [
+        subprocess.check_output(
+            ["git", "var", name], text=True, encoding="utf-8"
+        )
+        for name in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT")
+    ]
+    return IDENTITY_EMAIL.findall("".join(identities))
 
 
 def commit_details(base: str, head: str, layout: str) -> str:
@@ -79,12 +95,20 @@ def check_commit_message(path: str) -> int:
     message = Path(path).read_text(encoding="utf-8")
     title = message.partition("\n")[0]
 
-    return report([*length_problems(title), *attribution_problems([message])])
+    found = [
+        *length_problems(title),
+        *attribution_problems([message]),
+        *email_problems(emails_in(message)),
+    ]
+
+    return report(found)
 
 
 def main() -> int:
     if sys.argv[1:2] == ["--commit-message"]:
-        return check_commit_message(sys.argv[2])
+        return check_commit_message(sys.argv[2]) or report(
+            list(email_problems(local_emails()))
+        )
 
     event = Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")
     request = json.loads(event)["pull_request"]
@@ -97,7 +121,7 @@ def main() -> int:
         *title_problems(title, request["head"]["ref"]),
         *body_problems(body),
         *attribution_problems([title, body, messages]),
-        *email_problems(emails),
+        *email_problems([*emails, *emails_in(messages)]),
     ]
 
     return report(found)
