@@ -14,9 +14,13 @@ inline bool CanReturnWeapon(int type) {
   return type != none && type != detonator;
 }
 
+inline bool KeepsAmmoOfReplacedWeapon(size_t slot) {
+  const size_t shotguns = 3, rifles = 5;
+  return slot >= shotguns && slot <= rifles;
+}
+
 inline std::vector<Weapon> WeaponsToReturn(const WeaponSlots& atStart,
                                            const WeaponSlots& now) {
-  const int none = 0;
   std::vector<Weapon> missing;
 
   for (size_t slot = 0; slot < atStart.size() && slot < now.size(); slot++) {
@@ -24,11 +28,13 @@ inline std::vector<Weapon> WeaponsToReturn(const WeaponSlots& atStart,
     const Weapon& current = now[slot];
     if (!CanReturnWeapon(before.type)) continue;
 
-    if (current.type == none) missing.push_back(before);
+    bool isSameWeapon = current.type == before.type;
+    bool isAmmoKept = isSameWeapon || KeepsAmmoOfReplacedWeapon(slot);
 
-    int lostAmmo = before.ammo - current.ammo;
-    if (current.type == before.type && lostAmmo > 0)
-      missing.push_back({before.type, lostAmmo});
+    int ammo = before.ammo - (isAmmoKept ? current.ammo : 0);
+    if (ammo < 0) ammo = 0;
+
+    if (!isSameWeapon || ammo > 0) missing.push_back({before.type, ammo});
   }
 
   return missing;

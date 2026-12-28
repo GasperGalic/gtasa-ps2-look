@@ -3,7 +3,9 @@
 #include "WeaponReturn.logic.h"
 
 static const Weapon Knife = {4, 1}, Pistol = {22, 100}, Silenced = {23, 40};
-static const int KnifeSlot = 1, PistolSlot = 2, DetonatorSlot = 12;
+static const Weapon Carbine = {31, 300}, Kalashnikov = {30, 120};
+static const int KnifeSlot = 1, PistolSlot = 2, RifleSlot = 5,
+                 DetonatorSlot = 12;
 
 static bool Expect(bool isTrue, const char* promise) {
   if (!isTrue) printf("Not true: %s.\n", promise);
@@ -46,8 +48,17 @@ static bool TestOtherWeapons() {
   WeaponSlots start = With(PistolSlot, Pistol);
   WeaponSlots detonator = With(DetonatorSlot, {40, 1});
 
-  return Expect(WeaponsToReturn(start, With(PistolSlot, Silenced)).empty(),
-                "a new weapon stays in its slot") &&
+  std::vector<Weapon> pistol =
+      WeaponsToReturn(start, With(PistolSlot, Silenced));
+  std::vector<Weapon> carbine =
+      WeaponsToReturn(With(RifleSlot, Carbine), With(RifleSlot, Kalashnikov));
+
+  return Expect(pistol.size() == 1 && pistol[0].type == Pistol.type &&
+                    pistol[0].ammo == Pistol.ammo,
+                "the weapon from the start replaces a new weapon") &&
+         Expect(carbine.size() == 1 && carbine[0].type == Carbine.type &&
+                    carbine[0].ammo == Carbine.ammo - Kalashnikov.ammo,
+                "ammo that the game moves to the old rifle counts") &&
          Expect(WeaponsToReturn(Nothing, start).empty(),
                 "CJ gets no weapon that he did not have at the start") &&
          Expect(WeaponsToReturn(detonator, Nothing).empty(),
