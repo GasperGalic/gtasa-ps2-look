@@ -29,7 +29,7 @@ Test for each version: compare the new recording with the last one and with the 
 Make one recording of version 1.0 without mods. This is the baseline for all versions.
 
 - Keep SeparateSaves and a loader for `.asi` files. Without them, the game uses the launcher saves.
-- Before you start the game, make a copy of the launcher saves and settings. After the recording, make sure that the originals did not change.
+- Before you start the game, make a copy of the saves and settings of both versions. After the recording, restore those of version 1.0. Make sure that those of the launcher version did not change.
 - Use one save for all recordings. Keep a copy of it outside the repository, and do not delete it after a test.
 - The baseline shows sharpness and faults. For colours, sky and light, compare with the PS2 game.
 
