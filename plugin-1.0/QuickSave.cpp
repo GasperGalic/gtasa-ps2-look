@@ -14,6 +14,7 @@ static KeyPress saveKey(VK_F5);
 static SaveMoment CurrentMoment() {
   SaveMoment now = {};
   now.isAlive = IsAlive();
+  now.isArrested = IsArrested();
   now.isMenuOpen = IsMenuOpen();
   now.isCutscenePlaying = IsCutscenePlaying();
   now.isMissionFlagSet = IsMissionFlagSet();

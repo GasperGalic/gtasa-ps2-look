@@ -4,6 +4,7 @@ struct GameMoment {
   unsigned int frame;
   unsigned int time;
   bool isFailureShown;
+  bool isArrested;
   bool canRestart;
   bool isKeyPressed;
 };
@@ -63,8 +64,9 @@ class RestartOffer {
   }
 
   bool IsCalmLongEnough(const GameMoment& now) {
-    if (now.canRestart && !isCalm) calmStart = now.time;
-    isCalm = now.canRestart;
+    bool canRestart = now.canRestart && !now.isArrested;
+    if (canRestart && !isCalm) calmStart = now.time;
+    isCalm = canRestart;
 
     return isCalm && now.time - calmStart >= CalmTime;
   }

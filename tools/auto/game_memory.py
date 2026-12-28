@@ -11,7 +11,8 @@ CURRENT_VEHICLE = 0xBA18FC
 PED_POOL, VEHICLE_POOL = 0xB74490, 0xB74494
 VEHICLE_SIZE = 0xA18
 FIRST_SCRIPT = 0xA8B42C
-SCRIPT_SPACE, MISSION_FLAG_OFFSET = 0xA49960, 0xA476AC
+MISSION_CHECK, MISSION_FLAG_OFFSET = 0x464D50, 0xA476AC
+JUMP, JUMP_SIZE, SCRIPT_SPACE_OPERAND = 0xE9, 5, 11
 AREA, CUTSCENE_PLAYING, CONTROL_LOCK = 0xB72914, 0xB5F851, 0xB73566
 CLOCK_HOUR, CLOCK_MINUTE = 0xB70153, 0xB70152
 WEATHERS = (0xC81318, 0xC8131C, 0xC81320)
@@ -85,9 +86,17 @@ class Game(ProcessMemory):
         locked = self.number(CONTROL_LOCK, 2)
         return not locked and not self.number(CUTSCENE_PLAYING, 1)
 
+    def script_space(self) -> int:
+        code = MISSION_CHECK
+        if self.number(code, 1) == JUMP:
+            distance = self.number(code + 1)
+            code = (code + JUMP_SIZE + distance) % 2**32
+
+        return self.number(code + SCRIPT_SPACE_OPERAND)
+
     def mission_flag(self) -> int:
         offset = self.number(MISSION_FLAG_OFFSET)
-        return self.number(SCRIPT_SPACE + offset) if offset else 0
+        return self.number(self.script_space() + offset) if offset else 0
 
     def scripts(self) -> Iterator[Script]:
         script = self.number(FIRST_SCRIPT)
