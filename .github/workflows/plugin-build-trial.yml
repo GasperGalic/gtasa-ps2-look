@@ -5,30 +5,31 @@ on:
     branches: [chore/repo/plugin-build-trial]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: main, ref: main }
-          - { name: pr16, ref: fix/save/forget-restart-offer }
-          - { name: pr17, ref: fix/graphics/check-road-files }
-          - { name: pr18, ref: fix/graphics/keep-route-loop }
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ matrix.ref }}
-      - shell: cmd
-        run: call plugin-1.0\build.bat
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.name }}
-          retention-days: 1
-          path: |
-            plugin-1.0/*.asi
-            plugin-1.0/build-record.json
+          fetch-depth: 0
+      - shell: bash
+        run: |
+          set -e
+          trial=$(git rev-parse HEAD)
+          out="$RUNNER_TEMP/built"
+          for name in main fix/save/forget-restart-offer fix/graphics/check-road-files fix/graphics/keep-route-loop; do
+            git checkout -q -f --detach "origin/$name"
+            cmd //c "plugin-1.0\\build.bat"
+            mkdir -p "$out/$name"
+            cp plugin-1.0/*.asi plugin-1.0/build-record.json "$out/$name/"
+          done
+          git checkout -q -f --detach "$trial"
+          cp -r "$out" built
+          git add -f built
+          git config user.name GasperGalic
+          git config user.email 118360166+GasperGalic@users.noreply.github.com
+          git commit -qm "chore(repo): add the built plugins"
+          git push -q origin HEAD:chore/repo/plugin-build-trial
