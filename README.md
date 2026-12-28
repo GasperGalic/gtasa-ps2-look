@@ -10,7 +10,7 @@ Open `docs/guide.html` in a browser to find the correct folder, command and test
 |---|---|
 | `plugin-1.0/` | Plugins for version 1.0 US |
 | `plugin-launcher/` | ClassicWide, for the Rockstar launcher version only |
-| `tools/sharp-hud/` | Makes a sharp minimap, icons, text, moon and gang tags from your own game files |
+| `tools/sharp-hud/` | Makes a sharp minimap, icons, text, menus, cards, race maps, moon and gang tags from your own game files |
 | `tools/auto/` | Controls and measures version 1.0 during tests |
 | `tools/launcher/` | Tools for the launcher version |
 | `tools/shared/` | Parts that the tools of both versions use |
@@ -45,7 +45,7 @@ The tool enlarges the original images and keeps their shapes and colours. You ne
 3. Close the game.
 4. Build the files: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<Real-ESRGAN folder>\realesrgan-ncnn-vulkan.exe"`
 
-The build takes approximately 7 minutes. To remove a part, delete its folder: `Sharp minimap`, `Sharp weapon icons`, `Sharp text`, `Sharp menus`, `Sharp moon` or `Sharp gang tags`.
+`Sharp menus` also has the cards, the race maps, the slot machine and the dance symbols. The build takes approximately 8 minutes. To remove a part, delete its folder: `Sharp minimap`, `Sharp weapon icons`, `Sharp text`, `Sharp menus`, `Sharp moon` or `Sharp gang tags`.
 
 ### Optional: sharper Los Santos
 This makes the ground and walls of Los Santos two times larger. The files use 661 MB. The build takes approximately 10 minutes:
