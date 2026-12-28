@@ -91,7 +91,7 @@ Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --inp
 1. Merge `main` into the branch.
 2. Push with `git push --no-verify`. The check "Plugins" fails until step 4, because the plugins are old. Use `--no-verify` only here.
 3. Download `built-plugins` from the "Plugin build" run.
-4. Copy only the `.asi` files whose `.cpp` file or included headers changed. For example, `QuickSave`, `RestartMission` and `RoadGuide` share `KeyPress.h`. The other files come from a different compiler and are not tested.
+4. Copy only the `.asi` files whose `.cpp` file or included headers changed. For example, `QuickSave`, `RestartMission` and `RoadGuide` share `KeyPress.h`. If `build.bat` changed, copy all of them. The other files come from a different compiler and are not tested.
 5. Run `python tools/checks/check_plugins.py --record`, commit the plugins and `build-record.json`, and push.
 
 ## Risk comment
