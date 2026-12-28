@@ -58,6 +58,7 @@ In this repository:
 | 4 GB flag on `gta_sa.exe` | Keep a copy of the original exe. Map cache limit: 1024 MB. |
 
 ## Building and running
+- In a new clone, run `git config core.hooksPath .githooks` and set `user.email` to the GitHub noreply address. The hooks find the usual private data, but not all of it, so also look at your changes.
 - Build: run `plugin-1.0\build.bat` from PowerShell or cmd (Visual Studio 2022, x86). A "vswhere.exe" message is harmless. Commit the new `.asi` files and `build-record.json` with the source.
 - Sharp HUD: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<realesrgan-ncnn-vulkan.exe>"` (packages in `requirements.txt`). Shapes that do not enlarge well are drawn as geometry in `icon_shapes.py`.
 - Copy the `.asi` (and `.ini`) next to `gta_sa.exe`. The game must be closed.

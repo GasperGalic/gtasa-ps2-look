@@ -29,6 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
@@ -36,7 +37,9 @@ jobs:
       - name: Title, branch and description
         run: python tools/checks/check_pull_request.py
       - name: Report the review and risk status
-        if: ${{ !cancelled() }}
+        if: >-
+          !cancelled() &&
+          github.event.pull_request.head.repo.full_name == github.repository
         run: python tools/checks/check_merge_readiness.py
         env:
           GH_TOKEN: ${{ github.token }}

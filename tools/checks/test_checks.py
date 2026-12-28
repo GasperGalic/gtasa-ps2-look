@@ -8,6 +8,7 @@ from check_files import (
     instruction_problems,
     is_forbidden,
     lint_exception_problems,
+    personal_folder_problems,
     type_exception_problems,
 )
 from check_merge_readiness import merge_status
@@ -16,6 +17,8 @@ from check_pull_request import (
     attribution_problems,
     body_problems,
     check_commit_message,
+    email_problems,
+    emails_in,
     title_problems,
 )
 from check_versions import include_problems, shared_address_problems
@@ -96,6 +99,45 @@ class CheckFilesTest(unittest.TestCase):
         self.assertFalse(list(type_exception_problems("[mypy]\n")))
         self.assertTrue(list(type_exception_problems("[mypy-a]\n")))
 
+    def test_personal_folders(self) -> None:
+        name, accented, public = "Someone", "\u017dan", "public"
+        paths = (
+            rf"C:\Users\{name}\Games",
+            rf"c:\\Users\\{name}",
+            f"C:/Users/{name}/Games",
+            f"/Users/{name}/games",
+            f"see /home/{name}/games",
+            f"/c/Users/{name}",
+            f"/mnt/c/Users/{name}",
+            f"/cygdrive/c/Users/{name}",
+            f"-I/home/{name}",
+            f"-IC:/Users/{name}",
+            f"C:/Users/{public}-{name}",
+            f"C:/Users/{accented}",
+        )
+        for text in paths:
+            for encoding in ("utf-8", "utf-16"):
+                with self.subTest(text, encoding=encoding):
+                    content = text.encode(encoding)
+                    found = personal_folder_problems(Path("a"), content)
+                    self.assertTrue(list(found))
+
+        for text in (
+            r"C:\Games\GTASA",
+            "C:/Users/Public/a",
+            "https://example.com/users/a",
+            "/home",
+        ):
+            with self.subTest(text):
+                found = personal_folder_problems(Path("a"), text.encode())
+                self.assertFalse(list(found))
+
+    def test_personal_folder_in_plugin(self) -> None:
+        name = "Someone"
+        wide_text = f"C:/Users/{name}".encode("utf-16-le")
+        found = personal_folder_problems(Path("a.asi"), b"MZ\x01" + wide_text)
+        self.assertTrue(list(found))
+
     def test_forbidden_files(self) -> None:
         self.assertTrue(is_forbidden(Path("models/hud.txd")))
         self.assertFalse(is_forbidden(Path("plugin-1.0/QuickSave.asi")))
@@ -156,6 +198,18 @@ class CheckPullRequestTest(unittest.TestCase):
         line = "Co-Authored-By: Claude <a@example.com>"
         self.assertTrue(list(attribution_problems([line])))
         self.assertFalse(list(attribution_problems(["Update CLAUDE.md"])))
+
+    def test_private_emails(self) -> None:
+        public = ["1+a@users.noreply.github.com", "noreply@github.com"]
+        self.assertFalse(list(email_problems(public)))
+        self.assertTrue(list(email_problems([*public, "a@example.com"])))
+
+        message = "Title\n\nSigned-off-by: A <a@example.com>"
+        self.assertEqual(emails_in(message), ["a@example.com"])
+        self.assertFalse(emails_in("Write to <a@example.com>"))
+
+        two = "Reported-by: a@example.com, B <b@example.com>"
+        self.assertEqual(emails_in(two), ["a@example.com", "b@example.com"])
 
     def test_commit_message(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

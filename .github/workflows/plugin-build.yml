@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Plugins for 1.0
         shell: cmd
         run: call plugin-1.0\build.bat
