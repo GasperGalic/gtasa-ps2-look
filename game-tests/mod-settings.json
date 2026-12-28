@@ -1,0 +1,19 @@
+{
+  "files": [
+    "NOTES.md#Version 1.0: mods"
+  ],
+  "situations": {
+    "The sun has the original size in the morning, at noon and in the evening": {
+      "untested_issue": 61
+    },
+    "The minimap ring has the original ratio of width to height": {
+      "untested_issue": 61
+    },
+    "The cutscene borders show and go away at once, and the subtitles are correct": {
+      "untested_issue": 61
+    },
+    "The colours agree with the PS2 game by day and at night": {
+      "untested_issue": 61
+    }
+  }
+}

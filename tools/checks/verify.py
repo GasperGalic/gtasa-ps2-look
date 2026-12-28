@@ -48,6 +48,7 @@ def quick_checks() -> dict[str, list[str]]:
         "Comments": [python, f"{CHECKS}/find_comments.py"],
         "File limits": [python, f"{CHECKS}/check_files.py"],
         "Plugins": [python, f"{CHECKS}/check_plugins.py"],
+        "Game tests": [python, f"{CHECKS}/game_tests.py"],
         "Game versions": [python, f"{CHECKS}/check_versions.py"],
         "Python layout": ["ruff", "format", "--check", "."],
         "Python lint": ["ruff", "check", "."],
