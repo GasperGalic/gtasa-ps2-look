@@ -59,9 +59,9 @@ Versions 1 to 5 are the plan. Versions 6 to 10 are an ambition and can change.
 | 9 | Built with fans | Other people add work, and our checks protect the look. |
 | 10 | The game as you remember it | The full story is sharp from start to end, with no visible fault. |
 
-### Limits and open questions
+### Limits and decisions
 - **Versions 4 and 5:** The original world textures stay the default. Sharper textures are optional, in their own Mod Loader folder.
-- **Version 6:** We did not decide if car interiors are part of this version.
+- **Version 6:** Car interiors are part of this version. Remove blur from their original textures and use anti-aliasing. Do not upscale them or add new detail.
 - **Version 7:** The game stays at 30 fps until we have a solution for the physics that depend on it.
 
 ### Story co-op
