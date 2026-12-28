@@ -45,6 +45,7 @@ def differences(saved: Moment, loaded: Moment) -> Iterator[str]:
 def save(game: Game, slot: int) -> Moment | None:
     focus()
     run_steps("k:f5", "w:1.5")
+
     if not game.is_menu_open():
         return None
 

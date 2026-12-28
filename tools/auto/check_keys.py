@@ -36,6 +36,7 @@ def save_on_foot(game: Game, home: Place) -> bool:
 def save_in_vehicle(game: Game, _: Place) -> bool:
     focus()
     run_steps(f"t:{RANCHER_CHEAT}", "w:2")
+
     vehicle = game.nearest_vehicle(RANCHER)
     if vehicle is None:
         sys.exit("The cheat did not make a vehicle.")
@@ -43,11 +44,13 @@ def save_in_vehicle(game: Game, _: Place) -> bool:
     x, y, z = game.position(vehicle)
     right_x, right_y = game.floats(game.matrix(vehicle), 2)
     game.hold_player(x - 1.9 * right_x, y - 1.9 * right_y, z + 0.2, 0.4)
+
     run_steps("w:0.8", "k:enter:0.2", "w:5")
     if game.vehicle() != vehicle:
         sys.exit("CJ is not in the vehicle.")
 
     opened = press_save_key(game)
+
     run_steps("k:enter:0.2", "w:3")
     return opened
 
@@ -115,6 +118,7 @@ def check_restart_key(game: Game, mission: int, delay: float) -> list[str]:
         focus()
         game.hold_player(*MISSION_PLACE, 1.5)
         time.sleep(3)
+
         if not wait_for_mission(game, True, 90):
             return ["The mission did not start."]
 
@@ -123,8 +127,10 @@ def check_restart_key(game: Game, mission: int, delay: float) -> list[str]:
             return ["The mission did not end."]
 
         time.sleep(delay)
+
         focus()
         run_steps("k:f6", "w:3")
+
         started = wait_for_mission(game, True, 60)
     finally:
         game.change_next_mission(original)
@@ -146,6 +152,7 @@ def check_road_key(settings: Path) -> list[str]:
     for _ in MODES:
         focus()
         run_steps("k:f7", "w:1")
+
         modes.append(road_guide_mode(settings))
 
     print("F7 modes:", *modes)
