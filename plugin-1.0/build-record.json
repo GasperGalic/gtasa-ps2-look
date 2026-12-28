@@ -1,9 +1,9 @@
 {
-  "sources": "53f931f706ed35df7179d34b3c6e49f7deb7c1bd8c2da159155fb28fd0109d43",
+  "sources": "ecdac48b971e4bbdf7feac3830fa6292a3372bd5f52dde73dadbf3a9f463ac0e",
   "plugins": {
-    "QuickSave.asi": "29bc0cc658cb2989a85def756e1cb364c1e04e02af82b6b27bc1761dfeca01e2",
-    "RestartMission.asi": "fd34fb88188e1d888ffde6cae6c96d63f1443d324a380e549bc05a4741c71d7a",
-    "RoadGuide.asi": "c91a9a96415fbae882ad4fdeb61461220265bbe534724195a18ef10a8bb0f9a2",
+    "QuickSave.asi": "4ba97fba0ebb817c0a623a01d869f505f2dcc32a742c21a5d5164aeb4bf18065",
+    "RestartMission.asi": "9b2f4dee834e82b83704215dbaacc4b574ae9062f3225c7bab308d1f4f0cafa0",
+    "RoadGuide.asi": "73b9dbf45350367e007cd5977af8e15d2363ee530c386937d728df335badb014",
     "SeparateSaves.asi": "4f77995dc7ae8e44399782d0af3932cf0356e4e06e69306a5c585c2f41851449",
     "SmoothTextOutline.asi": "ac8b46178c74c7a95a0e524270fedf0bbdc38292c113753b19d43476f11e3faf"
   }

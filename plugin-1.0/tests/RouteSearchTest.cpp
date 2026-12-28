@@ -118,8 +118,45 @@ static bool TestOneWayStart() {
   return false;
 }
 
+static bool TestJunctionStart() {
+  RoadMap map = {
+      {0, 0, {{1, false}}},
+      {100, 0, {{0, false}, {2, false}, {3, false}}},
+      {100, 100, {{1, true}, {3, false}}},
+      {200, -10, {{1, false}, {2, false}}},
+  };
+
+  std::vector<Place> route = RouteFrom(map, {100, 3, 0}, 3);
+  if (Passes(route, {{100, 3}, {100, 0}, {200, -10}})) return true;
+
+  printf("The route made a detour at a junction.\n");
+  return false;
+}
+
+static bool TestEachPlaceOnRoad() {
+  std::mt19937 random(1);
+
+  for (int i = 0; i < 10000; i++) {
+    float length = 10 + static_cast<float>(random() % 1000) / 7;
+    float side = static_cast<float>(random() % 1000) / 7;
+    float share = static_cast<float>(1 + random() % 998) / 1000;
+
+    RoadMap map = {{0, 0, {{1, false}}}, {length, side, {{0, false}}}};
+    Place player = {length * share, side * share + 1, 0};
+
+    for (int goal : {0, 1})
+      if (RouteFrom(map, player, goal).size() != 2) {
+        printf("The route went back before it went to the target.\n");
+        return false;
+      }
+  }
+
+  return true;
+}
+
 int main() {
   if (!TestBridgeStart() || !TestOneWayStart()) return 1;
+  if (!TestJunctionStart() || !TestEachPlaceOnRoad()) return 1;
 
   const unsigned int maps = 2000;
   std::mt19937 random(1);

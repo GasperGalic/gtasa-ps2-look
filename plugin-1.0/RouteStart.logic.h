@@ -18,28 +18,51 @@ inline Place PlaceOf(const RoadPoint& point) {
 
 inline StartPoint DriveTo(int point, const Place& from, const Place& end,
                           bool isWrongWay) {
-  return {point, TravelCost(FlatDistance(from, end), isWrongWay)};
+  const float junctionSize = 5;
+  float distance = FlatDistance(from, end);
+  bool isAtJunction = distance < junctionSize;
+
+  return {point, TravelCost(distance, isWrongWay && !isAtJunction)};
+}
+
+inline bool IsWrongWay(const RoadMap& map, int from, int to) {
+  for (const Road& road : map[from].roads)
+    if (road.end == to) return road.isWrongWay;
+
+  return true;
+}
+
+inline RouteStart StartOnRoad(const RoadMap& map, int first, int second,
+                              const Place& place) {
+  return {place,
+          {DriveTo(first, place, PlaceOf(map[first]),
+                   IsWrongWay(map, second, first)),
+           DriveTo(second, place, PlaceOf(map[second]),
+                   IsWrongWay(map, first, second))}};
 }
 
 inline RouteStart StartOnNearestRoad(const RoadMap& map, const Place& player) {
   float shortest = std::numeric_limits<float>::infinity();
-  RouteStart best = {};
+  Place start = {};
+  int first = -1, second = -1;
 
   for (size_t i = 0; i < map.size(); i++)
     for (const Road& road : map[i].roads) {
-      Place start = PlaceOf(map[i]), end = PlaceOf(map[road.end]);
-      Place nearest = NearestOnRoad(start, end, player);
+      Place nearest =
+          NearestOnRoad(PlaceOf(map[i]), PlaceOf(map[road.end]), player);
 
       float distance = DistanceWithHeight(FlatDistance(nearest, player),
                                           nearest.z - player.z);
-      if (distance > shortest) continue;
+      if (distance >= shortest) continue;
 
-      if (distance < shortest) best = {nearest, {}};
       shortest = distance;
-      best.ends.push_back(DriveTo(road.end, nearest, end, road.isWrongWay));
+      start = nearest;
+      first = static_cast<int>(i);
+      second = road.end;
     }
 
-  return best;
+  if (first == -1) return {};
+  return StartOnRoad(map, first, second, start);
 }
 
 inline std::vector<Place> RouteFrom(const RoadMap& map, const Place& player,
