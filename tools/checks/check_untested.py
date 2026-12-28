@@ -6,13 +6,21 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from check_merge_readiness import github
+from check_pull_request import commit_details
 from game_tests import Situation, current_situations
 
 LABEL = "not tested"
-UNTESTED = re.compile(r"\bnot tested\b|\buntested\b", re.IGNORECASE)
+TEST_SECTION = "## Test"
+UNTESTED = re.compile(
+    r"\b(?:not|never|n't)\s+(?:\w+\s+){0,2}test(?:ed)?\b|\buntested\b",
+    re.IGNORECASE,
+)
+NOTHING = re.compile(r"\W*(?:not tested|untested)\W+nothing\W*", re.IGNORECASE)
 ISSUE = re.compile(r"#(\d+)\b")
 CLOSED_ISSUE = re.compile(
-    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#(\d+)\b", re.IGNORECASE
+    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+"
+    r"(?:[\w./-]*#|GH-|https://github\.com/[\w./-]+/issues/)(\d+)\b",
+    re.IGNORECASE,
 )
 
 
@@ -43,32 +51,46 @@ def list_issue_problems(
         )
 
 
-def description_problems(
-    body: str, situations: Iterable[Situation], open_issues: set[int]
-) -> Iterator[str]:
-    for line in body.splitlines():
-        if not UNTESTED.search(line):
+def test_lines(body: str) -> list[str]:
+    lines = [line.strip() for line in body.splitlines()]
+    if TEST_SECTION not in lines:
+        return []
+    return lines[lines.index(TEST_SECTION) + 1 :]
+
+
+def description_problems(body: str, open_issues: set[int]) -> Iterator[str]:
+    for line in test_lines(body):
+        if not UNTESTED.search(line) or NOTHING.fullmatch(line):
             continue
 
         issues = {int(number) for number in ISSUE.findall(line)}
         if not issues & open_issues:
-            yield f'Add an open issue with the label "{LABEL}": {line.strip()}'
+            yield f'Add an open issue with the label "{LABEL}": {line}'
 
+
+def closing_problems(
+    text: str, situations: Iterable[Situation]
+) -> Iterator[str]:
     needed = {s.issue for s in situations}
-    for number in CLOSED_ISSUE.findall(body):
+    for number in CLOSED_ISSUE.findall(text):
         if int(number) in needed:
             yield f"Do not close #{number}. Its game tests are not complete."
 
 
 def main() -> int:
     event = Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")
-    body = json.loads(event)["pull_request"]["body"] or ""
+    request = json.loads(event)["pull_request"]
+    title, body = request["title"], request["body"] or ""
+    commits = request["base"]["sha"], request["head"]["sha"]
+    messages = commit_details(*commits, "%B")
+
     situations = current_situations()
     open_issues = open_untested_issues(os.environ["GITHUB_REPOSITORY"])
 
     found = [
         *list_issue_problems(situations, open_issues),
-        *description_problems(body, situations, open_issues),
+        *description_problems(body, open_issues),
+        *closing_problems("\n".join((title, body, messages)), situations),
     ]
 
     for problem in found:

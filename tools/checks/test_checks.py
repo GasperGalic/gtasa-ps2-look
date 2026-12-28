@@ -26,9 +26,13 @@ from check_pull_request import (
     emails_in,
     title_problems,
 )
+from check_release import REQUIRED_CHECKS, check_problems, release_status
 from check_release import problems as release_blockers
-from check_release import release_status
-from check_untested import description_problems, list_issue_problems
+from check_untested import (
+    closing_problems,
+    description_problems,
+    list_issue_problems,
+)
 from check_versions import include_problems, shared_address_problems
 from find_comments import comment_lines
 from game_tests import (
@@ -38,7 +42,7 @@ from game_tests import (
     change_problems,
     contents_of,
     list_problems,
-    removed_situations,
+    removed_parts,
     section_of,
     situations_in,
     version_of,
@@ -354,10 +358,25 @@ class GameTestsTest(unittest.TestCase):
         self.assertTrue(list(list_problems(areas, file, set())))
         self.assertFalse(list(list_problems(areas, file, file)))
 
-    def test_removed_situation_is_found(self) -> None:
+    def test_removed_part_is_found(self) -> None:
         before = one_area(PASSED)
-        self.assertFalse(list(removed_situations(before, before)))
-        self.assertTrue(list(removed_situations(before, {})))
+        self.assertFalse(list(removed_parts(before, before)))
+        self.assertTrue(list(removed_parts(before, {})))
+
+        with_file = one_area(PASSED)
+        with_file["quick-save"]["files"] = ["README.md"]
+        self.assertTrue(list(removed_parts(with_file, before)))
+
+    def test_failed_check_blocks_the_release(self) -> None:
+        passed: dict[str, str | None] = dict.fromkeys(
+            REQUIRED_CHECKS, "success"
+        )
+        self.assertFalse(list(check_problems(passed)))
+
+        for result in ("failure", None):
+            changed = passed | {REQUIRED_CHECKS[0]: result}
+            self.assertTrue(list(check_problems(changed)))
+        self.assertTrue(list(check_problems({})))
 
     def test_shared_tool_changes_the_version(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -390,13 +409,27 @@ class CheckUntestedTest(unittest.TestCase):
         for body, accepted in (
             ("- The save loads.", True),
             ("- Not tested: the jet (#60).", True),
+            ("- Not tested: nothing.", True),
             ("- Not tested: the jet.", False),
             ("- **Untested:** the jet (#59).", False),
-            ("Closes #60", False),
-            ("Closes #59", True),
+            ("- I did not test the jet.", False),
+            ("- The jet was not yet tested.", False),
         ):
             with self.subTest(body):
-                found = description_problems(body, self.situations, {60})
+                text = f"## What\nStop if not tested.\n## Test\n{body}"
+                found = description_problems(text, {60})
+                self.assertEqual(not list(found), accepted)
+
+    def test_needed_issue_stays_open(self) -> None:
+        for text, accepted in (
+            ("Closes #59", True),
+            ("See #60", True),
+            ("Closes #60", False),
+            ("Fixes a/b#60", False),
+            ("Resolves https://github.com/a/b/issues/60", False),
+        ):
+            with self.subTest(text):
+                found = closing_problems(text, self.situations)
                 self.assertEqual(not list(found), accepted)
 
 

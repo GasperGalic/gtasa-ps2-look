@@ -61,7 +61,7 @@ Use a maximum of five short items in "Test". If a part is not tested, the last i
 Nothing that is not tested goes into a release. `game-tests/` has one list of situations for each part of the project. Each result is only for the version that was tested, so a change removes the old results.
 
 1. Before you test, read the list of the part. Add each new situation that your change needs. A new plugin needs a new list.
-2. Test the committed files in the game. Record each result: `python tools/checks/game_tests.py passed <list> "<situation>" <PR number>`. The PR must describe the test.
+2. Test the committed files in the game. Record each result: `python tools/checks/game_tests.py passed <list> "<situation>" <number>`. The number is the PR or the issue that describes the test. Before the PR exists, use the issue.
 3. If something stays untested, open an issue with the label `not tested`. Then record it for all the open situations of the list: `python tools/checks/game_tests.py untested <list> <issue number>`.
 4. Do not hide a gap. A gap with an issue does not block a merge, but it blocks a release. If the gap is about the game, add it to a list too.
 5. Close the issue only when all its situations have passed.
@@ -104,7 +104,7 @@ Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --inp
 2. Push with `git push --no-verify`. The check "Plugins" fails until step 4, because the plugins are old. Use `--no-verify` only here.
 3. Download `built-plugins` from the "Plugin build" run.
 4. Copy only the `.asi` files whose `.cpp` file or included headers changed. For example, `QuickSave`, `RestartMission` and `RoadGuide` share `KeyPress.h`. If `build.bat` changed, copy all of them. The other files come from a different compiler and are not tested.
-5. Run `python tools/checks/check_plugins.py --record`, commit the plugins and `build-record.json`, and push.
+5. Run `python tools/checks/check_plugins.py --record`, commit the plugins and `build-record.json`, record the game tests as shown in "Game tests", and push.
 
 ## Risk comment
 For a low risk, write only the first line: `Risk: low. One sentence with the reason.` For a medium or high risk, use this structure in short and simple STE:

@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import NamedTuple
 
-from game_tests import LISTS, Areas, removed_situations
+from game_tests import LISTS, Areas, removed_parts
 
 LEVELS = ("low", "medium", "high")
 LABEL_PREFIX = "risk: "
@@ -58,7 +58,9 @@ def merge_status(
         return Status("pending", "Waiting for the review and the risk label.")
 
     if removed_tests and levels[0] == "low":
-        return Status("failure", "Removed game tests need risk: medium.")
+        return Status(
+            "failure", "Removed parts of game tests need risk: medium."
+        )
 
     lowest = lowest_allowed_level(files)
     if LEVELS.index(levels[0]) < LEVELS.index(lowest):
@@ -124,7 +126,7 @@ def main() -> int:
     open_threads = count_open_threads(owner, name, number)
 
     base, merged = game_test_lists("HEAD^1"), game_test_lists("HEAD")
-    removed = list(removed_situations(base, merged))
+    removed = list(removed_parts(base, merged))
 
     status = merge_status(
         labels.splitlines(), files.splitlines(), open_threads, removed

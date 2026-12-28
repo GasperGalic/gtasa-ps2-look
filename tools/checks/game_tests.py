@@ -20,7 +20,7 @@ DEVELOPMENT_TOOLS = {
 }
 USAGE = """Use one of these commands:
   game_tests.py
-  game_tests.py passed <area> "<situation>" <number of the PR with the proof>
+  game_tests.py passed <area> "<situation>" <PR or issue with the test>
   game_tests.py untested <area> <number of the open issue>"""
 
 
@@ -94,11 +94,12 @@ def release_problems(situations: Iterable[Situation]) -> Iterator[str]:
             yield f"{area}: {name}: {state.value}{link}"
 
 
-def removed_situations(before: Areas, after: Areas) -> Iterator[str]:
+def removed_parts(before: Areas, after: Areas) -> Iterator[str]:
     for area, details in before.items():
-        remaining = after[area]["situations"] if area in after else {}
-        for name in details["situations"]:
-            if name not in remaining:
+        remaining = after.get(area, Area(files=[], situations={}))
+        kept = {*remaining["files"], *remaining["situations"]}
+        for name in (*details["files"], *details["situations"]):
+            if name not in kept:
                 yield f"{area}: {name}"
 
 

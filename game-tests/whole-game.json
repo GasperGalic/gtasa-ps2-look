@@ -1,6 +1,7 @@
 {
   "files": [
-    "tools/sharp-hud/build.py"
+    "tools/sharp-hud/build.py",
+    "README.md"
   ],
   "situations": {
     "A new installation with README.md works": {
