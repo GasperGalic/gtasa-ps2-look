@@ -18,6 +18,11 @@ class RoadFiles {
     if (!Read(file, 0, header) || header.vehiclePoints > header.points)
       return false;
 
+    bool canFit = CanHold<PointRecord>(file, header.points) &&
+                  CanHold<LaneRecord>(file, header.lanes) &&
+                  CanHold<LinkRecord>(file, header.links);
+    if (!canFit) return false;
+
     Layout layout(header);
     if (layout.end > file.size()) return false;
 
@@ -27,8 +32,8 @@ class RoadFiles {
 
   RoadMap Build() const {
     std::map<Address, int> numbers;
-    for (const Point& point : points)
-      numbers.insert({point.address, static_cast<int>(numbers.size())});
+    for (size_t i = 0; i < points.size(); i++)
+      numbers.insert({points[i].address, static_cast<int>(i)});
 
     RoadMap roads;
     for (const Point& point : points)
@@ -94,6 +99,11 @@ class RoadFiles {
 
   std::vector<Point> points;
   std::map<Address, Lanes> lanes;
+
+  template <typename Record>
+  static bool CanHold(const Bytes& file, unsigned int count) {
+    return count <= file.size() / sizeof(Record);
+  }
 
   template <typename Record>
   static bool Read(const Bytes& file, size_t position, Record& record) {
