@@ -5,6 +5,7 @@
 #include "KeyPress.h"
 #include "RoadArchive.h"
 #include "RouteStart.logic.h"
+#include "game/LargeMap.h"
 #include "game/Minimap.h"
 #include "game/ScriptUpdate.h"
 #include "game/Text.h"
@@ -20,6 +21,7 @@ const DWORD TimeBetweenSearches = 500;
 
 static UpdateScripts originalUpdateScripts;
 static DrawMinimap originalDrawMinimap;
+static DrawMapIcons originalDrawMapIcons;
 
 static KeyPress modeKey(VK_F7);
 static GpsMode mode = GpsMode::Off;
@@ -101,16 +103,19 @@ static void SearchRoute(const Place& player) {
   route = RouteFrom(roads, player, end);
 }
 
+static void UpdateRoute(const Place& player) {
+  DWORD now = GetTickCount();
+  if (lastSearch && now - lastSearch < TimeBetweenSearches) return;
+
+  lastSearch = now;
+  SearchRoute(player);
+}
+
 static void DrawPieces(const std::vector<Piece>& pieces, float width,
                        const Colour& colour) {
   FlatLine corners;
-
-  for (const Piece& piece : pieces) {
-    ScreenPoint start = MinimapToScreen(piece.start.x, piece.start.y);
-    ScreenPoint end = MinimapToScreen(piece.end.x, piece.end.y);
-    AddThickPiece(corners, {{start.x, start.y}, {end.x, end.y}},
-                  width * ScreenUnit());
-  }
+  for (const Piece& piece : pieces)
+    AddThickPiece(corners, piece, width * ScreenUnit());
 
   std::vector<ScreenPoint> triangles;
   for (const FlatPoint& corner : corners)
@@ -118,20 +123,40 @@ static void DrawPieces(const std::vector<Piece>& pieces, float width,
   DrawTriangles(triangles, colour);
 }
 
-static void DrawRoute(const Place& player) {
-  FlatLine line;
-  for (const FlatPoint& point : LineFrom(player, route)) {
-    ScreenPoint onMap = MinimapPoint(point.x, point.y);
-    line.push_back({onMap.x, onMap.y});
-  }
-
-  const float mapRadius = 0.97f;
-  std::vector<Piece> pieces = PiecesInCircle(line, mapRadius);
-
+static void DrawLine(const std::vector<Piece>& pieces) {
   DrawingState plainDrawing;
   DrawPieces(pieces, OutlineWidth, OutlineColour);
   DrawPieces(pieces, LineWidth,
              target.isPlayerMarker ? MarkerColour : MissionColour);
+}
+
+static std::vector<Piece> PiecesOnMinimap(const FlatLine& line) {
+  FlatLine onMap;
+  for (const FlatPoint& point : line) {
+    ScreenPoint place = MinimapPoint(point.x, point.y);
+    onMap.push_back({place.x, place.y});
+  }
+
+  const float mapRadius = 0.97f;
+  std::vector<Piece> pieces = PiecesInCircle(onMap, mapRadius);
+
+  for (Piece& piece : pieces) {
+    ScreenPoint start = MinimapToScreen(piece.start.x, piece.start.y);
+    ScreenPoint end = MinimapToScreen(piece.end.x, piece.end.y);
+    piece = {{start.x, start.y}, {end.x, end.y}};
+  }
+
+  return pieces;
+}
+
+static std::vector<Piece> PiecesOnLargeMap(const FlatLine& line) {
+  FlatLine onScreen;
+  for (const FlatPoint& point : line) {
+    ScreenPoint place = LargeMapToScreen(point.x, point.y);
+    onScreen.push_back({place.x, place.y});
+  }
+
+  return PiecesOf(onScreen);
 }
 
 static void __cdecl DrawMinimapWithRoute() {
@@ -140,12 +165,22 @@ static void __cdecl DrawMinimapWithRoute() {
   if (!IsInRoadVehicle() || IsIndoors()) return;
 
   Place player = PlaceOf(PlayerPosition());
-  if (!lastSearch || GameTime() - lastSearch >= TimeBetweenSearches) {
-    lastSearch = GameTime();
-    SearchRoute(player);
-  }
+  UpdateRoute(player);
+  DrawLine(PiecesOnMinimap(LineFrom(player, route)));
+}
 
-  if (!route.empty()) DrawRoute(player);
+static void DrawRouteOnLargeMap() {
+  if (mode == GpsMode::Off || !IsAlive() || IsIndoors()) return;
+  if (IsInVehicle() && !IsInRoadVehicle()) return;
+
+  Place player = PlaceOf(PlayerPosition());
+  UpdateRoute(player);
+  DrawLine(PiecesOnLargeMap(LineFrom(player, route)));
+}
+
+static void __cdecl DrawRouteBelowMapIcons() {
+  DrawRouteOnLargeMap();
+  originalDrawMapIcons();
 }
 
 static void LoadSettings(HINSTANCE plugin) {
@@ -164,7 +199,8 @@ static void LoadSettings(HINSTANCE plugin) {
 BOOL WINAPI DllMain(HINSTANCE plugin, DWORD reason, LPVOID) {
   if (reason == DLL_PROCESS_ATTACH && IsRunning()) {
     LoadSettings(plugin);
-    if (HookMinimap(&DrawMinimapWithRoute, originalDrawMinimap))
+    if (HookMinimap(&DrawMinimapWithRoute, originalDrawMinimap) &&
+        HookLargeMapIcons(&DrawRouteBelowMapIcons, originalDrawMapIcons))
       HookScriptUpdate(&UpdateScriptsAndMode, originalUpdateScripts);
   }
 

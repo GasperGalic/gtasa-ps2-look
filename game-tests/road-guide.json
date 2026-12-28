@@ -33,6 +33,18 @@
     },
     "The route stays inside the minimap ring": {
       "untested_issue": 59
+    },
+    "The large map shows the full route, at both zooms and with the wide map": {
+      "untested_issue": 59
+    },
+    "The large map shows a new route after the player moves the marker there": {
+      "untested_issue": 59
+    },
+    "The large map shows the route when CJ is on foot": {
+      "untested_issue": 59
+    },
+    "The route on the large map is below the icons and works together with F8": {
+      "untested_issue": 59
     }
   }
 }
