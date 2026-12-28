@@ -66,10 +66,10 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 2. Run the `code-review` skill at the `medium` level on each PR.
 3. If the review finds problems, submit a GitHub review with one comment on each line that has a problem. Use the `COMMENT` event, because GitHub does not let an author request changes on their own PR.
 4. Tell the user in the chat: the PR link, the problems, and that the PR is ready for them to look at.
-5. Correct the real problems, then review the PR again.
+5. Correct the real problems and review the PR again, until a review of the last commit finds no real problem.
 6. Resolve each review comment after its correction is pushed.
 7. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
-8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure, remove the risk label, and repeat steps 5 to 7 for the new code. The ruleset "Protect main" blocks a merge if a check fails or a review comment is open.
+8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure, remove the risk label, and repeat steps 2 to 7 for the new code. The ruleset "Protect main" blocks a merge if a check fails or a review comment is open.
 9. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
 10. If the risk is medium or high, keep the PR open until the user approves it.
 11. For each open PR, tell the user if they must look at it, and why.
