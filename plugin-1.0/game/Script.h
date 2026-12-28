@@ -87,6 +87,12 @@ class GameScript {
     Integer(armour);
   }
 
+  void AddMoney(int money) {
+    Command(0x0109);
+    Variable(PlayerVariable);
+    Integer(money);
+  }
+
   void LoadScene(const Position& position) {
     Command(0x03CB);
     Coordinates(position);
@@ -144,6 +150,7 @@ struct MissionStart {
   std::vector<HeldWeapon> weapons;
   int health;
   int addedArmour;
+  int addedMoney;
 };
 
 inline void StartMissionAgain(const MissionStart& start) {
@@ -169,6 +176,7 @@ inline void StartMissionAgain(const MissionStart& start) {
   for (const HeldWeapon& weapon : start.weapons) script.GiveWeapon(weapon);
   script.SetHealth(start.health);
   if (start.addedArmour > 0) script.AddArmour(start.addedArmour);
+  if (start.addedMoney > 0) script.AddMoney(start.addedMoney);
 
   script.LoadScene(start.position);
   script.StartMission(start.mission);

@@ -30,7 +30,8 @@ static WeaponSlots CurrentWeapons() {
 }
 
 static Condition CurrentCondition() {
-  return {(int)ceilf(PlayerHealth()), (int)ceilf(PlayerArmour())};
+  return {(int)ceilf(PlayerHealth()), (int)ceilf(PlayerArmour()),
+          PlayerMoney()};
 }
 
 static void RestartAsBefore() {
@@ -42,7 +43,7 @@ static void RestartAsBefore() {
       ConditionFor(conditionAtStart, CurrentCondition());
 
   StartMissionAgain({startedMission, missionStart, returned, condition.health,
-                     condition.addedArmour});
+                     condition.addedArmour, condition.addedMoney});
 }
 
 static bool CanRestart() {

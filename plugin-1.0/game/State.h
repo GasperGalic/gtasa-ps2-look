@@ -7,6 +7,7 @@ struct Position {
 };
 
 inline DWORD Player() { return At<DWORD>(0xB6F5F0); }
+inline int PlayerMoney() { return At<int>(0xB7CD98 + 0xB8); }
 inline bool IsAlive() { return Player() && At<float>(Player() + 0x540) > 0.0f; }
 inline float PlayerHealth() { return At<float>(Player() + 0x540); }
 inline float PlayerArmour() { return At<float>(Player() + 0x548); }
