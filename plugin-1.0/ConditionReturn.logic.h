@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+
 struct Condition {
   int health;
   int armour;
@@ -17,8 +19,8 @@ struct ConditionToReturn {
 };
 
 inline ConditionToReturn ConditionFor(const Condition& atStart,
-                                      const Condition& now) {
+                                      const Condition& now, int charge) {
   return {now.health + LostSince(atStart.health, now.health),
           LostSince(atStart.armour, now.armour),
-          LostSince(atStart.money, now.money)};
+          std::min(charge, LostSince(atStart.money, now.money))};
 }

@@ -2,6 +2,7 @@
 
 #include "ConditionReturn.logic.h"
 #include "KeyPress.h"
+#include "MoneyCharge.logic.h"
 #include "RestartOffer.logic.h"
 #include "WeaponReturn.logic.h"
 #include "game/Mission.h"
@@ -20,6 +21,7 @@ static int startedMission;
 static Position missionStart;
 static WeaponSlots weaponsAtStart;
 static Condition conditionAtStart;
+static MoneyCharge charge;
 
 static WeaponSlots CurrentWeapons() {
   WeaponSlots slots;
@@ -40,7 +42,7 @@ static void RestartAsBefore() {
     returned.push_back({weapon.type, weapon.ammo});
 
   ConditionToReturn condition =
-      ConditionFor(conditionAtStart, CurrentCondition());
+      ConditionFor(conditionAtStart, CurrentCondition(), charge.Total());
 
   StartMissionAgain({startedMission, missionStart, returned, condition.health,
                      condition.addedArmour, condition.addedMoney});
@@ -61,6 +63,7 @@ static void __cdecl RememberMissionStart() {
     missionStart = PlayerPosition();
     weaponsAtStart = CurrentWeapons();
     conditionAtStart = CurrentCondition();
+    charge.MissionStarted(PlayerMoney());
   }
 
   offer.MissionStarted(canStartAgain);
@@ -69,6 +72,7 @@ static void __cdecl RememberMissionStart() {
 
 static void __cdecl UpdateScriptsAndOfferRestart() {
   originalUpdateScripts();
+  charge.Update(IsAlive() && !IsArrested(), PlayerMoney());
 
   GameMoment now = {FrameNumber(), GameTime(),   IsMissionFailedShown(),
                     IsArrested(),  CanRestart(), restartKey.WasJustPressed()};
