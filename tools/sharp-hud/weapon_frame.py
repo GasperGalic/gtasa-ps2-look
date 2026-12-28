@@ -3,6 +3,7 @@ from picture_types import Colour, Pixels
 from PIL import Image, ImageDraw, ImageFilter
 
 UNITS = 64
+ORIGINAL_ICON_SIZE = (UNITS, UNITS)
 SIZE = 256
 SUPERSAMPLE = 6
 SCALE = SIZE * SUPERSAMPLE / UNITS

@@ -10,7 +10,7 @@ from outline_tracing import trace
 from picture_types import Pixels
 from PIL import Image
 from txd_read import chunks, picture, textures
-from weapon_frame import with_frame, without_frame
+from weapon_frame import ORIGINAL_ICON_SIZE, with_frame, without_frame
 
 LIBRARY_VERSION = 0x1803FFFF
 LINEAR_MIP_LINEAR = 0x1106
@@ -142,6 +142,9 @@ def traced_drawing(image: Image.Image) -> Image.Image:
 
 
 def traced_weapon(image: Image.Image) -> Image.Image:
+    if image.size != ORIGINAL_ICON_SIZE:
+        return traced_drawing(image)
+
     return with_frame(traced_drawing(without_frame(image)))
 
 

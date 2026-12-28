@@ -123,6 +123,10 @@ class PictureToolsTest(unittest.TestCase):
             frame_away_from_the_weapon(frame()),
         )
 
+    def test_an_icon_with_a_different_size_is_still_made(self) -> None:
+        icon = small_icon_with_a_stick().resize((128, 128))
+        self.assertEqual(traced_weapon(icon).size, (512, 512))
+
     def test_redrawn_weapons_have_the_shared_frame(self) -> None:
         shared = np.asarray(frame().getchannel("A"))
 
