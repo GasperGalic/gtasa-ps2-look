@@ -1,0 +1,38 @@
+{
+  "files": [
+    "plugin-1.0/QuickSave.asi",
+    "plugin-1.0/QuickSave.ini"
+  ],
+  "situations": {
+    "F5 on foot in free play opens the save menu": {
+      "untested_issue": 58
+    },
+    "F5 does nothing in a vehicle": {
+      "untested_issue": 58
+    },
+    "F5 does nothing indoors": {
+      "untested_issue": 58
+    },
+    "F5 does nothing in the air": {
+      "untested_issue": 58
+    },
+    "F5 does nothing in a mission": {
+      "untested_issue": 58
+    },
+    "F5 does nothing in a taxi job": {
+      "untested_issue": 58
+    },
+    "F5 does nothing during an arrest, on foot and in a car": {
+      "untested_issue": 58
+    },
+    "F5 opens the save menu again after an arrest": {
+      "untested_issue": 58
+    },
+    "A loaded F5 save has the same place, money and time": {
+      "untested_issue": 58
+    },
+    "Another key in QuickSave.ini works": {
+      "untested_issue": 58
+    }
+  }
+}

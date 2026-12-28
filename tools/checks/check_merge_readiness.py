@@ -3,7 +3,10 @@ import os
 import subprocess
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 from typing import NamedTuple
+
+from game_tests import LISTS, Areas, removed_situations
 
 LEVELS = ("low", "medium", "high")
 LABEL_PREFIX = "risk: "
@@ -34,7 +37,10 @@ def lowest_allowed_level(files: Sequence[str]) -> str:
 
 
 def merge_status(
-    labels: Sequence[str], files: Sequence[str], open_threads: int
+    labels: Sequence[str],
+    files: Sequence[str],
+    open_threads: int,
+    removed_tests: Sequence[str],
 ) -> Status:
     levels = [
         label.removeprefix(LABEL_PREFIX)
@@ -51,6 +57,9 @@ def merge_status(
     if not levels:
         return Status("pending", "Waiting for the review and the risk label.")
 
+    if removed_tests and levels[0] == "low":
+        return Status("failure", "Removed game tests need risk: medium.")
+
     lowest = lowest_allowed_level(files)
     if LEVELS.index(levels[0]) < LEVELS.index(lowest):
         return Status("failure", f"Game files need risk: {lowest} or higher.")
@@ -62,6 +71,11 @@ def merge_status(
 
 def github(*arguments: str) -> str:
     command = ["gh", "api", *arguments]
+    return subprocess.check_output(command, text=True, encoding="utf-8")
+
+
+def git(*arguments: str) -> str:
+    command = ["git", *arguments]
     return subprocess.check_output(command, text=True, encoding="utf-8")
 
 
@@ -88,6 +102,14 @@ def count_open_threads(owner: str, name: str, number: str) -> int:
     )
 
 
+def game_test_lists(commit: str) -> Areas:
+    names = git("ls-tree", "--name-only", commit, f"{LISTS}/").splitlines()
+    return {
+        Path(name).stem: json.loads(git("show", f"{commit}:{name}"))
+        for name in names
+    }
+
+
 def main() -> int:
     repository = os.environ["GITHUB_REPOSITORY"]
     number = os.environ["PR_NUMBER"]
@@ -101,7 +123,12 @@ def main() -> int:
     files = github(f"{pull}/files", "--paginate", "--jq", changed)
     open_threads = count_open_threads(owner, name, number)
 
-    status = merge_status(labels.splitlines(), files.splitlines(), open_threads)
+    base, merged = game_test_lists("HEAD^1"), game_test_lists("HEAD")
+    removed = list(removed_situations(base, merged))
+
+    status = merge_status(
+        labels.splitlines(), files.splitlines(), open_threads, removed
+    )
 
     github(
         f"repos/{repository}/statuses/{os.environ['HEAD_COMMIT']}",

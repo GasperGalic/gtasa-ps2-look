@@ -26,8 +26,23 @@ from check_pull_request import (
     emails_in,
     title_problems,
 )
+from check_release import problems as release_blockers
+from check_release import release_status
+from check_untested import description_problems, list_issue_problems
 from check_versions import include_problems, shared_address_problems
 from find_comments import comment_lines
+from game_tests import (
+    WHOLE_GAME,
+    Areas,
+    Result,
+    change_problems,
+    contents_of,
+    list_problems,
+    removed_situations,
+    section_of,
+    situations_in,
+    version_of,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -256,7 +271,8 @@ class CheckMergeReadinessTest(unittest.TestCase):
     def assert_state(
         self, expected: str, labels: list[str], files: list[str], threads: int
     ) -> None:
-        self.assertEqual(merge_status(labels, files, threads).state, expected)
+        status = merge_status(labels, files, threads, [])
+        self.assertEqual(status.state, expected)
 
     def test_risk(self) -> None:
         plugin, document = ["plugin-1.0/QuickSave.cpp"], ["README.md"]
@@ -269,6 +285,119 @@ class CheckMergeReadinessTest(unittest.TestCase):
     def test_waiting(self) -> None:
         self.assert_state("pending", ["bug"], ["README.md"], 0)
         self.assert_state("pending", ["risk: low"], ["README.md"], 2)
+
+    def test_owner_approves_a_removed_game_test(self) -> None:
+        lists = ["game-tests/quick-save.json"]
+        for risk, expected in (("low", "failure"), ("medium", "success")):
+            status = merge_status([f"risk: {risk}"], lists, 0, ["F5 on foot"])
+            self.assertEqual(status.state, expected)
+
+
+PASSED: Result = {"passed_version": "new", "proof": 36}
+UNTESTED_RESULT: Result = {"untested_issue": 60}
+
+
+def one_area(result: Result, area: str = "quick-save") -> Areas:
+    return {area: {"files": [], "situations": {"F5 on foot": result}}}
+
+
+class GameTestsTest(unittest.TestCase):
+    def change_is_blocked(self, areas: Areas, version: str = "new") -> bool:
+        versions = dict.fromkeys(areas, version)
+        return bool(list(change_problems(situations_in(areas, versions))))
+
+    def release_is_blocked(
+        self, areas: Areas, issues: set[int], version: str = "new"
+    ) -> bool:
+        versions = dict.fromkeys(areas, version)
+        situations = situations_in(areas, versions)
+        return bool(list(release_blockers(situations, issues)))
+
+    def test_changed_part_needs_a_new_result(self) -> None:
+        passed = one_area(PASSED)
+        self.assertFalse(self.change_is_blocked(passed))
+        self.assertTrue(self.change_is_blocked(passed, "newer"))
+
+        self.assertFalse(self.change_is_blocked(one_area(UNTESTED_RESULT)))
+        self.assertTrue(self.change_is_blocked(one_area({})))
+
+    def test_result_without_proof_does_not_count(self) -> None:
+        for result in (
+            Result(passed_version="new"),
+            Result(passed_version="new", proof=0),
+            Result(passed_version="new", proof=36, untested_issue=60),
+        ):
+            with self.subTest(result):
+                self.assertTrue(self.change_is_blocked(one_area(result)))
+
+    def test_whole_game_tests_wait_for_the_release(self) -> None:
+        areas = one_area(PASSED, WHOLE_GAME)
+        self.assertFalse(self.change_is_blocked(areas, "newer"))
+        self.assertTrue(self.release_is_blocked(areas, set(), "newer"))
+
+    def test_untested_part_blocks_the_release(self) -> None:
+        passed = one_area(PASSED)
+        self.assertFalse(self.release_is_blocked(passed, set()))
+        self.assertTrue(self.release_is_blocked(passed, {60}))
+        self.assertTrue(self.release_is_blocked(passed, set(), "newer"))
+
+        untested = one_area(UNTESTED_RESULT)
+        self.assertTrue(self.release_is_blocked(untested, set()))
+
+        self.assertEqual(release_status([]).state, "success")
+        self.assertEqual(release_status(["F5 on foot"]).state, "pending")
+
+    def test_released_file_needs_a_list(self) -> None:
+        areas = one_area(PASSED) | one_area(PASSED, WHOLE_GAME)
+        file = {"plugin-1.0/New.asi"}
+
+        self.assertTrue(list(list_problems(areas, file, set())))
+        self.assertFalse(list(list_problems(areas, file, file)))
+
+    def test_removed_situation_is_found(self) -> None:
+        before = one_area(PASSED)
+        self.assertFalse(list(removed_situations(before, before)))
+        self.assertTrue(list(removed_situations(before, {})))
+
+    def test_shared_tool_changes_the_version(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "moon.py").write_text("import shared\n", encoding="utf-8")
+            (root / "shared.py").write_text("import deep\n", encoding="utf-8")
+            versions = set()
+
+            for text in ("a = 1\n", "a = 2\n"):
+                (root / "deep.py").write_text(text, encoding="utf-8")
+                versions.add(version_of(contents_of(root, ["moon.py"])))
+
+        self.assertEqual(len(versions), 2)
+
+    def test_section_has_only_its_own_text(self) -> None:
+        text = "# A\n## Mods\n- one\n\n## Tests\n- two\n"
+        self.assertEqual(section_of(text, "Mods"), "## Mods\n- one")
+
+
+class CheckUntestedTest(unittest.TestCase):
+    situations = tuple(
+        situations_in(one_area({"untested_issue": 60}), {"quick-save": "new"})
+    )
+
+    def test_list_needs_an_open_issue(self) -> None:
+        self.assertFalse(list(list_issue_problems(self.situations, {60})))
+        self.assertTrue(list(list_issue_problems(self.situations, {61})))
+
+    def test_description_needs_an_open_issue(self) -> None:
+        for body, accepted in (
+            ("- The save loads.", True),
+            ("- Not tested: the jet (#60).", True),
+            ("- Not tested: the jet.", False),
+            ("- **Untested:** the jet (#59).", False),
+            ("Closes #60", False),
+            ("Closes #59", True),
+        ):
+            with self.subTest(body):
+                found = description_problems(body, self.situations, {60})
+                self.assertEqual(not list(found), accepted)
 
 
 class GuideTest(unittest.TestCase):

@@ -1,0 +1,14 @@
+{
+  "files": [
+    "tools/sharp-hud/sharpen_fonts.py",
+    "tools/sharp-hud/requirements.txt"
+  ],
+  "situations": {
+    "The text in the menus, the HUD and the subtitles is sharp": {
+      "untested_issue": 60
+    },
+    "Letters with accents and symbols are correct": {
+      "untested_issue": 60
+    }
+  }
+}

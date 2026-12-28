@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version number, for example 1.0 or 1.0.1
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release only tested parts
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r tools/checks/requirements.txt
+      - run: python tools/checks/verify.py
+      - name: Stop if a part is not tested
+        run: python tools/checks/check_release.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Report the release status
+        run: python tools/checks/check_release.py --report
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Make the release from the tested plugins
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::Use a version number such as 1.0 or 1.0.1."
+            exit 1
+          fi
+
+          gh release create "v$VERSION" plugin-1.0/*.asi plugin-1.0/*.ini \
+            --target "$GITHUB_SHA" --title "Version $VERSION" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}

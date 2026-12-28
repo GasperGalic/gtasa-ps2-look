@@ -1,0 +1,23 @@
+{
+  "files": [
+    "tools/sharp-hud/sharpen_menu_pictures.py",
+    "tools/sharp-hud/requirements.txt"
+  ],
+  "situations": {
+    "The loading pictures and the main menu are correct": {
+      "untested_issue": 60
+    },
+    "The cards are sharp in a card game": {
+      "untested_issue": 60
+    },
+    "The race map is correct before a race": {
+      "untested_issue": 60
+    },
+    "The slot machine and the roulette are correct": {
+      "untested_issue": 60
+    },
+    "The dance and lowrider symbols are correct": {
+      "untested_issue": 60
+    }
+  }
+}

@@ -47,7 +47,7 @@ One or two sentences.
 ## Test
 - The test and its result.
 ```
-Use a maximum of five short items in "Test". The last item lists each part that you did not test.
+Use a maximum of five short items in "Test". If a part is not tested, the last item names the part and its open issue. See "Game tests".
 
 ## Tests
 - Each test protects one promise to the user or the player. The name of the test states the promise.
@@ -55,7 +55,19 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 - Before you trust a new test, add a fault to the code and make sure that the test fails.
 - Put the decisions of a plugin in a `.logic.h` file, so that CI can test them without the game. A check makes sure that `plugin-1.0/build.bat` has each plugin and test.
 - Do not write a test that only repeats the code. Do not use a coverage target.
-- Do not write automatic tests for the real game. Check it by hand, and write in the PR what you did not test.
+- The workflows cannot run the real game. Test it on the PC, and use the scripts in `tools/auto/` for repeated tests.
+
+## Game tests
+Nothing that is not tested goes into a release. `game-tests/` has one list of situations for each part of the project. Each result is only for the version that was tested, so a change removes the old results.
+
+1. Before you test, read the list of the part. Add each new situation that your change needs. A new plugin needs a new list.
+2. Test the committed files in the game. Record each result: `python tools/checks/game_tests.py passed <list> "<situation>" <PR number>`. The PR must describe the test.
+3. If something stays untested, open an issue with the label `not tested`. Then record it for all the open situations of the list: `python tools/checks/game_tests.py untested <list> <issue number>`.
+4. Do not hide a gap. A gap with an issue does not block a merge, but it blocks a release. If the gap is about the game, add it to a list too.
+5. Close the issue only when all its situations have passed.
+6. To remove or rename a situation, use at least `risk: medium`, because the user must agree.
+
+The list `whole-game` is only necessary before a release.
 
 ## Before a commit
 1. Make sure that there are no third-party mod files or secrets. The checks find only the usual file types.
@@ -102,7 +114,7 @@ Risk: medium. One sentence with the reason.
 **Check this:**
 - What the reviewer must look at or try, where it is, and what can go wrong.
 
-**Not tested:** Each part that you did not test.
+**Not tested:** Each part that you did not test, with its open issue.
 
 **To undo:** How to remove the change.
 ```

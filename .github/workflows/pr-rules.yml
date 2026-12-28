@@ -36,6 +36,11 @@ jobs:
           python-version: "3.13"
       - name: Title, branch and description
         run: python tools/checks/check_pull_request.py
+      - name: Issue for each untested part
+        if: ${{ !cancelled() }}
+        run: python tools/checks/check_untested.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Report the review and risk status
         if: >-
           !cancelled() &&
