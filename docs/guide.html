@@ -205,8 +205,8 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
             },
             "new": {
               "label": "A new function",
-              "text": "Put the decisions in a .logic.h file and the game addresses in the game folder. Add the plugin and its test to build.bat. The plugin must do nothing in another version of the game.",
-              "where": ["plugin-1.0/build.bat", "plugin-1.0/game", "plugin-1.0/tests/OtherGameTest.cpp"],
+              "text": "Put the decisions in a .logic.h file and the game addresses in the game folder. Add the plugin and its test to build.bat. The plugin must do nothing in another version of the game. Keep the new function off by default, as ROADMAP.md tells.",
+              "where": ["ROADMAP.md", "plugin-1.0/build.bat", "plugin-1.0/game", "plugin-1.0/tests/OtherGameTest.cpp"],
               "run": ["plugin-1.0\\build.bat", "python tools/checks/verify.py --build"],
               "test": "Write a test for each promise to the player. Then try the plugin in the game.",
               "risk": "medium",
@@ -365,6 +365,11 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
           "label": "What we know about the game",
           "text": "NOTES.md has only facts and test results that are true now.",
           "where": ["NOTES.md"]
+        },
+        "roadmap": {
+          "label": "What comes next",
+          "text": "ROADMAP.md has the plan to version 10. It also tells which changes keep the original look, and when a release is ready.",
+          "where": ["ROADMAP.md"]
         }
       }
     }

@@ -4,6 +4,7 @@ This project improves GTA San Andreas for a modern PC. It keeps the look and fee
 It contains our own plugins and our tools. It does not contain game files, or mods and settings files by other people. `NOTES.md` lists the mod settings that we changed.
 
 Open `docs/guide.html` in a browser to find the correct folder, command and test for a change.
+`ROADMAP.md` has the plan to version 10, the rule for the look and the rules for a release.
 
 ## Parts
 | Folder | Contents |
