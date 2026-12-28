@@ -69,7 +69,7 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 5. Correct the real problems, then review the PR again.
 6. Resolve each review comment after its correction is pushed.
 7. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
-8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure. The ruleset "Protect main" blocks a merge if a check fails or a review comment is open.
+8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure, then review the new code as in step 5. The ruleset "Protect main" blocks a merge if a check fails or a review comment is open.
 9. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
 10. If the risk is medium or high, keep the PR open until the user approves it.
 11. For each open PR, tell the user if they must look at it, and why.
@@ -84,7 +84,7 @@ Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --inp
 | Risk | Meaning |
 |---|---|
 | Low | Documents, tools, or pictures that were checked in the game. Easy to undo. |
-| Medium | Plugin code, or settings that change how the game runs. |
+| Medium | Plugin code, settings that change how the game runs, or a change that removes or weakens a check or a merge rule. |
 | High | Changes that can damage saves, the game exe or files of the user. |
 
 ## Plugins from GitHub
