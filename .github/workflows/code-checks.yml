@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -47,6 +49,8 @@ jobs:
       SANITIZERS: -fsanitize=address,undefined -fno-sanitize-recover=all
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Run the logic tests with sanitizers
         working-directory: plugin-1.0
         run: |
