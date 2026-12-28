@@ -5,7 +5,9 @@ from unittest.mock import patch
 
 import numpy as np
 import sharpen_moon
+import sharpen_plates
 from PIL import Image, ImageDraw
+from plate_letters import LETTERS, SCALE, drawn
 from sharpen_city import rebuild, with_original_colours
 from sharpen_hud_icons import (
     build_dictionary,
@@ -13,6 +15,7 @@ from sharpen_hud_icons import (
     original_chunks,
     traced_weapon,
 )
+from sign_letters import COLUMNS
 from txd_read import picture, textures
 from weapon_frame import frame
 from weapon_shapes import REDRAWN_WEAPONS
@@ -50,6 +53,20 @@ def small_icon_with_a_stick() -> Image.Image:
 def frame_away_from_the_weapon(icon: Image.Image) -> bytes:
     left_side = icon.crop((0, 0, 60, 256))
     return left_side.getchannel("A").tobytes()
+
+
+def small_plate_letters() -> Image.Image:
+    coverage = Image.new("L", (32, 256))
+
+    for index, letter in enumerate(LETTERS):
+        row, column = divmod(index, COLUMNS)
+        coverage.paste(drawn(letter).reduce(SCALE), (column * 8, row * 16))
+
+    paper, ink = (
+        Image.new("RGBA", coverage.size, colour)
+        for colour in ("silver", "navy")
+    )
+    return Image.composite(ink, paper, coverage)
 
 
 class PictureToolsTest(unittest.TestCase):
@@ -94,6 +111,29 @@ class PictureToolsTest(unittest.TestCase):
         same = [a == b for a, b in zip(before, after, strict=True)]
         self.assertEqual([t["name"] for t in textures(target)], names)
         self.assertEqual(same, [True, False, False, True])
+
+    def test_sharp_plates_keep_the_shapes_and_colours(self) -> None:
+        letters = small_plate_letters()
+        source = self.dictionary(
+            {"tyre": noise(64, 64), "platecharset": letters}
+        )
+        target = self.folder / "result.txd"
+        target.write_bytes(sharpen_plates.sharpen(source))
+
+        _, sharp = textures(target)
+        smaller = picture(sharp).reduce(SCALE)
+        change = np.asarray(smaller).astype(int) - np.asarray(letters)
+
+        self.assertEqual(sharp["width"], letters.width * SCALE)
+        self.assertLess(abs(change).max(), 5)
+        self.assertEqual(original_chunks(target)[0], original_chunks(source)[0])
+
+    def test_the_plate_tool_rejects_other_letters(self) -> None:
+        letters = small_plate_letters().transpose(Image.Transpose.ROTATE_180)
+        source = self.dictionary({"platecharset": letters})
+
+        with self.assertRaisesRegex(ValueError, "another shape"):
+            sharpen_plates.sharpen(source)
 
     def test_the_city_tool_keeps_see_through_pictures(self) -> None:
         source = self.dictionary({"fence": noise(64, 64)})

@@ -10,6 +10,7 @@ from sharpen_hud_icons import (
     original_chunks,
 )
 from sharpen_menu_pictures import FAITHFUL_MODEL, enlarge
+from sign_letters import sharp_sign_letters
 from txd_read import picture, textures
 
 SIDE = 512
@@ -20,6 +21,7 @@ MOON_CIRCLE = (32.3, 31.9, 31.7)
 MOON_RIM = 1.2
 NEW_DETAIL_SHARE = 0.5
 PHASE_SHADOW = "lunar"
+SIGN_LETTERS = "roadsignfont"
 SHADOW_SIDE = 32
 SHADOW_CIRCLE = (15.9, 16.4, 14.7)
 SHADOW_EDGE_BLUR = 0.6
@@ -97,6 +99,9 @@ def sharpen(source: Path, enlarger: Path) -> bytes:
             body.append(native_texture(name, moon))
         elif name == PHASE_SHADOW:
             body.append(native_texture(name, sharp_shadow()))
+        elif name == SIGN_LETTERS:
+            letters = sharp_sign_letters(picture(texture))
+            body.append(native_texture(name, letters))
         else:
             body.append(original)
 
