@@ -2,6 +2,7 @@
 
 struct SaveMoment {
   bool isAlive;
+  bool isArrested;
   bool isMenuOpen;
   bool isCutscenePlaying;
   bool isMissionFlagSet;
@@ -20,7 +21,8 @@ struct SaveAnswer {
 inline SaveAnswer AnswerSaveKey(const SaveMoment& now) {
   const SaveAnswer ignore = {false, nullptr};
 
-  if (!now.isAlive || now.isMenuOpen || now.isCutscenePlaying) return ignore;
+  if (!now.isAlive || now.isArrested) return ignore;
+  if (now.isMenuOpen || now.isCutscenePlaying) return ignore;
 
   if (now.isMissionFlagSet || now.isMissionScriptActive)
     return {false, "You can't save during a mission."};

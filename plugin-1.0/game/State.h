@@ -8,6 +8,7 @@ struct Position {
 
 inline DWORD Player() { return At<DWORD>(0xB6F5F0); }
 inline bool IsAlive() { return Player() && At<float>(Player() + 0x540) > 0.0f; }
+inline bool IsArrested() { return At<BYTE>(0xB7CD98 + 0xDC) == 2; }
 inline bool IsOnGround() { return At<DWORD>(Player() + 0x46C) & 1; }
 inline bool IsInVehicle() { return At<DWORD>(0xBA18FC) != 0; }
 inline bool IsInRoadVehicle() {
@@ -53,7 +54,8 @@ inline bool IsScreenBlack() { return FadeStatus() == 2; }
 inline WORD MissionFlagOffset() { return At<WORD>(0xA476AC); }
 
 inline bool IsMissionFlagSet() {
-  return MissionFlagOffset() && At<DWORD>(0xA49960 + MissionFlagOffset());
+  typedef bool(__cdecl * IsPlayerOnMission)();
+  return ((IsPlayerOnMission)0x464D50)();
 }
 
 inline bool IsMissionScriptActive() {
