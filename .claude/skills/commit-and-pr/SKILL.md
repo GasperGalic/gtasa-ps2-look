@@ -53,7 +53,7 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 - Each test protects one promise to the user or the player. The name of the test states the promise.
 - A `fix` PR for code has a test that fails without the fix. If that is not possible, write the reason in "Test".
 - Before you trust a new test, add a fault to the code and make sure that the test fails.
-- Put the decisions of a plugin in a `.logic.h` file, so that CI can test them without the game. Add each new test to `plugin-1.0/build.bat`, or CI does not run it.
+- Put the decisions of a plugin in a `.logic.h` file, so that CI can test them without the game. Name each test file `<Name>Test.cpp`. A check makes sure that `plugin-1.0/build.bat` has each plugin and test.
 - Do not write a test that only repeats the code. Do not use a coverage target.
 - Do not write automatic tests for the real game. Check it by hand, and write in the PR what you did not test.
 
@@ -69,7 +69,7 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 5. Correct the real problems, then review the PR again.
 6. Resolve each review comment after its correction is pushed.
 7. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
-8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure. GitHub does not block a merge with failed checks in this repository, so never merge with one.
+8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure. The ruleset "Protect main" blocks a merge if a check fails or a review comment is open.
 9. If the risk is low and the first review found no problems, use a squash merge and delete the branch.
 10. If the review found problems, or the risk is medium or high, keep the PR open until the user approves it.
 11. For each open PR, tell the user if they must look at it, and why.
