@@ -30,6 +30,7 @@ Make one recording of version 1.0 without mods. This is the baseline for all ver
 
 - Keep SeparateSaves and a loader for `.asi` files. Without them, the game uses the launcher saves.
 - Before you record, make sure that the game uses `GTA San Andreas 1.0 User Files`.
+- Use one save for all recordings. Keep a copy of it outside the repository, and do not delete it after a test.
 - The baseline shows sharpness and faults. For colours, sky and light, compare with the PS2 game.
 
 This route is a proposal:
@@ -39,6 +40,8 @@ This route is a proposal:
 4. Show the minimap and the weapon icons from near.
 
 ## Versions
+The roadmap gives direction. Other ideas that obey the look rule are welcome.
+
 Versions 1 to 5 are the plan. Versions 6 to 10 are an ambition and can change.
 
 | Version | Name | Result |
