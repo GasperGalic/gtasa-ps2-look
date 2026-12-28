@@ -1,0 +1,16 @@
+{
+  "files": [
+    "plugin-1.0/SeparateSaves.asi"
+  ],
+  "situations": {
+    "A new save goes to the folder of version 1.0": {
+      "untested_issue": 58
+    },
+    "The launcher saves are the same before and after a game session": {
+      "untested_issue": 58
+    },
+    "The settings stay after a restart of the game": {
+      "untested_issue": 58
+    }
+  }
+}

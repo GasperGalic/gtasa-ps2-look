@@ -1,0 +1,19 @@
+{
+  "files": [
+    "plugin-1.0/SmoothTextOutline.asi"
+  ],
+  "situations": {
+    "The outline of the clock and the money is smooth": {
+      "untested_issue": 59
+    },
+    "The outline of an area name is smooth": {
+      "untested_issue": 59
+    },
+    "An area name fades out evenly": {
+      "untested_issue": 59
+    },
+    "Subtitles and mission messages look correct": {
+      "untested_issue": 59
+    }
+  }
+}

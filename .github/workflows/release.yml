@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version number, for example 1.0 or 1.0.1
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release only tested parts
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      checks: read
+      contents: write
+      issues: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Stop if a check failed or a part is not tested
+        run: python tools/checks/check_release.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Report the release status
+        run: python tools/checks/check_release.py --report
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Make the release from the tested plugins
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::Use a version number such as 1.0 or 1.0.1."
+            exit 1
+          fi
+
+          tags="repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION"
+          existing=$(gh api "$tags" --jq '.[].ref')
+          if grep -Fxq "refs/tags/v$VERSION" <<< "$existing"; then
+            echo "::error::The tag v$VERSION exists. Use a new version number."
+            exit 1
+          fi
+
+          gh release create "v$VERSION" plugin-1.0/*.asi plugin-1.0/*.ini \
+            --target "$GITHUB_SHA" --title "Version $VERSION" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
