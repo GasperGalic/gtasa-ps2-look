@@ -45,8 +45,6 @@ jobs:
     name: Memory faults in the plugin logic
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      SANITIZERS: -fsanitize=address,undefined -fno-sanitize-recover=all
     steps:
       - uses: actions/checkout@v7
         with:
@@ -54,10 +52,12 @@ jobs:
       - name: Run the logic tests with sanitizers
         working-directory: plugin-1.0
         run: |
+          flags=(-std=c++17 -O1 -g -I.)
+          flags+=(-fsanitize=address,undefined -fno-sanitize-recover=all)
           tests=$(grep -L '"game/' tests/*Test.cpp)
 
           for test in $tests; do
             program="$RUNNER_TEMP/$(basename "$test" .cpp)"
-            g++ -std=c++17 -O1 -g $SANITIZERS -I. "$test" -o "$program"
+            g++ "${flags[@]}" "$test" -o "$program"
             "$program"
           done
