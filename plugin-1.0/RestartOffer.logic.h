@@ -13,8 +13,11 @@ class RestartOffer {
   enum Action { Nothing, ShowMessage, Restart };
   static const unsigned int CalmTime = 1500;
   static const unsigned int Duration = 30000;
+  static const unsigned int LongestTimeStep = 60000;
 
-  RestartOffer() : lastFrame(0), wasFailureShown(false) { Forget(); }
+  RestartOffer() : lastFrame(0), lastTime(0), wasFailureShown(false) {
+    Forget();
+  }
 
   void MissionStarted(bool canStartAgain) {
     Forget();
@@ -22,8 +25,9 @@ class RestartOffer {
   }
 
   Action Update(const GameMoment& now) {
-    if (now.frame < lastFrame) Forget();
+    if (IsOtherGame(now)) Forget();
     lastFrame = now.frame;
+    lastTime = now.time;
 
     bool hasJustFailed = now.isFailureShown && !wasFailureShown;
     wasFailureShown = now.isFailureShown;
@@ -45,13 +49,17 @@ class RestartOffer {
   enum State { NoMission, Started, Failed, Offered };
   State state;
   bool isCalm;
-  unsigned int calmStart, offerStart, lastFrame;
+  unsigned int calmStart, offerStart, lastFrame, lastTime;
   bool wasFailureShown;
 
   void Forget() {
     state = NoMission;
     isCalm = false;
     calmStart = offerStart = 0;
+  }
+
+  bool IsOtherGame(const GameMoment& now) const {
+    return now.frame < lastFrame || now.time - lastTime > LongestTimeStep;
   }
 
   bool IsCalmLongEnough(const GameMoment& now) {
