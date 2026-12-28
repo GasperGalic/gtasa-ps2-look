@@ -22,8 +22,19 @@ struct World {
     isFailureShown = hasFailedMission = hasFailed;
   }
 
-  void LoadGame() {
+  void LoadEarlierGame() {
     frame = 0;
+    ForgetMission();
+  }
+
+  void LoadLaterGame() {
+    const unsigned int minute = 60 * 1000;
+    frame += 100 * minute;
+    time += 100 * minute;
+    ForgetMission();
+  }
+
+  void ForgetMission() {
     isMissionActive = isFlagSet = isFailureShown = false;
     isOffered = hasFailedMission = false;
   }
@@ -64,9 +75,10 @@ static const char* PlayRandomGame(unsigned int seed, int& restarts) {
     if (event < 5 && !world.isFlagSet) world.StartMission();
     if (event >= 5 && event < 15 && world.isMissionActive)
       world.EndMission(event < 12);
-    if (event == 15) world.LoadGame();
+    if (event == 15) world.LoadEarlierGame();
     if (event == 16) world.isFailureShown = false;
     if (event >= 17 && event < 22) world.isBusy = !world.isBusy;
+    if (event == 22) world.LoadLaterGame();
 
     world.time += random() % (event == 99 ? 40000 : 900);
 
