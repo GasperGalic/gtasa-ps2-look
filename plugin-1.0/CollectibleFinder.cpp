@@ -11,7 +11,6 @@ using namespace SanAndreas10;
 const int IconSize = 1;
 
 static UpdateScripts originalUpdateScripts;
-static DrawMinimap originalDrawMinimap;
 
 static KeyPress showKey(VK_F8);
 static bool isShown = false;
@@ -67,9 +66,9 @@ static void DrawCollectibles() {
   }
 }
 
-static void __cdecl DrawMinimapWithCollectibles() {
-  originalDrawMinimap();
+static void __cdecl DrawIconsWithCollectibles() {
   if (isShown && IsAlive() && !IsIndoors()) DrawCollectibles();
+  DrawOriginalMinimapIcons();
 }
 
 static void ChangeShown() {
@@ -101,7 +100,7 @@ static void LoadSettings(HINSTANCE plugin) {
 BOOL WINAPI DllMain(HINSTANCE plugin, DWORD reason, LPVOID) {
   if (reason == DLL_PROCESS_ATTACH && IsRunning()) {
     LoadSettings(plugin);
-    if (HookMinimap(&DrawMinimapWithCollectibles, originalDrawMinimap))
+    if (HookMinimapIcons(&DrawIconsWithCollectibles))
       HookScriptUpdate(&UpdateScriptsAndShown, originalUpdateScripts);
   }
 

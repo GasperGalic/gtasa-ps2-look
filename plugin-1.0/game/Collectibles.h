@@ -52,6 +52,25 @@ inline std::vector<GangTagData> GangTags() {
   return tags;
 }
 
+typedef void(__cdecl* DrawMinimapIcons)();
+const DWORD OriginalMinimapIcons = 0x588050;
+const DWORD RadarCodeStart = 0x58A330, RadarCodeEnd = 0x58AA50;
+
+inline bool HookMinimapIcons(DrawMinimapIcons replacement) {
+  bool isHooked = false;
+
+  for (DWORD call = RadarCodeStart; call < RadarCodeEnd; call++) {
+    if (CallsFunction(call, OriginalMinimapIcons))
+      isHooked |= RedirectCall(call, replacement);
+  }
+
+  return isHooked;
+}
+
+inline void DrawOriginalMinimapIcons() {
+  ((DrawMinimapIcons)OriginalMinimapIcons)();
+}
+
 enum class IconShape { Higher, Lower, SameHeight };
 
 inline void DrawMinimapIcon(const ScreenPoint& place, int size,
