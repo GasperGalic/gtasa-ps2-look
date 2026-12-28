@@ -5,14 +5,17 @@ from unittest.mock import patch
 
 import numpy as np
 import sharpen_moon
-from PIL import Image
+from PIL import Image, ImageDraw
 from sharpen_city import rebuild, with_original_colours
 from sharpen_hud_icons import (
     build_dictionary,
     native_texture,
     original_chunks,
+    traced_weapon,
 )
 from txd_read import picture, textures
+from weapon_frame import frame
+from weapon_shapes import REDRAWN_WEAPONS
 
 UNUSED = Path("unused")
 GAME_LEVELS = 1
@@ -31,6 +34,22 @@ def enlarge_without_model(
         name: image.resize((image.width * 4, image.height * 4))
         for name, image in images.items()
     }
+
+
+def small_icon_with_a_stick() -> Image.Image:
+    icon = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    canvas = ImageDraw.Draw(icon)
+
+    canvas.rounded_rectangle((2, 5, 60, 58), 11, outline="black", width=4)
+    canvas.line((40, 0, 24, 63), fill="black", width=9)
+    canvas.line((39, 3, 25, 60), fill="white", width=3)
+
+    return icon
+
+
+def frame_away_from_the_weapon(icon: Image.Image) -> bytes:
+    left_side = icon.crop((0, 0, 60, 256))
+    return left_side.getchannel("A").tobytes()
 
 
 class PictureToolsTest(unittest.TestCase):
@@ -95,6 +114,26 @@ class PictureToolsTest(unittest.TestCase):
 
         result = with_original_colours(Image.fromarray(weave), original)
         self.assertLess(np.asarray(result).std(axis=(0, 1)).max(), 1)
+
+    def test_a_weapon_does_not_bend_its_frame(self) -> None:
+        icon = traced_weapon(small_icon_with_a_stick())
+
+        self.assertEqual(
+            frame_away_from_the_weapon(icon),
+            frame_away_from_the_weapon(frame()),
+        )
+
+    def test_redrawn_weapons_have_the_shared_frame(self) -> None:
+        shared = np.asarray(frame().getchannel("A"))
+
+        for name, redraw in REDRAWN_WEAPONS.items():
+            with self.subTest(name):
+                opacity = np.asarray(redraw().getchannel("A"))
+                self.assertTrue((opacity >= shared).all())
+                self.assertEqual(
+                    opacity[:40, 40:120].tobytes(),
+                    shared[:40, 40:120].tobytes(),
+                )
 
 
 if __name__ == "__main__":

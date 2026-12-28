@@ -2,19 +2,11 @@ from collections.abc import Sequence
 
 from picture_types import Colour, Point, Points
 from PIL import Image, ImageDraw
+from weapon_frame import BLACK, SCALE, SUPERSAMPLE, large_frame
 
-UNITS = 64
-SIZE = 256
-SUPERSAMPLE = 6
-SCALE = SIZE * SUPERSAMPLE / UNITS
 OUTLINE_WIDTH = 3.0
 CURVE_STEPS = 30
-BLACK = (0, 0, 0, 255)
 LIGHT = (228, 228, 228, 255)
-FRAME_OUTER = (2, 5, 61, 59)
-FRAME_INNER = (6, 9, 57, 55)
-FRAME_OUTER_RADIUS = 9
-FRAME_INNER_RADIUS = 5
 
 
 def bend(start: Point, control: Point, end: Point) -> list[Point]:
@@ -28,18 +20,8 @@ def bend(start: Point, control: Point, end: Point) -> list[Point]:
 
 class WeaponDrawing:
     def __init__(self) -> None:
-        self.image = Image.new("RGBA", (SIZE * SUPERSAMPLE,) * 2, (0, 0, 0, 0))
+        self.image = large_frame()
         self.canvas = ImageDraw.Draw(self.image)
-        self.canvas.rounded_rectangle(
-            [v * SCALE for v in FRAME_OUTER],
-            FRAME_OUTER_RADIUS * SCALE,
-            fill=BLACK,
-        )
-        self.canvas.rounded_rectangle(
-            [v * SCALE for v in FRAME_INNER],
-            FRAME_INNER_RADIUS * SCALE,
-            fill=(0, 0, 0, 0),
-        )
 
     def polygon(self, points: Points, colour: Colour) -> None:
         self.canvas.polygon(

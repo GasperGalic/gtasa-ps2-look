@@ -7,7 +7,7 @@ from sharpen_hud_icons import (
     build_dictionary,
     native_texture,
     original_chunks,
-    traced_drawing,
+    traced_weapon,
 )
 from txd_read import picture, textures
 from weapon_shapes import REDRAWN_WEAPONS
@@ -19,7 +19,7 @@ def is_weapon_icon(texture: Texture) -> bool:
 
 def sharp_icon(texture: Texture) -> Image.Image:
     redraw = REDRAWN_WEAPONS.get(texture["name"].lower())
-    return redraw() if redraw else traced_drawing(picture(texture))
+    return redraw() if redraw else traced_weapon(picture(texture))
 
 
 def sharpen_dictionary(path: Path) -> bytes:
