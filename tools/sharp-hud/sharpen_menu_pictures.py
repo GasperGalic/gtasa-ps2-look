@@ -31,6 +31,18 @@ DICTIONARIES = {
     "fronten_pc.txd": SMOOTH_MODEL,
     "pcbtns.txd": SMOOTH_MODEL,
     "txd/LOADSCS.txd": SMOOTH_MODEL,
+    "txd/LD_CARD.txd": SMOOTH_MODEL,
+    "txd/LD_RACE.txd": SMOOTH_MODEL,
+    "txd/LD_RCE1.txd": SMOOTH_MODEL,
+    "txd/LD_RCE2.txd": SMOOTH_MODEL,
+    "txd/LD_RCE3.txd": SMOOTH_MODEL,
+    "txd/LD_RCE4.txd": SMOOTH_MODEL,
+    "txd/LD_RCE5.txd": SMOOTH_MODEL,
+    "txd/LD_SLOT.txd": SMOOTH_MODEL,
+    "txd/LD_ROUL.txd": SMOOTH_MODEL,
+    "txd/LD_BEAT.txd": SMOOTH_MODEL,
+    "txd/LD_CHAT.txd": SMOOTH_MODEL,
+    "txd/LD_BUM.txd": SMOOTH_MODEL,
 }
 DDS_HEADER = 128
 SMALLEST_SIDE = 4
