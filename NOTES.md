@@ -26,14 +26,15 @@ This file has only facts that are true now. The Git history has the earlier vers
 - Not tested: complete missions, sound by ear, sessions longer than 16 minutes.
 
 ## Our plugins
-- QuickSave refuses in a mission, in a vehicle, in the air and indoors. The mission flag stays 0 in the opening mission, so the plugin also looks for an active mission script.
+- QuickSave refuses in a mission, in a vehicle, in the air and indoors. The plugin looks at the mission flag and for an active mission script.
 - RestartMission runs a short script with the commands of the game: mission flag, control off, fade, place, load the scene, start the mission. The marker script of the game also reacts to CJ at the start. Without the mission flag, the mission ran two times at the same time.
 - RestartMission in the game: 35 restarts of the first mission with one copy of the mission each time, 25 of them with an earlier build. Restart from a car and the limit of 30 seconds: pass.
-- RestartMission is not tested with other missions, after an arrest, or after a load. The random test covers a load.
+- RestartMission also works with "Nines and AKs", RYDER3 and CRASH1, after an arrest, and after a death. After a load of an earlier or a later save, F6 does nothing.
+- During an arrest, CJ is alive and has control. The value 2 at `0xB7CD98 + 0xDC` shows the arrest.
+- The limit adjuster moves the memory of the scripts. The function at `0x464D50` reads the mission flag at the correct place.
 - Missions 11 to 112 are story missions. The plugin skips a mission that starts without a dark screen, for example races.
 - SmoothTextOutline draws 32 outline copies in place of 8. Each copy has a lower opacity, so a fade keeps its strength.
 - `/Brepro` gives identical files for identical source with the same compiler. GitHub has a newer compiler, so the workflow compares hashes in `build-record.json`.
-- `RestartMission.asi` and `RoadGuide.asi` were built with the newer compiler on GitHub and are not tested in the game. A build on another computer gives different files for them.
 
 ## GPS
 - The road files are `nodes0.dat` to `nodes63.dat` in `gta3.img`. The game keeps only the areas near CJ in memory, so RoadGuide reads the files itself.

@@ -8,7 +8,8 @@ struct World {
   RestartOffer offer;
   unsigned int frame = 100, time = 0, offerTime = 0;
   bool isMissionActive = false, isFlagSet = false, isFailureShown = false;
-  bool isBusy = false, isOffered = false, hasFailedMission = false;
+  bool isBusy = false, isArrested = false, isOffered = false;
+  bool hasFailedMission = false;
   int restarts = 0;
 
   void StartMission() {
@@ -41,11 +42,13 @@ struct World {
 
   const char* Update(bool isKeyPressed) {
     bool canRestart = !isMissionActive && !isFlagSet && !isBusy;
-    GameMoment now = {frame++, time, isFailureShown, canRestart, isKeyPressed};
+    GameMoment now = {frame++,    time,       isFailureShown,
+                      isArrested, canRestart, isKeyPressed};
     RestartOffer::Action action = offer.Update(now);
 
     if (action == RestartOffer::Nothing) return nullptr;
     if (!canRestart) return "acted while a restart was not possible";
+    if (isArrested) return "acted while the police arrested CJ";
     if (!hasFailedMission) return "acted without a failed mission";
 
     if (action == RestartOffer::ShowMessage) {
@@ -79,6 +82,7 @@ static const char* PlayRandomGame(unsigned int seed, int& restarts) {
     if (event == 16) world.isFailureShown = false;
     if (event >= 17 && event < 22) world.isBusy = !world.isBusy;
     if (event == 22) world.LoadLaterGame();
+    if (event >= 23 && event < 28) world.isArrested = !world.isArrested;
 
     world.time += random() % (event == 99 ? 40000 : 900);
 
