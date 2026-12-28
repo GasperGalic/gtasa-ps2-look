@@ -8,6 +8,7 @@ from pathlib import Path
 from tools.auto.game_memory import (
     MAP_CACHE_LIMIT,
     MAP_CACHE_USED,
+    MENU_PAGE,
     PED_POOL,
     VEHICLE_POOL,
     Game,
@@ -87,6 +88,12 @@ def report(game: Game, limit: int, rate: float, longest: float) -> str:
     )
 
 
+def reason_for_stop(game: Game) -> str:
+    if game.is_menu_open():
+        return f"Menu page {game.number(MENU_PAGE, 1):#04x} is open."
+    return "There is no player."
+
+
 def fly(game: Game, limit: int, seconds: float) -> bool:
     traveller = Traveller()
     vehicle = game.vehicle()
@@ -98,7 +105,7 @@ def fly(game: Game, limit: int, seconds: float) -> bool:
         now = time.monotonic()
 
         if not game.is_playing():
-            print("A menu is open or there is no player.")
+            print(f"{now - start:4.0f} s  {reason_for_stop(game)}")
             return False
 
         place = traveller.advance(min(now - previous, 0.1))
