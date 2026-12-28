@@ -88,10 +88,11 @@ Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --inp
 | High | Changes that can damage saves, the game exe or files of the user. |
 
 ## Plugins from GitHub
-1. Merge `main` into the branch and push it.
-2. Download `built-plugins` from the "Plugin build" run.
-3. Commit only the `.asi` files whose source changed. The other files come from a different compiler and are not tested.
-4. Run `python tools/checks/check_plugins.py --record` and commit `build-record.json`.
+1. Merge `main` into the branch.
+2. Run `python tools/checks/check_plugins.py --record`, commit `build-record.json` and push. The old plugins stay until step 4.
+3. Download `built-plugins` from the "Plugin build" run.
+4. Commit only the `.asi` files whose source changed. The other files come from a different compiler and are not tested.
+5. Record again as in step 2, and push.
 
 ## Risk comment
 For a low risk, write only the first line: `Risk: low. One sentence with the reason.` For a medium or high risk, use this structure in short and simple STE:
