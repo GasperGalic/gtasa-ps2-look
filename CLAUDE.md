@@ -38,6 +38,7 @@ In this repository:
 - `README.md`: setup and settings for users
 - `docs/guide.html`: interactive decision tree for the user. Update it when a part moves or a new part comes.
 - `NOTES.md`: facts and test results that are true now
+- `ROADMAP.md`: the look rule, the release rules and the plan to version 10. Read it before you change how the game looks or make a release.
 
 ## Installed in 1.0
 | Mod | Notes |
