@@ -53,7 +53,7 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 - Each test protects one promise to the user or the player. The name of the test states the promise.
 - A `fix` PR for code has a test that fails without the fix. If that is not possible, write the reason in "Test".
 - Before you trust a new test, add a fault to the code and make sure that the test fails.
-- Put the decisions of a plugin in a `.logic.h` file, so that CI can test them without the game. Add each new test to `plugin-1.0/build.bat`, or CI does not run it.
+- Put the decisions of a plugin in a `.logic.h` file, so that CI can test them without the game. A check makes sure that `plugin-1.0/build.bat` has each plugin and test.
 - Do not write a test that only repeats the code. Do not use a coverage target.
 - Do not write automatic tests for the real game. Check it by hand, and write in the PR what you did not test.
 
@@ -66,12 +66,12 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 2. Run the `code-review` skill at the `medium` level on each PR.
 3. If the review finds problems, submit a GitHub review with one comment on each line that has a problem. Use the `COMMENT` event, because GitHub does not let an author request changes on their own PR.
 4. Tell the user in the chat: the PR link, the problems, and that the PR is ready for them to look at.
-5. Correct the real problems, then review the PR again.
+5. Correct the real problems and review the PR again, until a review of the last commit finds no real problem.
 6. Resolve each review comment after its correction is pushed.
 7. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
-8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure. GitHub does not block a merge with failed checks in this repository, so never merge with one.
-9. If the risk is low and the first review found no problems, use a squash merge and delete the branch.
-10. If the review found problems, or the risk is medium or high, keep the PR open until the user approves it.
+8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. If a check fails, remove the risk label first. Then correct the failure and repeat steps 2 to 7 for the new code. The ruleset "Protect main" blocks a merge if a check fails or a review comment is open.
+9. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
+10. If the risk is medium or high, keep the PR open until the user approves it.
 11. For each open PR, tell the user if they must look at it, and why.
 
 Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until all review comments are resolved and the risk label is there.
@@ -84,7 +84,7 @@ Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --inp
 | Risk | Meaning |
 |---|---|
 | Low | Documents, tools, or pictures that were checked in the game. Easy to undo. |
-| Medium | Plugin code, or settings that change how the game runs. |
+| Medium | Plugin code, settings that change how the game runs, or a change that removes or weakens a check or a merge rule. |
 | High | Changes that can damage saves, the game exe or files of the user. |
 
 ## Plugins from GitHub
