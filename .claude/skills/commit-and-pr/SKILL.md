@@ -70,8 +70,8 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 6. Resolve each review comment after its correction is pushed.
 7. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
 8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure. The ruleset "Protect main" blocks a merge if a check fails or a review comment is open.
-9. If the risk is low and the first review found no problems, use a squash merge and delete the branch.
-10. If the review found problems, or the risk is medium or high, keep the PR open until the user approves it.
+9. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
+10. If the risk is medium or high, keep the PR open until the user approves it.
 11. For each open PR, tell the user if they must look at it, and why.
 
 Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until all review comments are resolved and the risk label is there.
