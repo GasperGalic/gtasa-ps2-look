@@ -145,6 +145,15 @@ def chunk(kind: int, body: bytes) -> bytes:
     return struct.pack("<III", kind, len(body), LIBRARY_VERSION) + body
 
 
+def small_copy(image: Image.Image, size: tuple[int, int]) -> Image.Image:
+    pixels = np.array(image.resize(size, Image.Resampling.BOX))
+    colours = image.convert("RGB").resize(size, Image.Resampling.BOX)
+
+    invisible = pixels[..., 3] == 0
+    pixels[invisible, :3] = np.asarray(colours)[invisible]
+    return Image.fromarray(pixels)
+
+
 def native_texture(
     name: str, image: Image.Image, most_levels: int = 8
 ) -> bytes:
@@ -153,7 +162,7 @@ def native_texture(
 
     while min(width >> count, height >> count) >= 4 and count < most_levels:
         size = (width >> count, height >> count)
-        pixels = image.resize(size, Image.Resampling.BOX).tobytes("raw", "BGRA")
+        pixels = small_copy(image, size).tobytes("raw", "BGRA")
         levels += struct.pack("<I", len(pixels)) + pixels
         count += 1
 

@@ -55,6 +55,14 @@ class PictureToolsTest(unittest.TestCase):
         self.assertEqual(texture["name"], "sign")
         self.assertEqual(picture(texture).tobytes(), original.tobytes())
 
+    def test_small_copies_keep_the_colour_around_a_letter(self) -> None:
+        letter = np.full((64, 64, 4), (225, 200, 150, 0), np.uint8)
+        letter[16:48, 16:48, 3] = 255
+
+        texture = native_texture("letter", Image.fromarray(letter))
+        half_size = Image.fromarray(letter[::2, ::2]).tobytes("raw", "BGRA")
+        self.assertIn(half_size, texture)
+
     def test_the_moon_tool_changes_only_the_moon(self) -> None:
         names = ["smoke", "coronamoon", "lunar", "headlight"]
         source = self.dictionary({name: noise(64, 64) for name in names})
