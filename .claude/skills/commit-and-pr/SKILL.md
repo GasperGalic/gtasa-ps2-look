@@ -74,7 +74,7 @@ Use a maximum of five short items in "Test". The last item lists each part that 
 10. If the review found problems, or the risk is medium or high, keep the PR open until the user approves it.
 11. For each open PR, tell the user if they must look at it, and why.
 
-Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. Commit those files if you have no Visual Studio. A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until all review comments are resolved and the risk label is there.
+Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until all review comments are resolved and the risk label is there.
 
 Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --input review.json`:
 ```
@@ -86,6 +86,12 @@ Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --inp
 | Low | Documents, tools, or pictures that were checked in the game. Easy to undo. |
 | Medium | Plugin code, or settings that change how the game runs. |
 | High | Changes that can damage saves, the game exe or files of the user. |
+
+## Plugins from GitHub
+1. Merge `main` into the branch and push it.
+2. Download `built-plugins` from the "Plugin build" run.
+3. Commit only the `.asi` files whose source changed. The other files come from a different compiler and are not tested.
+4. Run `python tools/checks/check_plugins.py --record` and commit `build-record.json`.
 
 ## Risk comment
 For a low risk, write only the first line: `Risk: low. One sentence with the reason.` For a medium or high risk, use this structure in short and simple STE:
