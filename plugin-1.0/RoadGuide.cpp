@@ -26,7 +26,7 @@ static char settingsPath[MAX_PATH];
 
 static RoadMap roads;
 static bool areRoadsRead = false;
-static FlatLine route;
+static std::vector<Place> route;
 static GpsTarget target;
 static DWORD lastSearch = 0;
 
@@ -100,7 +100,7 @@ static void SearchRoute(const Place& player) {
   int end = NearestPoint(roads, goal.x, goal.y, goal.z, !target.isPlayerMarker);
 
   for (int point : RouteSearch(roads, start, end).Run())
-    route.push_back({roads[point].x, roads[point].y});
+    route.push_back({roads[point].x, roads[point].y, roads[point].z});
 }
 
 static void DrawPieces(const std::vector<Piece>& pieces, float width,
@@ -122,7 +122,7 @@ static void DrawPieces(const std::vector<Piece>& pieces, float width,
 
 static void DrawRoute(const Place& player) {
   FlatLine line;
-  for (const FlatPoint& point : LineFrom({player.x, player.y}, route)) {
+  for (const FlatPoint& point : LineFrom(player, route)) {
     ScreenPoint onMap = MinimapPoint(point.x, point.y);
     line.push_back({onMap.x, onMap.y});
   }

@@ -5,6 +5,7 @@
 #include <limits>
 #include <vector>
 
+#include "RoadHeight.logic.h"
 #include "RouteSearch.logic.h"
 
 inline std::vector<int> ConnectedPoints(const RoadMap& map, int start,
@@ -55,13 +56,14 @@ inline RoadMap LargestNetwork(const RoadMap& map) {
 
 inline int NearestPoint(const RoadMap& map, float x, float y, float z,
                         bool isHeightKnown) {
-  const float heightWeight = isHeightKnown ? 3.0f : 0.0f;
   float shortest = std::numeric_limits<float>::infinity();
   int nearest = -1;
 
   for (size_t i = 0; i < map.size(); i++) {
-    float height = (map[i].z - z) * heightWeight;
-    float distance = hypotf(hypotf(map[i].x - x, map[i].y - y), height);
+    float height = isHeightKnown ? map[i].z - z : 0;
+    float flat = hypotf(map[i].x - x, map[i].y - y);
+
+    float distance = DistanceWithHeight(flat, height);
     if (distance >= shortest) continue;
 
     shortest = distance;
