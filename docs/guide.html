@@ -341,6 +341,17 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
           ],
           "where": [".claude/skills/commit-and-pr/SKILL.md", ".github/workflows"]
         },
+        "release": {
+          "label": "How a change gets into a release",
+          "text": "Nothing that is not tested goes into a release. Each part has a list of game situations, and a change removes its old results.",
+          "list": [
+            "Each situation has passed with the present version, or it has an open issue",
+            "A gap with an issue does not block a merge, but it blocks a release",
+            "The status \"Ready for release\" on main counts the open parts",
+            "The workflow \"Release\" makes the release only if all parts have passed"
+          ],
+          "where": ["game-tests", "tools/checks/game_tests.py", "tools/checks/check_release.py", ".github/workflows/release.yml"]
+        },
         "load": {
           "label": "How our parts get into the game",
           "text": "The original game files do not change. The game loads each .asi plugin at the start. Mod Loader gives the game our pictures in place of the originals.",

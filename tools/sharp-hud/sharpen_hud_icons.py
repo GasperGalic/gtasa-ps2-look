@@ -10,6 +10,7 @@ from outline_tracing import trace
 from picture_types import Pixels
 from PIL import Image
 from txd_read import chunks, picture, textures
+from weapon_frame import ORIGINAL_ICON_SIZE, with_frame, without_frame
 
 LIBRARY_VERSION = 0x1803FFFF
 LINEAR_MIP_LINEAR = 0x1106
@@ -26,7 +27,6 @@ REDRAWN: dict[str, Callable[[], Image.Image]] = {
     "radardisc": lambda: border_quarter(256, 15.75, 14.0),
 }
 TRACE_SCALE = 8
-TRACED_SHAPES = {"arrow", "fist"}
 EDGE_CONTRAST = 2.5
 KEEP_ORIGINAL = {"skipicon", "siterocket", "siteM16", "radarRingPlane"}
 
@@ -141,6 +141,13 @@ def traced_drawing(image: Image.Image) -> Image.Image:
     ).reduce(2)
 
 
+def traced_weapon(image: Image.Image) -> Image.Image:
+    if image.size != ORIGINAL_ICON_SIZE:
+        return traced_drawing(image)
+
+    return with_frame(traced_drawing(without_frame(image)))
+
+
 def chunk(kind: int, body: bytes) -> bytes:
     return struct.pack("<III", kind, len(body), LIBRARY_VERSION) + body
 
@@ -221,8 +228,10 @@ def main() -> None:
 
         if name in REDRAWN:
             result = REDRAWN[name]()
-        elif name in TRACED_SHAPES:
+        elif name == "arrow":
             result = traced_drawing(image)
+        elif name == "fist":
+            result = traced_weapon(image)
         else:
             result = sharpen(image, 4)
 

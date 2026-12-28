@@ -1,0 +1,17 @@
+{
+  "files": [
+    "tools/sharp-hud/build.py",
+    "tools/sharp-hud/sharpen_weapon_icons.py",
+    "tools/sharp-hud/extract_from_archive.py",
+    "tools/sharp-hud/requirements.txt"
+  ],
+  "situations": {
+    "Each weapon shows its correct icon": {
+      "untested_issue": 60
+    },
+    "The frame does not move when the player changes weapons": {
+      "passed_version": "0f3bb8cfa6a4fb48",
+      "proof": 46
+    }
+  }
+}

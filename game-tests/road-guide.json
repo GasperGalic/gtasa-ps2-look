@@ -1,0 +1,38 @@
+{
+  "files": [
+    "plugin-1.0/RoadGuide.asi",
+    "plugin-1.0/RoadGuide.ini"
+  ],
+  "situations": {
+    "F7 changes between off, your marker, and your marker and missions": {
+      "untested_issue": 59
+    },
+    "The choice stays after a restart of the game": {
+      "untested_issue": 59
+    },
+    "The route is correct in Los Santos, San Fierro, Las Venturas and the country": {
+      "untested_issue": 59
+    },
+    "The route follows a mission target that moves": {
+      "untested_issue": 59
+    },
+    "The route is correct in a mission with many targets": {
+      "untested_issue": 59
+    },
+    "The route starts on the correct road above and below a loop": {
+      "untested_issue": 59
+    },
+    "The route starts on the correct road on a long bridge": {
+      "untested_issue": 59
+    },
+    "The route stays correct during a jump": {
+      "untested_issue": 59
+    },
+    "The route goes to a target on the other side of the map": {
+      "untested_issue": 59
+    },
+    "The route stays inside the minimap ring": {
+      "untested_issue": 59
+    }
+  }
+}
