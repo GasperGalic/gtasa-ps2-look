@@ -7,7 +7,6 @@ on:
       - edited
       - reopened
       - synchronize
-      - ready_for_review
       - labeled
       - unlabeled
 
@@ -24,7 +23,6 @@ concurrency:
 jobs:
   rules:
     name: Title, description, review and risk
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
