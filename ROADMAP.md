@@ -6,11 +6,11 @@ The goal is a retro game on a modern screen: a cleaner look with the original fe
 **Clean the window. Do not repaint the view.**
 
 - Remove blur, wrong sizes and faults.
-- Do not change shapes, colours, mood or haze.
-- Keep each new feature or visual change off by default. The player turns it on.
+- Do not change shapes, colours, mood or haze. The PS2 game is the reference, not the PC version.
+- If the original game does not have a feature, keep it off by default. Corrections and the sharp HUD, menus and text are not new features.
 - Keep the original textures of characters. Use only a higher render resolution and anti-aliasing to make them clearer. Do not upscale them.
 
-Test for each version: compare the old and the new recording of the same scene. If the new one feels like a different game, remove the change.
+Test for each version: compare the old and the new recording of the same scene. If the new one feels like a different game, remove the change. A correction that brings back the PS2 look is permitted.
 
 ## When a release is ready
 1. The batch is closed. All its issues are done or moved to a later release.
@@ -26,7 +26,7 @@ Test for each version: compare the old and the new recording of the same scene. 
 | 1.0.1 | Corrections only. Record the route again only if the picture changes. |
 
 ### Fixed route
-Make one recording of the game without mods. This is the baseline for all versions.
+Make one recording of version 1.0 without mods. This is the baseline for all versions. Keep only SeparateSaves installed, because without it the game uses the launcher saves.
 
 This route is a proposal:
 1. Walk in Grove Street at dusk.
