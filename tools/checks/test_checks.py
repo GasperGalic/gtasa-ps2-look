@@ -8,6 +8,7 @@ from check_files import (
     instruction_problems,
     is_forbidden,
     lint_exception_problems,
+    personal_folder_problems,
     type_exception_problems,
 )
 from check_merge_readiness import merge_status
@@ -16,6 +17,7 @@ from check_pull_request import (
     attribution_problems,
     body_problems,
     check_commit_message,
+    email_problems,
     title_problems,
 )
 from check_versions import include_problems, shared_address_problems
@@ -96,6 +98,25 @@ class CheckFilesTest(unittest.TestCase):
         self.assertFalse(list(type_exception_problems("[mypy]\n")))
         self.assertTrue(list(type_exception_problems("[mypy-a]\n")))
 
+    def test_personal_folders(self) -> None:
+        name = "Someone"
+        paths = (
+            rf"C:\Users\{name}\Games",
+            rf"c:\\Users\\{name}",
+            f"C:/Users/{name}/Games",
+            f"/Users/{name}/games",
+            f"see /home/{name}/games",
+        )
+        for text in paths:
+            with self.subTest(text):
+                found = personal_folder_problems(Path("a"), text.encode())
+                self.assertTrue(list(found))
+
+        for text in (r"C:\Games\GTASA", "https://example.com/users/a", "/home"):
+            with self.subTest(text):
+                found = personal_folder_problems(Path("a"), text.encode())
+                self.assertFalse(list(found))
+
     def test_forbidden_files(self) -> None:
         self.assertTrue(is_forbidden(Path("models/hud.txd")))
         self.assertFalse(is_forbidden(Path("plugin-1.0/QuickSave.asi")))
@@ -156,6 +177,11 @@ class CheckPullRequestTest(unittest.TestCase):
         line = "Co-Authored-By: Claude <a@example.com>"
         self.assertTrue(list(attribution_problems([line])))
         self.assertFalse(list(attribution_problems(["Update CLAUDE.md"])))
+
+    def test_private_emails(self) -> None:
+        public = ["1+a@users.noreply.github.com", "noreply@github.com"]
+        self.assertFalse(list(email_problems(public)))
+        self.assertTrue(list(email_problems([*public, "a@example.com"])))
 
     def test_commit_message(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

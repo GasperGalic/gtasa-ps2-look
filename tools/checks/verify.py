@@ -58,6 +58,8 @@ def quick_checks() -> dict[str, list[str]]:
             "--Werror",
             *tracked("*.cpp", "*.h"),
         ],
+        "Workflow lint": ["actionlint"],
+        "Workflow safety": ["zizmor", "--offline", "--quiet", "."],
         "Shell lint": ["shellcheck", *hooks],
         "Shell layout": ["shfmt", "-i", "2", "-ci", "-bn", "-d", *hooks],
     }

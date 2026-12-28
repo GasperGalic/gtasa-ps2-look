@@ -11,6 +11,9 @@ DOMAINS = "save|memory|graphics|tools|docs|repo"
 TITLE = re.compile(rf"({TYPES})\(({DOMAINS})\): \S.*[^.\s]")
 BRANCH = re.compile(rf"({TYPES})/({DOMAINS})/[a-z0-9]+(-[a-z0-9]+)*")
 MAXIMUM_TITLE = 72
+PUBLIC_EMAIL = re.compile(
+    r".+@users\.noreply\.github\.com|noreply@github\.com", re.IGNORECASE
+)
 SECTIONS = ("## What", "## Why", "## Test")
 ATTRIBUTION = re.compile(
     r"co-authored-by:.*claude|claude-session:|generated with \[?claude"
@@ -55,8 +58,13 @@ def attribution_problems(texts: Iterable[str]) -> Iterator[str]:
         yield "Remove the Claude attribution from the commits and the PR."
 
 
-def commit_messages(base: str, head: str) -> str:
-    command = ["git", "log", "--format=%B", f"{base}..{head}"]
+def email_problems(emails: Iterable[str]) -> Iterator[str]:
+    if any(not PUBLIC_EMAIL.fullmatch(email) for email in emails):
+        yield "A commit shows a private email. Use your GitHub noreply address."
+
+
+def commit_details(base: str, head: str, layout: str) -> str:
+    command = ["git", "log", f"--format={layout}", f"{base}..{head}"]
     return subprocess.check_output(command, text=True, encoding="utf-8")
 
 
@@ -81,12 +89,15 @@ def main() -> int:
     event = Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")
     request = json.loads(event)["pull_request"]
     title, body = request["title"], request["body"] or ""
-    messages = commit_messages(request["base"]["sha"], request["head"]["sha"])
+    commits = request["base"]["sha"], request["head"]["sha"]
+    messages = commit_details(*commits, "%B")
+    emails = commit_details(*commits, "%ae%n%ce").splitlines()
 
     found = [
         *title_problems(title, request["head"]["ref"]),
         *body_problems(body),
         *attribution_problems([title, body, messages]),
+        *email_problems(emails),
     ]
 
     return report(found)

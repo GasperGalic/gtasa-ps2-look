@@ -4,3 +4,5 @@ shellcheck-py==0.12.0.1
 shfmt-py==4.3.0
 clang-format==23.1.8
 mypy==2.5.0
+actionlint-py==1.7.12.25
+zizmor==1.33.1

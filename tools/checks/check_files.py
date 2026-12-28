@@ -1,4 +1,5 @@
 import configparser
+import re
 import subprocess
 import sys
 import tomllib
@@ -19,6 +20,11 @@ FORBIDDEN_SUFFIXES = {
 LINT_EXCEPTIONS = {"tools/launcher/*"}
 TYPE_EXCEPTIONS = {"mypy-potrace"}
 FORBIDDEN_NAMES = {"dis.txt", "settings.local.json", ".env"}
+PERSONAL_FOLDER = re.compile(
+    rb"(?:\b[a-z]:[\\/]+(?:users|documents and settings)[\\/]+"
+    rb"|(?<![\w.])/(?:users|home)/)(?!public\b)[\w.-]",
+    re.IGNORECASE,
+)
 
 
 def instruction_problems(path: Path, content: bytes) -> Iterator[str]:
@@ -42,6 +48,12 @@ def is_forbidden(path: Path) -> bool:
     )
 
 
+def personal_folder_problems(path: Path, content: bytes) -> Iterator[str]:
+    for number, line in enumerate(content.split(b"\n"), 1):
+        if PERSONAL_FOLDER.search(line):
+            yield f"{path}:{number} shows the folder of a person. Remove it."
+
+
 def lint_exception_problems(settings: str) -> Iterator[str]:
     lint = tomllib.loads(settings).get("lint", {})
     ignored = {*lint.get("per-file-ignores", {}), *lint.get("ignore", [])}
@@ -62,8 +74,11 @@ def problems() -> Iterator[str]:
     for path in map(Path, filter(None, listing.split("\0"))):
         if is_forbidden(path):
             yield f"{path} must not be in the repository."
+
+        content = path.read_bytes()
+        yield from personal_folder_problems(path, content)
         if is_instruction_file(path):
-            yield from instruction_problems(path, path.read_bytes())
+            yield from instruction_problems(path, content)
 
         if path.name == "ruff.toml":
             yield from lint_exception_problems(path.read_text("utf-8"))
