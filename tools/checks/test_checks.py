@@ -12,7 +12,12 @@ from check_files import (
     type_exception_problems,
 )
 from check_merge_readiness import merge_status
-from check_plugins import Record, address_problems, record_problems
+from check_plugins import (
+    Record,
+    address_problems,
+    build_list_problems,
+    record_problems,
+)
 from check_pull_request import (
     attribution_problems,
     body_problems,
@@ -152,6 +157,22 @@ class CheckPluginsTest(unittest.TestCase):
         self.assertTrue(list(address_problems(plugin, "At<BYTE>(a);")))
         self.assertFalse(list(address_problems(plugin, "key & 0x8000")))
         self.assertFalse(list(address_problems(header, address)))
+
+    def test_build_list(self) -> None:
+        build = (
+            "for %%t in (ATest) do cl tests\\%%t.cpp\n"
+            "for %%f in (One Two) do cl %%f.cpp\n"
+            "tests\\OtherGameTest.exe One Two || exit /b 1"
+        )
+        plugins, tests = {"One", "Two"}, {"ATest", "OtherGameTest"}
+
+        self.assertFalse(list(build_list_problems(plugins, tests, build)))
+        self.assertTrue(
+            list(build_list_problems(plugins, {*tests, "BTest"}, build))
+        )
+
+        only_built = build.replace("exe One Two", "exe One")
+        self.assertTrue(list(build_list_problems(plugins, tests, only_built)))
 
     def test_build_record(self) -> None:
         built: Record = {"sources": "a", "plugins": {"A.asi": "b"}}
