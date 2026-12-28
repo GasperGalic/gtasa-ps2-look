@@ -1,0 +1,10 @@
+{
+  "sources": "196a03a154beb0c1ecf3475d209a9fdf01335043e2c5a47fc30bb750487bf4aa",
+  "plugins": {
+    "QuickSave.asi": "658481557a604b81b5741aaa13f60b8c99a2ed7e0a11b254520d7ad3021b6761",
+    "RestartMission.asi": "fd34fb88188e1d888ffde6cae6c96d63f1443d324a380e549bc05a4741c71d7a",
+    "RoadGuide.asi": "16a102a224831d74d157c9a2f26f092ed5be26dbac436d561a06d234d870fe92",
+    "SeparateSaves.asi": "3b085b5b1b5b17a6a061ee58984be8b6b4e28884296ccbaf64d85843b3eee33a",
+    "SmoothTextOutline.asi": "b75fe6fe8c6425b0d4230c33a30e2a7ea5f3ca50d8f19f43ce9538c55d877506"
+  }
+}
