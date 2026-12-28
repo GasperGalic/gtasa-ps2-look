@@ -53,7 +53,7 @@ jobs:
         working-directory: plugin-1.0
         run: |
           flags=(-std=c++17 -O1 -g -I.)
-          flags+=(-fsanitize=address,undefined -fno-sanitize-recover=all)
+          flags+=("-fsanitize=address,undefined" -fno-sanitize-recover=all)
           tests=$(grep -L '"game/' tests/*Test.cpp)
 
           for test in $tests; do
