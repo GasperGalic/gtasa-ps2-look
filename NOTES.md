@@ -37,6 +37,10 @@ This file has only facts that are true now. The Git history has the earlier vers
 - The limit adjuster moves the memory of the scripts. The function at `0x464D50` reads the mission flag at the correct place.
 - Missions 11 to 112 are story missions. The plugin skips a mission that starts without a dark screen, for example races.
 - SmoothTextOutline draws 32 outline copies in place of 8. Each copy has a lower opacity, so a fade keeps its strength.
+- CollectibleFinder in the game: the 244 numbers of a save agree with the tags and pickups in memory, in 100 districts. A finished tag, snapshot or horseshoe makes its number go down. The menu text stays the same with F8 on. F8 also works with the route of F7.
+- Eight zones are full cities or counties with an area of more than one square kilometre. CollectibleFinder ignores them, because their centre is far from the collectibles.
+- Fusion Fix changes the menu unit at `0x859520` from 1/640 to 1/853.3 for a wide large map. Use this value, not the screen width, for a place on the large map.
+- The game does not draw a letter that starts outside the screen. The outline of a number at the edge can then stay without its colour.
 - `/Brepro` gives identical files for identical source with the same compiler. GitHub has a newer compiler, so the workflow compares hashes in `build-record.json`.
 
 ## GPS

@@ -62,12 +62,20 @@ static std::vector<CollectiblePlace> RemainingCollectibles() {
 }
 
 static void DrawCount(const DistrictCount& count, NumberStyle& style) {
-  const float numberWidth = 12.0f;
+  const float numberWidth = 12.0f, numberHeight = 18.0f;
   int shownKinds =
       CollectibleKinds - (int)std::count(std::begin(count.remaining),
                                          std::end(count.remaining), 0);
 
-  ScreenPoint place = LargeMapToScreen(count.x, count.y);
+  ScreenPoint centre = LargeMapToScreen(count.x, count.y);
+  ScreenPoint screen = ScreenSize();
+  if (!IsOnScreen(centre.x, screen.x) || !IsOnScreen(centre.y, screen.y))
+    return;
+
+  float halfWidth = shownKinds * numberWidth / 2 * ScreenUnit();
+  float halfHeight = numberHeight / 2 * ScreenUnit();
+  ScreenPoint place = {KeptOnScreen(centre.x, halfWidth, screen.x),
+                       KeptOnScreen(centre.y, halfHeight, screen.y)};
   place.x -= (shownKinds - 1) * numberWidth / 2 * ScreenUnit();
 
   for (int kind = 0; kind < CollectibleKinds; kind++) {

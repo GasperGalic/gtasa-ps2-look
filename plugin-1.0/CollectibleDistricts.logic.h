@@ -50,6 +50,26 @@ struct DistrictCount {
   int remaining[CollectibleKinds];
 };
 
+const float SquareKilometre = 1000.0f * 1000.0f;
+
+inline bool IsCityOrCounty(const std::vector<DistrictArea>& areas,
+                           const std::string& name) {
+  return std::any_of(
+      areas.begin(), areas.end(), [&name](const DistrictArea& area) {
+        return area.name == name && area.Size() > SquareKilometre;
+      });
+}
+
+inline std::vector<DistrictArea> WithoutCitiesAndCounties(
+    const std::vector<DistrictArea>& areas) {
+  std::vector<DistrictArea> districts;
+  for (const DistrictArea& area : areas) {
+    if (!IsCityOrCounty(areas, area.name)) districts.push_back(area);
+  }
+
+  return districts;
+}
+
 inline const DistrictArea& DistrictOf(const std::vector<DistrictArea>& areas,
                                       const CollectiblePlace& place) {
   auto isBetter = [&place](const DistrictArea& a, const DistrictArea& b) {
@@ -78,8 +98,9 @@ inline DistrictCount EmptyCount(const std::vector<DistrictArea>& areas,
 }
 
 inline std::vector<DistrictCount> CountPerDistrict(
-    const std::vector<DistrictArea>& areas,
+    const std::vector<DistrictArea>& allAreas,
     const std::vector<CollectiblePlace>& places) {
+  std::vector<DistrictArea> areas = WithoutCitiesAndCounties(allAreas);
   std::vector<DistrictCount> counts;
   if (areas.empty()) return counts;
 
@@ -95,4 +116,13 @@ inline std::vector<DistrictCount> CountPerDistrict(
   }
 
   return counts;
+}
+
+inline bool IsOnScreen(float centre, float screenSize) {
+  return centre >= 0 && centre <= screenSize;
+}
+
+inline float KeptOnScreen(float centre, float halfSize, float screenSize) {
+  float last = std::max(halfSize, screenSize - halfSize);
+  return std::min(std::max(centre, halfSize), last);
 }

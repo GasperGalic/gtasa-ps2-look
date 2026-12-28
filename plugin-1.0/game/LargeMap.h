@@ -21,12 +21,16 @@ inline bool HookLargeMapIcons(DrawMapIcons replacement) {
 
 inline void DrawOriginalMapIcons() { ((DrawMapIcons)OriginalMapIcons)(); }
 
+inline ScreenPoint ScreenSize() {
+  return {(float)At<int>(0xC17044), (float)At<int>(0xC17048)};
+}
+
 inline ScreenPoint LargeMapToScreen(float x, float y) {
   ScreenPoint inMap = MinimapPoint(x, y);
   ScreenPoint inMenu = MinimapToScreen(inMap.x, inMap.y);
-  float screenWidth = (float)At<int>(0xC17044);
+  float horizontalUnit = ScreenSize().x * At<float>(0x859520);
 
-  return {inMenu.x * screenWidth / 640.0f, inMenu.y * ScreenUnit()};
+  return {inMenu.x * horizontalUnit, inMenu.y * ScreenUnit()};
 }
 
 class NumberStyle {

@@ -26,7 +26,7 @@ F7 shows the road route to a target on the minimap while CJ drives. It has three
 `RoadGuide.ini`: `Key` is a Windows key code, as in `QuickSave.ini`. `Mode` keeps your last choice.
 
 ## CollectibleFinder
-F8 shows on the large map how many collectibles are left in each district. It is off by default. The number is in the centre of the district and does not show the exact place, so you must still search. A number goes down when you finish a collectible.
+F8 shows on the large map how many collectibles are left in each district. It is off by default. The number is in the centre of the district and does not show the exact place, so you must still search. A collectible outside all districts counts for the nearest district. A number goes down when you finish a collectible.
 
 | Number | Collectible |
 |---|---|

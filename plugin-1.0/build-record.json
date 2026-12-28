@@ -1,6 +1,7 @@
 {
-  "sources": "b60355a1ec8961c099a675367bdb52f9ce65a376ba73e88c3ca194c292d96307",
+  "sources": "8d090074d8304c09a6bbd42a408814d92bb88df7317cb292f712dcaab153c6bc",
   "plugins": {
+    "CollectibleFinder.asi": "903aa49d41724fa018e8fa2e7f877185f6f4f451bfc44d226ecd3e7ae643b5c0",
     "QuickSave.asi": "4ba97fba0ebb817c0a623a01d869f505f2dcc32a742c21a5d5164aeb4bf18065",
     "RestartMission.asi": "9b2f4dee834e82b83704215dbaacc4b574ae9062f3225c7bab308d1f4f0cafa0",
     "RoadGuide.asi": "5061c28b537223a07a4aec27f497ce77e619def3e273e81add056052f5a2e252",
