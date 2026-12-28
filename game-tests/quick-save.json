@@ -5,10 +5,12 @@
   ],
   "situations": {
     "F5 on foot in free play opens the save menu": {
-      "untested_issue": 58
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 11
     },
     "F5 does nothing in a vehicle": {
-      "untested_issue": 58
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 36
     },
     "F5 does nothing indoors": {
       "untested_issue": 58
@@ -20,13 +22,15 @@
       "untested_issue": 58
     },
     "F5 does nothing in a taxi job": {
-      "untested_issue": 58
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 36
     },
     "F5 does nothing during an arrest, on foot and in a car": {
       "untested_issue": 58
     },
     "F5 opens the save menu again after an arrest": {
-      "untested_issue": 58
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 36
     },
     "A loaded F5 save has the same place, money and time": {
       "untested_issue": 58
