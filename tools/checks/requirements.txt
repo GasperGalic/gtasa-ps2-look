@@ -1,0 +1,6 @@
+-r ../sharp-hud/requirements.txt
+ruff==0.17.8
+shellcheck-py==0.12.0.1
+shfmt-py==4.3.0
+clang-format==23.1.8
+mypy==2.5.0

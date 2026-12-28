@@ -1,0 +1,72 @@
+# Facts and test results
+
+This file has only facts that are true now. The Git history has the earlier versions.
+
+## Version 1.0: mods
+- Fusion Fix crashes at startup with `dinput8.dll` as the loader. It works with its own `vorbisFile.dll`. The original files are in `_replaced files`.
+- Fusion Fix: HUD scale 1.0, original text shadow, key names as text, `LockRadioStation` = 1.
+- Project2DFX: view +300 m, draw distance 1.5, detail 1.3, shadows 2.0, light size 0.7. There are no light pools. `DistantTraffic` is 0, because it drew car lights as specks at noon.
+- SkyGfx: PS2 preset with `usePCTimecyc=0`. `modloader\PS2 colours\timecyc.dat` is a copy of the `data\timecycp.dat` of the game.
+- To go back to the PC look, remove `skygfx.asi` and the folder `modloader\PS2 colours`.
+- The 8x anti-aliasing is active at 2560x1440 with SkyGfx. A plugin for 16x anisotropic filtering changed no pixels, so it was removed.
+- Real-ESRGAN uses the graphics card. The game went down to 23 fps during a build, so do not measure the frame rate then.
+- CJ at the marker on Grove Street (2495, -1687) starts the cutscene of the first mission. Do not use this place for pictures.
+- Extra-sunny weather has heat haze. It can look like ghost lines in a picture.
+- The first weapon cheat code does not work in this game. For a test, change the cheat table at `0x8A5B58`.
+- `stream.ini` has no effect: the game writes 50 MB over its value.
+
+## Version 1.0: tests
+- Save and load, sound output, menus, map, scope, moon, driving, jetpack and jet: pass.
+- Opening cutscene: correct shape, letterbox bars and sound. Subtitles are correct.
+- Saves 1 and 2 of the launcher version crash version 1.0.
+- A save that is forced during a mission crashes on load, also without mods.
+- Long run of 16 minutes over the full map: 30.0 fps, longest pause 55 ms, 1.29 GB from minute 6, map cache 412 MB, 2.4 GB free.
+- Long run of 16 minutes over Los Santos with the sharper textures: 30.0 fps, longest pause 63 ms, 1.74 GB, map cache 776 of 1024 MB, 2 GB free.
+- With the 2 GB exe, only 422 MB of address space stayed free in the same run.
+- Not tested: complete missions, sound by ear, sessions longer than 16 minutes.
+
+## Our plugins
+- QuickSave refuses in a mission, in a vehicle, in the air and indoors. The mission flag stays 0 in the opening mission, so the plugin also looks for an active mission script.
+- RestartMission runs a short script with the commands of the game: mission flag, control off, fade, place, load the scene, start the mission. The marker script of the game also reacts to CJ at the start. Without the mission flag, the mission ran two times at the same time.
+- RestartMission in the game: 35 restarts of the first mission with one copy of the mission each time, 25 of them with an earlier build. Restart from a car and the limit of 30 seconds: pass.
+- RestartMission is not tested with other missions, after an arrest, or after a load. The random test covers a load.
+- Missions 11 to 112 are story missions. The plugin skips a mission that starts without a dark screen, for example races.
+- SmoothTextOutline draws 32 outline copies in place of 8. Each copy has a lower opacity, so a fade keeps its strength.
+- `/Brepro` gives identical files for identical source with the same compiler. GitHub has a newer compiler, so the workflow compares hashes in `build-record.json`.
+
+## GPS
+- The road files are `nodes0.dat` to `nodes63.dat` in `gta3.img`. The game keeps only the areas near CJ in memory, so RoadGuide reads the files itself.
+- In a lane record, the first lane number is for traffic to its target point, and the second is for traffic away from it. On divided roads, 87% of 9957 pairs agree with right-hand traffic.
+- The traffic data has no legal way to some places, for example Mount Chiliad. The route goes the wrong way there.
+- 27083 road points are connected. Small separate networks, for example airports, are not used.
+- The marker of the player is icon 41 and has no height.
+- The game draws the map first, then the ring and the icons. The route is drawn between them.
+- Do not test with a teleport to Grove Street during the first mission: a cutscene starts and removes the vehicle.
+- The cheat for weapons is `lxgiwyl`. On a keyboard with Y and Z in exchanged positions, the tool must send `lxgiwzl`.
+
+## Sharp HUD
+- The map combines two Real-ESRGAN models and gets the original colours again. One model only made brown tunnels and wavy roads.
+- `compare_map.py` shows each of the 144 map squares next to the original. The only fault was the helipad letter H. It keeps its original shape.
+- `check_map.py`: 0 wrong pixels, 52 joined pairs of buildings. In the two squares with the most pairs, the houses are separate to the eye.
+- After a long jump, the map circle is empty until the tiles load.
+- Player, north, waypoint, border, pistol, AK and Tec-9 are drawn as geometry, because their enlarged lines were not straight.
+- The smooth Real-ESRGAN model damaged the thin text in the Track Player logo. The faithful model keeps it.
+- The moon is `coronamoon` in `particle.txd`, and `lunar` is its phase shadow. The game day at `0xB70154` sets the phase. The moon is in the south at night.
+- The sharp moon uses half of the new detail, because the full detail looked painted. Three phases are the same as the original at the same place and time.
+- `roadsignfont` in `particle.txd` has the letters of the freeway signs. At 8 times the size, the signs show white blocks. The cause is not known.
+- Texture trial on Grove Street: 30 fps, six files grow from 5 MB to 63 MB.
+
+## ScriptFixSA
+- Not installed. It cannot use saves from the original scripts, so the user must decide before a playthrough.
+
+## Launcher version: ClassicWide
+- Version 3 is installed in the launcher version. The game folder needs admin rights. To remove it, delete its two files.
+- Exe: 1.0.0.22, PE timestamp `0x5D66AE66`, base `0x400000`. The plugin does nothing on another exe.
+- `0x8A1A88` holds 640.0, the HUD width. `hudrefs.h` lists the places that use the corrected value.
+- Do not redirect these map and menu positions: `0x5A14FE`, `0x5A0B6E`, `0x5A0C7E`, `0x5A2D2E`, `0x5A2314`, all of `0x59FED0`, `0x59F3A0` and `0x586A80`. The first one moved the player marker to a wrong place.
+- `SetFOV` `0x733AA0`, aspect `0x733AB0`, draw FOV `0x94BC04`, aspect value `0xCCDF30`, screen size `0xCA2DB0`.
+- Detail distance `0xBFB538`, spawn distance `0xBFB53C`, crosshair `0xBFB050` and `0xBFB054`. `0x7667A0` sets the detail distances of vehicles and people.
+- Map cache limit `0x913074`, used `0x95B898`. `tan()` at `0x856810` uses st(0).
+- Not tested: flying, cutscenes, missions, subtitles.
+- `tools/launcher` uses `dis.txt`. Make it with `dumpbin /DISASM:NOBYTES gta_sa.exe > dis.txt`.
+- In the load menu, Delete Game is directly below Load Game. Check the selection before you press Enter.

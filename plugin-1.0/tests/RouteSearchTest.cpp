@@ -1,0 +1,93 @@
+#include <stdio.h>
+
+#include <limits>
+#include <random>
+#include <vector>
+
+#include "RouteSearch.logic.h"
+
+static const int PointCount = 40;
+static const float NoRoute = std::numeric_limits<float>::infinity();
+
+static RoadMap RandomMap(std::mt19937& random) {
+  RoadMap map(PointCount);
+  for (RoadPoint& point : map) {
+    point.x = static_cast<float>(random() % 1000);
+    point.y = static_cast<float>(random() % 1000);
+  }
+
+  for (int i = 0; i < PointCount * 3 / 2; i++) {
+    int a = random() % PointCount, b = random() % PointCount;
+    map[a].roads.push_back({b, false});
+    map[b].roads.push_back({a, random() % 3 == 0});
+  }
+
+  return map;
+}
+
+static float ShortestDistance(const RoadMap& map, int start, int goal,
+                              bool isWrongWayAllowed) {
+  std::vector<float> distances(map.size(), NoRoute);
+  distances[start] = 0;
+
+  for (size_t round = 0; round < map.size(); round++)
+    for (size_t point = 0; point < map.size(); point++)
+      for (const Road& road : map[point].roads) {
+        float length = DistanceBetween(map[point], map[road.end]);
+        float distance = distances[point] + length;
+        bool isAllowed = isWrongWayAllowed || !road.isWrongWay;
+        if (isAllowed && distance < distances[road.end])
+          distances[road.end] = distance;
+      }
+
+  return distances[goal];
+}
+
+static bool HasRoad(const RoadMap& map, int from, int to, bool isWrongWay) {
+  for (const Road& road : map[from].roads)
+    if (road.end == to && road.isWrongWay == isWrongWay) return true;
+
+  return false;
+}
+
+static const char* RouteProblem(const RoadMap& map, int start, int goal) {
+  std::vector<int> route = RouteSearch(map, start, goal).Run();
+  bool canReach = ShortestDistance(map, start, goal, true) < NoRoute;
+  float shortestLegal = ShortestDistance(map, start, goal, false);
+
+  if (route.empty()) return canReach ? "is missing" : nullptr;
+  if (route.front() != start) return "did not start at the vehicle";
+  if (route.back() != goal) return "did not lead the full way to the target";
+
+  float distance = 0;
+  for (size_t i = 1; i < route.size(); i++) {
+    bool isLegal = HasRoad(map, route[i - 1], route[i], false);
+    if (!isLegal && !HasRoad(map, route[i - 1], route[i], true))
+      return "left the road";
+    if (!isLegal && shortestLegal < NoRoute)
+      return "went the wrong way, but a legal route exists";
+    distance += DistanceBetween(map[route[i - 1]], map[route[i]]);
+  }
+
+  bool isTooLong = distance > shortestLegal + 0.1f;
+  return isTooLong ? "was not the shortest" : nullptr;
+}
+
+int main() {
+  const unsigned int maps = 2000;
+  std::mt19937 random(1);
+
+  for (unsigned int number = 0; number < maps; number++) {
+    RoadMap map = RandomMap(random);
+    int start = random() % PointCount, goal = random() % PointCount;
+
+    const char* problem = RouteProblem(map, start, goal);
+    if (problem) {
+      printf("Map %u: the route %s.\n", number, problem);
+      return 1;
+    }
+  }
+
+  printf("Random road maps: %u\n", maps);
+  return 0;
+}

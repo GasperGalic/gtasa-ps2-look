@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project guide: GTA San Andreas</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f1ea, #15161a);
+  --card: light-dark(#ffffff, #1f2127);
+  --text: light-dark(#23211d, #ece9e1);
+  --quiet: light-dark(#665f53, #a49f94);
+  --line: light-dark(#d9d2c3, #383b44);
+  --accent: light-dark(#8a5a00, #e2c063);
+  --chosen: light-dark(#fbf0d3, #37311e);
+  --low: light-dark(#2d6a36, #8fd19a);
+  --medium: light-dark(#8a5a00, #e2c063);
+  --high: light-dark(#a52a2a, #f19a94);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+}
+header { padding: 28px 32px 8px; }
+h1 { margin: 0; font-size: 1.5rem; }
+header p { margin: 4px 0 0; color: var(--quiet); }
+#tree {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 56px;
+  padding: 24px 32px 48px;
+  overflow-x: auto;
+}
+#lines {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+section { flex: 0 0 270px; position: relative; }
+section h2 { margin: 0 0 12px; font-size: 1.05rem; }
+section button {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+section button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+section button[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--chosen);
+  font-weight: 600;
+}
+article {
+  position: relative;
+  flex: 1 0 380px;
+  max-width: 620px;
+  padding: 20px 24px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--card);
+}
+article h2 { margin: 0 0 8px; font-size: 1.2rem; }
+article h3 { margin: 18px 0 4px; font-size: .9rem; color: var(--quiet); }
+article p, article ul { margin: 0; }
+article ul { padding-left: 20px; }
+code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
+.command { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
+.command code {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--page);
+}
+.command button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.risk { font-weight: 600; }
+.low { color: var(--low); }
+.medium { color: var(--medium); }
+.high { color: var(--high); }
+@media (max-width: 760px) {
+  #tree { flex-direction: column; gap: 24px; padding: 16px; }
+  #lines { display: none; }
+  section, article { flex: none; width: 100%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>What do you want to do?</h1>
+  <p>Choose an answer in each column. The last card shows where to go and what to run.</p>
+</header>
+<main id="tree"></main>
+
+<script type="application/json" id="guide">
+{
+  "question": "Start here",
+  "options": {
+    "play": {
+      "label": "Play the game",
+      "question": "What do you need?",
+      "options": {
+        "start": {
+          "label": "Start the game",
+          "text": "Start gta_sa.exe in the folder of version 1.0. The launcher version stays separate and has its own saves."
+        },
+        "keys": {
+          "label": "See the new keys",
+          "text": "Three keys are new. Each key has a plugin.",
+          "list": [
+            "F5: open the save menu, outdoors and not in a mission",
+            "F6: start a failed story mission again, in the first 30 seconds",
+            "F7: change the GPS: off, your marker, your marker and missions"
+          ],
+          "where": ["README.md"]
+        },
+        "change-key": {
+          "label": "Use a different key",
+          "text": "Change the number after Key in the .ini file next to gta_sa.exe. 116 is F5, 117 is F6 and 118 is F7. The key for a mission restart is fixed.",
+          "where": ["plugin-1.0/QuickSave.ini", "plugin-1.0/RoadGuide.ini"],
+          "test": "Start the game and press the new key."
+        },
+        "remove": {
+          "label": "Remove one of our parts",
+          "text": "Close the game first. Delete the .asi file of the plugin next to gta_sa.exe, or the folder of the pictures in modloader. The original game files do not change. Keep SeparateSaves.asi: without it, version 1.0 uses the saves of the launcher version.",
+          "where": ["README.md"]
+        }
+      }
+    },
+    "change": {
+      "label": "Change something",
+      "question": "What do you want to change?",
+      "options": {
+        "plugin": {
+          "label": "A key or a game function",
+          "question": "Which function?",
+          "options": {
+            "save": {
+              "label": "The save menu (F5)",
+              "text": "SaveRules decides if a save is safe. QuickSave reads the game and opens the menu.",
+              "where": ["plugin-1.0/SaveRules.logic.h", "plugin-1.0/QuickSave.cpp", "plugin-1.0/tests/SaveRulesTest.cpp"],
+              "run": ["plugin-1.0\\build.bat"],
+              "test": "The build runs the tests. In the game, press F5 outdoors, in a car and in a mission. Never force a save in a mission.",
+              "risk": "high",
+              "reason": "A wrong save can crash when you load it."
+            },
+            "restart": {
+              "label": "The mission restart (F6)",
+              "text": "RestartOffer decides when to show the message. RestartMission starts the mission with the commands of the game.",
+              "where": ["plugin-1.0/RestartOffer.logic.h", "plugin-1.0/RestartMission.cpp", "plugin-1.0/tests/RestartOfferTest.cpp"],
+              "run": ["plugin-1.0\\build.bat"],
+              "test": "The build runs the tests. In the game, fail a mission and press F6.",
+              "risk": "medium",
+              "reason": "It changes how a mission starts."
+            },
+            "gps": {
+              "label": "The GPS line (F7)",
+              "text": "RoadFiles reads the roads, RouteSearch finds the way, GpsTarget chooses the target and RoadGuide draws the line.",
+              "where": ["plugin-1.0/RoadGuide.cpp", "plugin-1.0/GpsTarget.logic.h", "plugin-1.0/GpsLine.logic.h", "plugin-1.0/RouteSearch.logic.h", "plugin-1.0/RoadFiles.logic.h", "plugin-1.0/tests/GpsTest.cpp"],
+              "run": ["plugin-1.0\\build.bat"],
+              "test": "The build runs the tests. In the game, set a marker and drive.",
+              "risk": "medium",
+              "reason": "It draws on the minimap in each frame."
+            },
+            "outline": {
+              "label": "The outline of the game text",
+              "text": "The plugin draws 32 copies of the outline in place of 8, so the steps are not visible at 1440p.",
+              "where": ["plugin-1.0/SmoothTextOutline.cpp"],
+              "run": ["plugin-1.0\\build.bat"],
+              "test": "In the game, look at the clock, the money and an area name.",
+              "risk": "medium",
+              "reason": "It changes how the game draws text."
+            },
+            "new": {
+              "label": "A new function",
+              "text": "Put the decisions in a .logic.h file and the game addresses in the game folder. Add the plugin and its test to build.bat. The plugin must do nothing in another version of the game.",
+              "where": ["plugin-1.0/build.bat", "plugin-1.0/game", "plugin-1.0/tests/OtherGameTest.cpp"],
+              "run": ["plugin-1.0\\build.bat", "python tools/checks/verify.py --build"],
+              "test": "Write a test for each promise to the player. Then try the plugin in the game.",
+              "risk": "medium",
+              "reason": "New code runs in the game."
+            }
+          }
+        },
+        "picture": {
+          "label": "How something looks",
+          "question": "Which picture?",
+          "options": {
+            "minimap": {
+              "label": "Minimap",
+              "text": "Two models enlarge the map. Then the tool gives the original colours back.",
+              "where": ["tools/sharp-hud/sharpen_map.py", "tools/sharp-hud/check_map.py", "tools/sharp-hud/compare_map.py"],
+              "run": ["python tools/sharp-hud/build.py \"<game folder>\" \"<game folder>\\modloader\" \"<realesrgan-ncnn-vulkan.exe>\""],
+              "test": "check_map.py finds joined buildings and wrong pixels. compare_map.py shows each square next to the original.",
+              "risk": "low",
+              "reason": "Delete the folder Sharp minimap to undo it."
+            },
+            "icons": {
+              "label": "Icons and weapons",
+              "text": "Most icons are smoothed. Icons with straight lines are drawn as geometry.",
+              "where": ["tools/sharp-hud/sharpen_hud_icons.py", "tools/sharp-hud/icon_shapes.py", "tools/sharp-hud/weapon_shapes.py"],
+              "run": ["python -m unittest discover -s tools/sharp-hud"],
+              "test": "Compare the preview with the original, then look at the icon in the game.",
+              "risk": "low",
+              "reason": "Delete the folder Sharp weapon icons or Sharp minimap to undo it."
+            },
+            "letters": {
+              "label": "Letters",
+              "text": "The tool smooths the edges of the original letters. It does not use a new typeface.",
+              "where": ["tools/sharp-hud/sharpen_fonts.py", "tools/sharp-hud/line_smoothing.py"],
+              "test": "Look at an area name, the clock and a menu in the game.",
+              "risk": "low",
+              "reason": "Delete the folder Sharp text to undo it."
+            },
+            "menus": {
+              "label": "Menus and start screens",
+              "text": "A model enlarges the pictures. The small text on the start screens is made separately, because the model damages it.",
+              "where": ["tools/sharp-hud/sharpen_menu_pictures.py", "tools/sharp-hud/small_text.py"],
+              "test": "Start the game and read the small text on the first screen.",
+              "risk": "low",
+              "reason": "Delete the folder Sharp menus to undo it."
+            },
+            "moon": {
+              "label": "Moon",
+              "where": ["tools/sharp-hud/sharpen_moon.py"],
+              "text": "The tool makes the moon and its shadow larger and keeps the original spots.",
+              "test": "Look to the south at night in the game.",
+              "risk": "low",
+              "reason": "Delete the folder Sharp moon to undo it."
+            },
+            "tags": {
+              "label": "Gang tags",
+              "where": ["tools/sharp-hud/sharpen_gang_tags.py"],
+              "text": "The tool gives the painted tags smooth edges.",
+              "test": "Spray a tag in the game. The paint must appear step by step.",
+              "risk": "low",
+              "reason": "Delete the folder Sharp gang tags to undo it."
+            },
+            "colours": {
+              "label": "Colours and light",
+              "text": "SkyGfx gives the PS2 colours. The numbers come from a file of the game itself.",
+              "where": ["NOTES.md"],
+              "test": "Compare the same place, time and weather before and after. Do not use extra-sunny weather.",
+              "risk": "medium",
+              "reason": "Colours are a large part of the PS2 look."
+            },
+            "world": {
+              "label": "Walls and streets",
+              "text": "World textures stay original. A sharper Los Santos is only an optional trial in its own folder.",
+              "where": ["tools/sharp-hud/sharpen_city.py"],
+              "test": "Measure memory and frame rate with a long run.",
+              "risk": "medium",
+              "reason": "The files use 661 MB and more memory."
+            }
+          }
+        },
+        "settings": {
+          "label": "The settings of a mod",
+          "text": "Change the file in the game folder and test it. Then write the changed setting in NOTES.md.",
+          "where": ["NOTES.md"],
+          "test": "Change one setting at a time and look at the result in the game.",
+          "risk": "medium",
+          "reason": "A setting can change how the game runs."
+        },
+        "launcher": {
+          "label": "The launcher version",
+          "text": "ClassicWide is for the Rockstar launcher version only. Its game addresses are different from version 1.0. Never change the saves of the launcher version.",
+          "where": ["plugin-launcher/ClassicWide.cpp", "plugin-launcher/ClassicWide.ini", "tools/launcher"],
+          "run": ["plugin-launcher\\build.bat"],
+          "test": "Start the launcher version and compare the picture with 4:3.",
+          "risk": "medium",
+          "reason": "The plugin changes the view and the HUD."
+        }
+      }
+    },
+    "problem": {
+      "label": "Solve a problem",
+      "question": "What do you see?",
+      "options": {
+        "crash": {
+          "label": "The game crashes",
+          "text": "Find the part that causes it: move one plugin or one modloader folder out of the game folder, then try again. Saves of the launcher version always crash version 1.0.",
+          "where": ["NOTES.md"],
+          "test": "Repeat the same steps with and without the part."
+        },
+        "key": {
+          "label": "A key does nothing",
+          "text": "The save key works only when it is safe, and shows a message with the reason. The GPS shows a line only in a road vehicle, and it is off by default. All plugins do nothing in another version of the game.",
+          "where": ["plugin-1.0/SaveRules.logic.h", "plugin-1.0/game/Memory.h"]
+        },
+        "slow": {
+          "label": "The game is not smooth",
+          "text": "The game must run at 30 fps, because its physics depend on it. Close programs that use the graphics card. Then measure.",
+          "where": ["tools/auto/inspect_game.py", "tools/auto/long_run.py"],
+          "run": ["python -m tools.auto.inspect_game <process id> fps", "python -m tools.auto.long_run <process id> <gta_sa.exe>"],
+          "test": "Compare the result with the long runs in NOTES.md."
+        },
+        "check": {
+          "label": "A check fails",
+          "text": "Run all checks on this computer. The output names the file and the rule. Correct the code. Do not add an exception.",
+          "where": ["tools/checks/verify.py", "tools/checks/requirements.txt"],
+          "run": ["pip install -r tools/checks/requirements.txt", "python tools/checks/verify.py"]
+        }
+      }
+    },
+    "learn": {
+      "label": "Learn how it works",
+      "question": "Which part?",
+      "options": {
+        "flow": {
+          "label": "How a change gets into main",
+          "text": "Each change follows the same steps.",
+          "list": [
+            "Issue: one problem in one to three sentences",
+            "Branch and PR: type/domain/short-name",
+            "Checks: on this computer and on GitHub",
+            "Code review and a risk label",
+            "Low risk and no problems: Claude merges. Other changes wait for you."
+          ],
+          "where": [".claude/skills/commit-and-pr/SKILL.md", ".github/workflows"]
+        },
+        "load": {
+          "label": "How our parts get into the game",
+          "text": "The original game files do not change. The game loads each .asi plugin at the start. Mod Loader gives the game our pictures in place of the originals.",
+          "where": ["README.md", "plugin-1.0", "tools/sharp-hud"]
+        },
+        "addresses": {
+          "label": "Where the game addresses are",
+          "text": "The code is the only list of the addresses for version 1.0. The two versions of the game never share an address.",
+          "where": ["plugin-1.0/game", "tools/auto/game_memory.py", "tools/checks/check_versions.py"]
+        },
+        "facts": {
+          "label": "What we know about the game",
+          "text": "NOTES.md has only facts and test results that are true now.",
+          "where": ["NOTES.md"]
+        }
+      }
+    }
+  }
+}
+</script>
+
+<script>
+const guide = JSON.parse(document.getElementById("guide").textContent);
+const tree = document.getElementById("tree");
+const SVG = "http://www.w3.org/2000/svg";
+
+function element(name, text, className) {
+  const result = document.createElement(name);
+  if (text) result.textContent = text;
+  if (className) result.className = className;
+  return result;
+}
+
+function chosenPath() {
+  return location.hash.slice(1).split("/").filter(Boolean);
+}
+
+function questionColumn(node, path, depth) {
+  const column = element("section");
+  column.append(element("h2", node.question));
+
+  for (const [key, option] of Object.entries(node.options)) {
+    const button = element("button", option.label);
+    button.dataset.path = [...path.slice(0, depth), key].join("/");
+    button.setAttribute("aria-expanded", String(path[depth] === key));
+    button.onclick = () => { location.hash = button.dataset.path; };
+    column.append(button);
+  }
+
+  return column;
+}
+
+function commandLine(command) {
+  const line = element("div", "", "command");
+  const copy = element("button", "Copy");
+
+  copy.onclick = async () => {
+    await navigator.clipboard.writeText(command);
+    copy.textContent = "Copied";
+  };
+
+  line.append(element("code", command), copy);
+  return line;
+}
+
+function bulletList(items, tag) {
+  const list = element("ul");
+
+  for (const item of items) {
+    const line = element("li");
+    line.append(element(tag, item));
+    list.append(line);
+  }
+
+  return list;
+}
+
+function answerCard(node) {
+  const card = element("article");
+  card.append(element("h2", node.label), element("p", node.text));
+  if (node.list) card.append(bulletList(node.list, "span"));
+
+  if (node.where)
+    card.append(element("h3", "Where"), bulletList(node.where, "code"));
+
+  if (node.run)
+    card.append(element("h3", "Run"), ...node.run.map(commandLine));
+
+  if (node.test) card.append(element("h3", "Test"), element("p", node.test));
+
+  if (node.risk) {
+    const risk = element("p");
+    risk.append(element("span", node.risk, `risk ${node.risk}`));
+    risk.append(`: ${node.reason}`);
+    card.append(element("h3", "Risk"), risk);
+  }
+
+  return card;
+}
+
+function connect(button, target, lines) {
+  const frame = tree.getBoundingClientRect();
+  const from = button.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+
+  const startX = from.right - frame.left + tree.scrollLeft;
+  const startY = from.top + from.height / 2 - frame.top;
+  const endX = to.left - frame.left + tree.scrollLeft;
+  const endY = to.top + 14 - frame.top;
+  const middle = (startX + endX) / 2;
+
+  const line = document.createElementNS(SVG, "path");
+  line.setAttribute(
+    "d", `M${startX} ${startY}C${middle} ${startY} ${middle} ${endY} ${endX - 6} ${endY}`);
+  lines.append(line);
+}
+
+function drawLines() {
+  tree.querySelector("#lines")?.remove();
+  const lines = document.createElementNS(SVG, "svg");
+  lines.id = "lines";
+  lines.setAttribute("aria-hidden", "true");
+  lines.setAttribute("width", tree.scrollWidth);
+  lines.setAttribute("height", tree.scrollHeight);
+
+  for (const button of tree.querySelectorAll('[aria-expanded="true"]')) {
+    const next = button.parentElement.nextElementSibling;
+    if (next) connect(button, next, lines);
+  }
+
+  tree.append(lines);
+}
+
+function show() {
+  const path = chosenPath();
+  const focused = document.activeElement?.dataset?.path;
+  tree.replaceChildren();
+
+  let node = guide;
+  for (let depth = 0; node; depth++) {
+    if (!node.options) {
+      tree.append(answerCard(node));
+      break;
+    }
+    tree.append(questionColumn(node, path, depth));
+    node = node.options[path[depth]];
+  }
+
+  drawLines();
+  if (focused) tree.querySelector(`[data-path="${focused}"]`)?.focus();
+  if (path.length)
+    tree.scrollTo({ left: tree.scrollWidth, behavior: "smooth" });
+}
+
+addEventListener("hashchange", show);
+addEventListener("resize", drawLines);
+show();
+</script>
+</body>
+</html>

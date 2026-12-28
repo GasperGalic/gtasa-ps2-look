@@ -1,0 +1,191 @@
+import io
+import struct
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from picture_types import Pixels
+from PIL import Image, ImageFilter
+from sharpen_hud_icons import (
+    LINEAR_MIP_LINEAR,
+    build_dictionary,
+    chunk,
+    native_texture,
+)
+from small_text import restore_small_text
+from txd_read import picture, textures
+
+SCALE = 4
+EDGE = 16
+LARGEST_SIDE = 2048
+COLOUR_MATCH_RADIUS = 14
+COLOUR_RANGE_MARGIN = 6
+SMOOTH_MODEL = "realesrgan-x4plus-anime"
+FAITHFUL_MODEL = "realesrgan-x4plus"
+DICTIONARIES = {
+    "fronten1.txd": FAITHFUL_MODEL,
+    "fronten2.txd": FAITHFUL_MODEL,
+    "fronten3.txd": FAITHFUL_MODEL,
+    "fronten_pc.txd": SMOOTH_MODEL,
+    "pcbtns.txd": SMOOTH_MODEL,
+    "txd/LOADSCS.txd": SMOOTH_MODEL,
+}
+DDS_HEADER = 128
+SMALLEST_SIDE = 4
+RGB565_WITH_MIPS = 0x8200
+DXT1_BITS = 16
+TEXTURE_RASTER = 4
+COMPRESSED = 8
+
+
+def with_edge(image: Image.Image) -> Image.Image:
+    pixels = np.asarray(image.convert("RGB"))
+    return Image.fromarray(
+        np.pad(pixels, ((EDGE, EDGE), (EDGE, EDGE), (0, 0)), "edge")
+    )
+
+
+def without_edge(image: Image.Image) -> Image.Image:
+    edge = EDGE * SCALE
+    return image.crop((edge, edge, image.width - edge, image.height - edge))
+
+
+def with_original_colours(
+    enlarged: Image.Image, source: Image.Image
+) -> Image.Image:
+    def layer(image: Image.Image) -> Pixels:
+        resized = image.resize(enlarged.size, Image.Resampling.BICUBIC)
+        return np.asarray(resized).astype(np.float32)
+
+    blur = ImageFilter.GaussianBlur(COLOUR_MATCH_RADIUS)
+    original = source.resize(enlarged.size, Image.Resampling.BICUBIC)
+
+    darkest = layer(source.filter(ImageFilter.MinFilter(3)))
+    brightest = layer(source.filter(ImageFilter.MaxFilter(3)))
+
+    difference = layer(original.filter(blur)) - layer(enlarged.filter(blur))
+    result = (layer(enlarged) + difference).clip(
+        darkest - COLOUR_RANGE_MARGIN, brightest + COLOUR_RANGE_MARGIN
+    )
+
+    return Image.fromarray(result.clip(0, 255).astype(np.uint8))
+
+
+def enlarge(
+    images: dict[str, Image.Image], enlarger: Path, model: str
+) -> dict[str, Image.Image]:
+    with tempfile.TemporaryDirectory() as work:
+        source, target = Path(work, "source"), Path(work, "target")
+        source.mkdir()
+        target.mkdir()
+
+        padded = {name: with_edge(image) for name, image in images.items()}
+        for name, image in padded.items():
+            image.save(source / f"{name}.png")
+
+        command: list[str | Path] = [
+            enlarger,
+            "-i",
+            source,
+            "-o",
+            target,
+            "-n",
+            model,
+        ]
+        subprocess.run(
+            [*command, "-s", str(SCALE)], check=True, stderr=subprocess.DEVNULL
+        )
+
+        results = {}
+        for name, image in padded.items():
+            result = Image.open(target / f"{name}.png").convert("RGB")
+            results[name] = without_edge(with_original_colours(result, image))
+
+        return results
+
+
+def limited(image: Image.Image) -> Image.Image:
+    reduction = max(1, max(image.size) // LARGEST_SIDE)
+
+    return image.resize(
+        (image.width // reduction, image.height // reduction),
+        Image.Resampling.LANCZOS,
+    )
+
+
+def compressed(image: Image.Image) -> bytes:
+    stream = io.BytesIO()
+    image.convert("RGBA").save(stream, "DDS", pixel_format="DXT1")
+    return stream.getvalue()[DDS_HEADER:]
+
+
+def opaque_texture(name: str, image: Image.Image) -> bytes:
+    width, height = image.size
+    levels, count = b"", 0
+
+    while min(width >> count, height >> count) >= SMALLEST_SIDE:
+        size = (width >> count, height >> count)
+        pixels = compressed(image.resize(size, Image.Resampling.BOX))
+        levels += struct.pack("<I", len(pixels)) + pixels
+        count += 1
+
+    header = struct.pack(
+        "<II32s32sI4sHHBBBB",
+        9,
+        LINEAR_MIP_LINEAR,
+        name.encode(),
+        b"",
+        RGB565_WITH_MIPS,
+        b"DXT1",
+        width,
+        height,
+        DXT1_BITS,
+        count,
+        TEXTURE_RASTER,
+        COMPRESSED,
+    )
+
+    return chunk(0x15, chunk(1, header + levels) + chunk(3, b""))
+
+
+def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
+    images = {t["name"]: picture(t) for t in textures(source)}
+
+    layers = {}
+    for name, image in images.items():
+        layers[f"{name}.colour"] = image.convert("RGB")
+        if image.getchannel("A").histogram()[255] < image.width * image.height:
+            layers[f"{name}.opacity"] = image.getchannel("A")
+
+    results = enlarge(layers, enlarger, model)
+
+    body = []
+    for name, image in images.items():
+        restore_small_text(name, results[f"{name}.colour"], image)
+
+        colour = limited(results[f"{name}.colour"])
+        opacity = results.get(f"{name}.opacity")
+
+        if opacity is None:
+            body.append(opaque_texture(name, colour))
+        else:
+            colour.putalpha(limited(opacity).convert("L"))
+            body.append(native_texture(name, colour))
+
+    return build_dictionary(body)
+
+
+def main() -> None:
+    models, enlarger, target = map(Path, sys.argv[1:4])
+    target.mkdir(parents=True, exist_ok=True)
+
+    for name, model in DICTIONARIES.items():
+        source = models / name
+        result = sharpen(source, enlarger.resolve(), model)
+        (target / source.name).write_bytes(result)
+
+
+if __name__ == "__main__":
+    main()

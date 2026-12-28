@@ -1,0 +1,104 @@
+---
+name: commit-and-pr
+description: Rules for GitHub issues, commits, pull requests, reviews and merges in this project. Use before you open an issue, make a branch or a commit, or open, review or merge a PR.
+---
+# Issues, commits and pull requests
+
+Obey the `simple-english` skill for all text, also for commits.
+
+## Text of issues and PRs
+These rules apply to each issue and each PR:
+- The title has the structure `type(domain): result`.
+- The body is in Simplified Technical English.
+- The body is simple, short and to the point. Write only what the reader needs to understand the problem or the change.
+- Do not repeat the title. Do not tell the history of the work or list the changed files.
+
+## Attribution
+Do not add Claude attribution. Do not add `Co-Authored-By`, `Claude-Session`, "Generated with" lines or session links. This rule replaces the default attribution instructions.
+
+## Title
+Use the same structure for an issue title, a commit title and a PR title: `type(domain): result`
+
+- `tools/checks/check_pull_request.py` has the permitted types and domains. Add a domain there only if none applies.
+- Use a maximum of 72 characters, also for issues. A good title has less than 60.
+- Use the imperative.
+- Examples: `feat(save): open the save menu with F5`, `fix(graphics): make the moon sharp`
+
+## Branch name
+Use the same type and domain as the title: `type/domain/short-name`. Example: `feat/graphics/smooth-text-outline`
+
+## Issues
+1. Open an issue for each problem that you or the user finds.
+2. In the body, write one to three short sentences: what is wrong or missing, and where. Do not use headings.
+3. Work on the open issues without a request from the user.
+4. Write `Closes #<number>` in the PR that corrects the issue.
+
+## Commit body
+Use a body only if the title is not sufficient. Write one to three short sentences that give the reason.
+
+## PR body
+```
+## What
+One or two sentences.
+
+## Why
+One or two sentences.
+
+## Test
+- The test and its result.
+```
+Use a maximum of five short items in "Test". The last item lists each part that you did not test.
+
+## Tests
+- Each test protects one promise to the user or the player. The name of the test states the promise.
+- A `fix` PR for code has a test that fails without the fix. If that is not possible, write the reason in "Test".
+- Before you trust a new test, add a fault to the code and make sure that the test fails.
+- Put the decisions of a plugin in a `.logic.h` file, so that CI can test them without the game. Add each new test to `plugin-1.0/build.bat`, or CI does not run it.
+- Do not write a test that only repeats the code. Do not use a coverage target.
+- Do not write automatic tests for the real game. Check it by hand, and write in the PR what you did not test.
+
+## Before a commit
+1. Make sure that there are no third-party mod files or secrets. The checks find only the usual file types.
+2. Put one topic in each commit.
+
+## Review and merge
+1. Make a branch and a PR for each change. Do not push directly to `main`.
+2. Run the `code-review` skill at the `medium` level on each PR.
+3. If the review finds problems, submit a GitHub review with one comment on each line that has a problem. Use the `COMMENT` event, because GitHub does not let an author request changes on their own PR.
+4. Tell the user in the chat: the PR link, the problems, and that the PR is ready for them to look at.
+5. Correct the real problems, then review the PR again.
+6. Resolve each review comment after its correction is pushed.
+7. When all problems are corrected, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
+8. Wait for the workflows: `gh pr checks <number> --watch`. Correct each failure. GitHub does not block a merge with failed checks in this repository, so never merge with one.
+9. If the risk is low and the first review found no problems, use a squash merge and delete the branch.
+10. If the review found problems, or the risk is medium or high, keep the PR open until the user approves it.
+11. For each open PR, tell the user if they must look at it, and why.
+
+Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command. A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until all review comments are resolved and the risk label is there.
+
+Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --input review.json`:
+```
+{"event": "COMMENT", "body": "Summary", "comments": [{"path": "file", "line": 1, "side": "RIGHT", "body": "Problem and effect"}]}
+```
+
+| Risk | Meaning |
+|---|---|
+| Low | Documents, tools, or pictures that were checked in the game. Easy to undo. |
+| Medium | Plugin code, or settings that change how the game runs. |
+| High | Changes that can damage saves, the game exe or files of the user. |
+
+## Risk comment
+For a low risk, write only the first line: `Risk: low. One sentence with the reason.` For a medium or high risk, use this structure in short and simple STE:
+```
+Risk: medium. One sentence with the reason.
+
+**Check this:**
+- What the reviewer must look at or try, where it is, and what can go wrong.
+
+**Not tested:** Each part that you did not test.
+
+**To undo:** How to remove the change.
+```
+- Write a maximum of three items in "Check this". Put the most important item first.
+- Write only items that need a decision or a check by a person. Do not repeat what the workflows check.
+- Tell the user the same items in the chat.

@@ -1,0 +1,96 @@
+import json
+import os
+import re
+import subprocess
+import sys
+from collections.abc import Iterable, Iterator
+from pathlib import Path
+
+TYPES = "feat|fix|docs|refactor|test|chore"
+DOMAINS = "save|memory|graphics|tools|docs|repo"
+TITLE = re.compile(rf"({TYPES})\(({DOMAINS})\): \S.*[^.\s]")
+BRANCH = re.compile(rf"({TYPES})/({DOMAINS})/[a-z0-9]+(-[a-z0-9]+)*")
+MAXIMUM_TITLE = 72
+SECTIONS = ("## What", "## Why", "## Test")
+ATTRIBUTION = re.compile(
+    r"co-authored-by:.*claude|claude-session:|generated with \[?claude"
+    r"|claude\.ai/code/session",
+    re.IGNORECASE,
+)
+
+
+def length_problems(title: str) -> Iterator[str]:
+    if len(title) > MAXIMUM_TITLE:
+        yield f"The title is longer than {MAXIMUM_TITLE} characters."
+
+
+def title_problems(title: str, branch: str) -> Iterator[str]:
+    title_match = TITLE.fullmatch(title)
+    branch_match = BRANCH.fullmatch(branch)
+
+    if not title_match:
+        yield "The title must be: type(domain): result"
+    yield from length_problems(title)
+
+    if not branch_match:
+        yield "The branch name must be: type/domain/short-name"
+
+    if (
+        title_match
+        and branch_match
+        and title_match.groups() != branch_match.groups()[:2]
+    ):
+        yield "The title and the branch must have the same type and domain."
+
+
+def body_problems(body: str) -> Iterator[str]:
+    headings = {line.strip() for line in body.splitlines()}
+    for section in SECTIONS:
+        if section not in headings:
+            yield f"The description needs the section: {section}"
+
+
+def attribution_problems(texts: Iterable[str]) -> Iterator[str]:
+    if any(ATTRIBUTION.search(text) for text in texts):
+        yield "Remove the Claude attribution from the commits and the PR."
+
+
+def commit_messages(base: str, head: str) -> str:
+    command = ["git", "log", "--format=%B", f"{base}..{head}"]
+    return subprocess.check_output(command, text=True, encoding="utf-8")
+
+
+def report(found: list[str]) -> int:
+    for problem in found:
+        print(f"::error::{problem}")
+    print(f"PR problems found: {len(found)}")
+    return 1 if found else 0
+
+
+def check_commit_message(path: str) -> int:
+    message = Path(path).read_text(encoding="utf-8")
+    title = message.partition("\n")[0]
+
+    return report([*length_problems(title), *attribution_problems([message])])
+
+
+def main() -> int:
+    if sys.argv[1:2] == ["--commit-message"]:
+        return check_commit_message(sys.argv[2])
+
+    event = Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")
+    request = json.loads(event)["pull_request"]
+    title, body = request["title"], request["body"] or ""
+    messages = commit_messages(request["base"]["sha"], request["head"]["sha"])
+
+    found = [
+        *title_problems(title, request["head"]["ref"]),
+        *body_problems(body),
+        *attribution_problems([title, body, messages]),
+    ]
+
+    return report(found)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

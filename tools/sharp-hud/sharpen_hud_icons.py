@@ -1,0 +1,243 @@
+import struct
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+import numpy as np
+from icon_shapes import border_quarter, north, player, waypoint
+from line_smoothing import LONG_STROKE_REACH, smooth_along_lines
+from outline_tracing import trace
+from picture_types import Pixels
+from PIL import Image
+from txd_read import chunks, picture, textures
+
+LIBRARY_VERSION = 0x1803FFFF
+LINEAR_MIP_LINEAR = 0x1106
+BGRA_WITH_MIPS = 0x8500
+D3D_A8R8G8B8 = 21
+SUPERSAMPLE = 4
+SAME_COLOUR = 28
+PADDING = 2
+ICON_SMOOTHING = 0.10
+REDRAWN: dict[str, Callable[[], Image.Image]] = {
+    "radar_centre": player,
+    "radar_north": north,
+    "radar_waypoint": waypoint,
+    "radardisc": lambda: border_quarter(256, 15.75, 14.0),
+}
+TRACE_SCALE = 8
+TRACED_SHAPES = {"arrow", "fist"}
+EDGE_CONTRAST = 2.5
+KEEP_ORIGINAL = {"skipicon", "siterocket", "siteM16", "radarRingPlane"}
+
+
+def smooth(layer: Pixels, strength: float, passes: int) -> Pixels:
+    for _ in range(passes):
+        for axis in (0, 1):
+            before = np.take(
+                layer, np.maximum(np.arange(layer.shape[axis]) - 1, 0), axis
+            )
+            after = np.take(
+                layer,
+                np.minimum(
+                    np.arange(layer.shape[axis]) + 1, layer.shape[axis] - 1
+                ),
+                axis,
+            )
+
+            layer = layer * (1 - 2 * strength) + (before + after) * strength
+
+    return layer
+
+
+def group_colours(colours: Pixels, visible: Pixels) -> Pixels:
+    groups: list[Pixels] = []
+
+    values, counts = np.unique(colours[visible], axis=0, return_counts=True)
+
+    for colour in values[np.argsort(-counts)].astype(float):
+        if all(
+            np.linalg.norm(colour - known) > SAME_COLOUR for known in groups
+        ):
+            groups.append(colour)
+
+    return np.array(groups)
+
+
+def sharpen(image: Image.Image, scale: int) -> Image.Image:
+    pixels = np.asarray(image).astype(float)
+    pixels = np.pad(pixels, ((PADDING,) * 2, (PADDING,) * 2, (0, 0)))
+
+    visible = pixels[..., 3] >= 128
+    groups = group_colours(pixels[..., :3], visible)
+    distance = np.stack(
+        [np.linalg.norm(pixels[..., :3] - g, axis=2) for g in groups], 2
+    )
+
+    group = np.where(visible, distance.argmin(2), len(groups))
+    factor = scale * SUPERSAMPLE
+    size = (pixels.shape[1] * factor, pixels.shape[0] * factor)
+
+    layers = [
+        smooth((group == i).astype(np.float32), ICON_SMOOTHING, 1)
+        for i in range(len(groups) + 1)
+    ]
+
+    chosen = np.argmax(
+        [
+            np.asarray(
+                Image.fromarray(layer.astype(np.float32)).resize(
+                    size, Image.Resampling.BICUBIC
+                )
+            )
+            for layer in layers
+        ],
+        0,
+    )
+
+    colours = np.vstack(
+        [np.c_[groups, np.full(len(groups), 255)], [0, 0, 0, 0]]
+    ).astype(np.uint8)
+
+    edge = PADDING * factor
+    return Image.fromarray(colours[chosen][edge:-edge, edge:-edge]).reduce(
+        SUPERSAMPLE
+    )
+
+
+def steepen(layer: Pixels) -> Pixels:
+    return np.clip((layer - 0.5) * EDGE_CONTRAST + 0.5, 0, 1)
+
+
+def traced_drawing(image: Image.Image) -> Image.Image:
+    pixels = np.asarray(image).astype(np.float32) / 255
+    pixels = np.pad(pixels, ((PADDING,) * 2, (PADDING,) * 2, (0, 0)))
+
+    opacity = pixels[..., 3]
+    brightest = pixels[opacity > 0.5][:, :3]
+    fill = brightest[brightest.sum(1).argmax()]
+    amount = pixels[..., :3].max(2) / fill.max() * opacity
+
+    size = (pixels.shape[1] * TRACE_SCALE, pixels.shape[0] * TRACE_SCALE)
+
+    def enlarge(layer: Pixels) -> Pixels:
+        shape = Image.fromarray(layer.astype(np.float32))
+        return np.asarray(shape.resize(size, Image.Resampling.BICUBIC))
+
+    inside, visible = (
+        trace(
+            smooth_along_lines(enlarge(layer), TRACE_SCALE, LONG_STROKE_REACH)
+        )
+        for layer in (amount, opacity)
+    )
+
+    result = (
+        np.dstack([inside[..., None] * fill, np.maximum(visible, inside)]) * 255
+    )
+
+    edge = PADDING * TRACE_SCALE
+    return Image.fromarray(
+        result.round().astype(np.uint8)[edge:-edge, edge:-edge]
+    ).reduce(2)
+
+
+def chunk(kind: int, body: bytes) -> bytes:
+    return struct.pack("<III", kind, len(body), LIBRARY_VERSION) + body
+
+
+def native_texture(
+    name: str, image: Image.Image, most_levels: int = 8
+) -> bytes:
+    width, height = image.size
+    levels, count = b"", 0
+
+    while min(width >> count, height >> count) >= 4 and count < most_levels:
+        size = (width >> count, height >> count)
+        pixels = image.resize(size, Image.Resampling.BOX).tobytes("raw", "BGRA")
+        levels += struct.pack("<I", len(pixels)) + pixels
+        count += 1
+
+    header = struct.pack(
+        "<II32s32sIIHHBBBB",
+        9,
+        LINEAR_MIP_LINEAR,
+        name.encode(),
+        b"",
+        BGRA_WITH_MIPS,
+        D3D_A8R8G8B8,
+        width,
+        height,
+        32,
+        count,
+        4,
+        1,
+    )
+
+    return chunk(0x15, chunk(1, header + levels) + chunk(3, b""))
+
+
+def original_chunks(path: str | Path) -> list[bytes]:
+    data = Path(path).read_bytes()
+    _, begin, end = next(chunks(data, 0, len(data)))
+
+    return [
+        data[start - 12 : stop]
+        for kind, start, stop in chunks(data, begin, end)
+        if kind == 0x15
+    ]
+
+
+def build_dictionary(texture_chunks: list[bytes]) -> bytes:
+    count = len(texture_chunks)
+
+    return chunk(
+        0x16,
+        chunk(1, struct.pack("<HH", count, 2))
+        + b"".join(texture_chunks)
+        + chunk(3, b""),
+    )
+
+
+def main() -> None:
+    source, target, preview = sys.argv[1:4]
+    body, sheet = [], []
+
+    for texture, original in zip(
+        textures(source), original_chunks(source), strict=False
+    ):
+        name, image = texture["name"], picture(texture)
+        if name in KEEP_ORIGINAL:
+            body.append(original)
+            continue
+
+        if name in REDRAWN:
+            result = REDRAWN[name]()
+        elif name in TRACED_SHAPES:
+            result = traced_drawing(image)
+        else:
+            result = sharpen(image, 4)
+
+        body.append(native_texture(name, result))
+        sheet.append((image, result))
+
+    Path(target).write_bytes(build_dictionary(body))
+
+    canvas = Image.new("RGB", (13 * 140, 5 * 280), (90, 120, 90))
+
+    for index, pair in enumerate(sheet):
+        for part, image in enumerate(pair):
+            shown = image.resize(
+                (128, 128),
+                Image.Resampling.NEAREST
+                if part == 0
+                else Image.Resampling.BICUBIC,
+            )
+            canvas.paste(
+                shown, (index % 13 * 140, index // 13 * 280 + part * 134), shown
+            )
+
+    canvas.save(preview)
+
+
+if __name__ == "__main__":
+    main()

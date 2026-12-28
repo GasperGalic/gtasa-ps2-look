@@ -1,0 +1,68 @@
+# GTA San Andreas: PS2 look, sharp picture, quality of life
+
+This project improves GTA San Andreas for a modern PC. It keeps the look and feel of the PS2 game.
+It contains our own plugins and our tools. It does not contain game files, or mods and settings files by other people. `NOTES.md` lists the mod settings that we changed.
+
+Open `docs/guide.html` in a browser to find the correct folder, command and test for a change.
+
+## Parts
+| Folder | Contents |
+|---|---|
+| `plugin-1.0/` | Plugins for version 1.0 US |
+| `plugin-launcher/` | ClassicWide, for the Rockstar launcher version only |
+| `tools/sharp-hud/` | Makes a sharp minimap, icons, text, moon and gang tags from your own game files |
+| `tools/auto/` | Controls and measures version 1.0 during tests |
+| `tools/launcher/` | Tools for the launcher version |
+| `tools/shared/` | Parts that the tools of both versions use |
+
+## QuickSave
+Press F5 to open the save menu. You must stand on the ground, outdoors, and not be in a mission.
+`QuickSave.ini`: `Key` is a Windows key code. 116 is F5, 117 is F6, 118 is F7.
+
+## RoadGuide
+F7 shows the road route to a target on the minimap while CJ drives. It has three steps: off, your marker (red line), and your marker and missions (gold line for a mission). It is off by default.
+
+`RoadGuide.ini`: `Key` is a Windows key code, as in `QuickSave.ini`. `Mode` keeps your last choice.
+
+## RestartMission
+If a story mission fails, the plugin shows "Press F6 to start the mission again." for 30 seconds. F6 puts you back at the start and starts the mission.
+
+- It works for story missions that start outdoors with a dark screen.
+- It removes your wanted level. It does not give back weapons or money.
+- It does not change your saves. If you load a save, the offer goes away.
+
+## SeparateSaves
+Version 1.0 uses its own folder: `Documents\GTA San Andreas 1.0 User Files`. It cannot change the saves of the launcher version.
+
+## SmoothTextOutline
+The game draws the black outline of its text with 8 copies of the text. At 1440p this shows small steps. The plugin adds copies between them and keeps the same width.
+
+## Sharp HUD
+The tool enlarges the original images and keeps their shapes and colours. You need Mod Loader.
+
+1. Install the packages: `pip install -r tools/sharp-hud/requirements.txt`
+2. Get [Real-ESRGAN ncnn-vulkan](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) and extract it. It enlarges the map and needs a graphics card with Vulkan.
+3. Close the game.
+4. Build the files: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<Real-ESRGAN folder>\realesrgan-ncnn-vulkan.exe"`
+
+The build takes approximately 7 minutes. To remove a part, delete its folder: `Sharp minimap`, `Sharp weapon icons`, `Sharp text`, `Sharp menus`, `Sharp moon` or `Sharp gang tags`.
+
+### Optional: sharper Los Santos
+This makes the ground and walls of Los Santos two times larger. The files use 661 MB. The build takes approximately 10 minutes:
+
+`python tools/sharp-hud/sharpen_city.py "<game folder>" LA "<Real-ESRGAN folder>\realesrgan-ncnn-vulkan.exe" "<game folder>\modloader\Sharp Los Santos"`
+
+To go back to the original textures, delete the folder `Sharp Los Santos`.
+
+## ClassicWide settings
+| Setting | Function |
+|---|---|
+| `FixView` | 1 gives a correct widescreen picture |
+| `FixHud` | 1 keeps the HUD and radar in their original proportions |
+| `StreamingMemoryMB` | Memory for models and textures. The game uses 50. The maximum is 512. 0 makes no change. |
+| `VehicleDetailPercent` | Distance for detailed vehicles, 100 to 300 |
+| `RoundMoon` | 1 gives a round moon |
+| `FixLoadingScreens` | 1 keeps loading screens in 4:3 |
+
+## Build the plugins
+Run `plugin-1.0\build.bat` or `plugin-launcher\build.bat`. You need Visual Studio 2022 with C++.

@@ -1,0 +1,4 @@
+extend = "../../ruff.toml"
+
+[lint.flake8-tidy-imports.banned-api]
+"tools.auto".msg = "Launcher tools cannot use version 1.0 tools."
