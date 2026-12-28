@@ -6,6 +6,9 @@
 #include <limits>
 #include <vector>
 
+#include "GpsTarget.logic.h"
+#include "RoadHeight.logic.h"
+
 struct FlatPoint {
   float x, y;
 };
@@ -21,36 +24,59 @@ inline FlatPoint PointBetween(const FlatPoint& a, const FlatPoint& b,
   return {a.x + (b.x - a.x) * share, a.y + (b.y - a.y) * share};
 }
 
-inline FlatPoint NearestOnPiece(const Piece& piece, const FlatPoint& point) {
-  float x = piece.end.x - piece.start.x, y = piece.end.y - piece.start.y;
+inline Place NearestOnRoad(const Place& start, const Place& end,
+                           const Place& player) {
+  float x = end.x - start.x, y = end.y - start.y;
   float squaredLength = x * x + y * y;
-  if (squaredLength == 0) return piece.start;
+  if (squaredLength == 0) return start;
 
   float share =
-      ((point.x - piece.start.x) * x + (point.y - piece.start.y) * y) /
-      squaredLength;
-  return PointBetween(piece.start, piece.end,
-                      std::min(1.0f, std::max(0.0f, share)));
+      ((player.x - start.x) * x + (player.y - start.y) * y) / squaredLength;
+  share = std::min(1.0f, std::max(0.0f, share));
+
+  return {start.x + x * share, start.y + y * share,
+          start.z + (end.z - start.z) * share};
 }
 
-inline FlatLine LineFrom(const FlatPoint& player, const FlatLine& route) {
+inline size_t PieceAtHeight(const Place& player,
+                            const std::vector<Place>& route) {
   float shortest = std::numeric_limits<float>::infinity();
-  FlatPoint start = {};
-  size_t next = route.size();
+  size_t best = 0;
 
-  for (size_t i = 1; i < route.size(); i++) {
-    FlatPoint nearest = NearestOnPiece({route[i - 1], route[i]}, player);
-    float distance = hypotf(nearest.x - player.x, nearest.y - player.y);
+  for (size_t end = 1; end < route.size(); end++) {
+    Place nearest = NearestOnRoad(route[end - 1], route[end], player);
+    float distance =
+        DistanceWithHeight(FlatDistance(nearest, player), nearest.z - player.z);
     if (distance >= shortest) continue;
 
     shortest = distance;
-    start = nearest;
-    next = i;
+    best = end;
   }
 
-  FlatLine rest(route.begin() + next, route.end());
-  if (!rest.empty()) rest.insert(rest.begin(), start);
-  return rest;
+  return best;
+}
+
+inline size_t PieceBelow(const Place& player, const std::vector<Place>& route,
+                         size_t end) {
+  auto distance = [&](size_t i) {
+    return FlatDistance(NearestOnRoad(route[i - 1], route[i], player), player);
+  };
+
+  while (end + 1 < route.size() && distance(end + 1) < distance(end)) end++;
+  while (end > 1 && distance(end - 1) < distance(end)) end--;
+  return end;
+}
+
+inline FlatLine LineFrom(const Place& player, const std::vector<Place>& route) {
+  if (route.size() < 2) return {};
+
+  size_t next = PieceBelow(player, route, PieceAtHeight(player, route));
+  Place start = NearestOnRoad(route[next - 1], route[next], player);
+
+  FlatLine line = {{start.x, start.y}};
+  for (size_t i = next; i < route.size(); i++)
+    line.push_back({route[i].x, route[i].y});
+  return line;
 }
 
 inline bool CutAtCircle(Piece& piece, float radius) {

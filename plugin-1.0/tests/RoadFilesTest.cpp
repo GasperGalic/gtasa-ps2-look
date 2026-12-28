@@ -15,6 +15,7 @@ struct TestPoint {
   float x, y;
   bool isForBoats;
   std::vector<TestLink> links;
+  float height = 0;
 };
 
 struct TestLane {
@@ -48,7 +49,7 @@ static Bytes RoadFile(int area, const std::vector<TestPoint>& points,
   for (size_t i = 0; i < points.size(); i++) {
     const TestPoint& point = points[i];
     Write(file, 0LL);
-    for (float value : {point.x * 8, point.y * 8, 0.0f, 0.0f})
+    for (float value : {point.x * 8, point.y * 8, point.height * 8, 0.0f})
       WriteShort(file, value);
     for (size_t value : {firstLink, static_cast<size_t>(area), i, size_t{0}})
       Write(file, static_cast<unsigned short>(value));
@@ -90,7 +91,7 @@ static Bytes FirstArea() {
 }
 
 static Bytes SecondArea() {
-  return RoadFile(7, {{100, 20, false, {{0, 1, 1}}}}, {});
+  return RoadFile(7, {{100, 20, false, {{0, 1, 1}}, 12.5f}}, {});
 }
 
 static bool Expect(bool isTrue, const char* promise) {
@@ -149,6 +150,29 @@ static bool TestRepeatedFile() {
   return Expect(isSameMap, "a repeated file does not change the roads");
 }
 
+static bool TestRoadHeight() {
+  RoadFiles files;
+  files.Add(FirstArea());
+  files.Add(SecondArea());
+  RoadMap map = files.Build();
+
+  int highPoint = NearestPoint(map, 100, 20, 12.5f, true);
+  bool hasHeight = highPoint >= 0 && map[highPoint].z == 12.5f;
+  return Expect(hasHeight, "a road point has the height of the road file");
+}
+
+static bool TestHighPlaces() {
+  RoadMap map = {{0, 0, {}, 10}, {90, 0, {}, 30}, {0, 8, {}, 18}};
+
+  bool isStreetBelow = NearestPoint(map, 0, 0, 80, true) == 0;
+  bool isBridge = NearestPoint(map, 0, 2, 19, true) == 2;
+  bool isRoadBelowBridge = NearestPoint(map, 0, 6, 11, true) == 0;
+
+  return Expect(isStreetBelow, "a high target uses the street below it") &&
+         Expect(isBridge && isRoadBelowBridge,
+                "a bridge and the road below it are different");
+}
+
 static bool TestRoadToRemovedPoint() {
   RoadMap map = {
       {0, 0, {}},
@@ -188,7 +212,8 @@ static bool TestDamagedFiles() {
 
 int main() {
   if (!TestRoadMap() || !TestRoadToRemovedPoint()) return 1;
-  if (!TestRepeatedFile() || !TestDamagedFiles()) return 1;
+  if (!TestRepeatedFile() || !TestRoadHeight()) return 1;
+  if (!TestHighPlaces() || !TestDamagedFiles()) return 1;
 
   printf("Road files: all promises are true\n");
   return 0;

@@ -139,8 +139,11 @@ class RoadFiles {
       bool isForBoats = (record.flags & 128) != 0;
       if (isForBoats) continue;
 
-      Point point = {
-          {record.area, record.number}, record.x / 8.0f, record.y / 8.0f, {}};
+      Point point = {{record.area, record.number},
+                     record.x / 8.0f,
+                     record.y / 8.0f,
+                     record.z / 8.0f,
+                     {}};
 
       for (unsigned int j = 0; j < linkCount; j++)
         point.links.push_back(ReadLink(file, layout, record.firstLink + j));
