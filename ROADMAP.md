@@ -22,6 +22,7 @@ Test for each version: compare the new recording with the last one and with the 
 ### Version numbers
 | Number | Contents |
 |---|---|
+| 2.0 | All results of roadmap version 2 are done. The other versions use the same system. |
 | 1.1, 1.2 | A new batch of changes |
 | 1.0.1 | Corrections only |
 
@@ -33,7 +34,8 @@ Make one recording of version 1.0 without mods. This is the baseline for all ver
 - Use one save for all recordings. Keep a copy of it outside the repository, and do not delete it after a test.
 - The baseline shows sharpness and faults. For colours, sky and light, compare with the PS2 game.
 
-This route is a proposal:
+This route is a proposal. Before the first recording, write the exact hour and weather of each step here. Do not use extra-sunny weather, because its heat haze moves the picture.
+
 1. Walk in Grove Street at dusk. Stay away from the mission marker, because it starts a cutscene.
 2. Drive on a freeway in daylight.
 3. Go through the city at night in the rain.
