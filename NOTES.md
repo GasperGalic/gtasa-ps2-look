@@ -33,6 +33,7 @@ This file has only facts that are true now. The Git history has the earlier vers
 - Missions 11 to 112 are story missions. The plugin skips a mission that starts without a dark screen, for example races.
 - SmoothTextOutline draws 32 outline copies in place of 8. Each copy has a lower opacity, so a fade keeps its strength.
 - `/Brepro` gives identical files for identical source with the same compiler. GitHub has a newer compiler, so the workflow compares hashes in `build-record.json`.
+- `RestartMission.asi` and `RoadGuide.asi` were built with the newer compiler on GitHub and are not tested in the game. A build on another computer gives different files for them.
 
 ## GPS
 - The road files are `nodes0.dat` to `nodes63.dat` in `gta3.img`. The game keeps only the areas near CJ in memory, so RoadGuide reads the files itself.
