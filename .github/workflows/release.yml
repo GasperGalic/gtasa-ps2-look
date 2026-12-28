@@ -48,7 +48,8 @@ jobs:
           fi
 
           tags="repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION"
-          if gh api "$tags" --jq '.[].ref' | grep -Fxq "refs/tags/v$VERSION"; then
+          existing=$(gh api "$tags" --jq '.[].ref')
+          if grep -Fxq "refs/tags/v$VERSION" <<< "$existing"; then
             echo "::error::The tag v$VERSION exists. Use a new version number."
             exit 1
           fi

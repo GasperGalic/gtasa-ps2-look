@@ -413,6 +413,8 @@ class CheckUntestedTest(unittest.TestCase):
             ("- Not tested: the jet.", False),
             ("- **Untested:** the jet (#59).", False),
             ("- I did not test the jet.", False),
+            ("- I didn't test the jet.", False),
+            ("- The jet cannot be tested.", False),
             ("- The jet was not yet tested.", False),
         ):
             with self.subTest(body):
@@ -429,7 +431,7 @@ class CheckUntestedTest(unittest.TestCase):
             ("Resolves https://github.com/a/b/issues/60", False),
         ):
             with self.subTest(text):
-                found = closing_problems(text, self.situations)
+                found = closing_problems(text, {60})
                 self.assertEqual(not list(found), accepted)
 
 

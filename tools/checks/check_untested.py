@@ -12,7 +12,8 @@ from game_tests import Situation, current_situations
 LABEL = "not tested"
 TEST_SECTION = "## Test"
 UNTESTED = re.compile(
-    r"\b(?:not|never|n't)\s+(?:\w+\s+){0,2}test(?:ed)?\b|\buntested\b",
+    r"(?:\b(?:not|never|cannot)|n['\u2019]t)\s+(?:\w+\s+){0,2}test(?:ed)?\b"
+    r"|\buntested\b",
     re.IGNORECASE,
 )
 NOTHING = re.compile(r"\W*(?:not tested|untested)\W+nothing\W*", re.IGNORECASE)
@@ -58,23 +59,28 @@ def test_lines(body: str) -> list[str]:
     return lines[lines.index(TEST_SECTION) + 1 :]
 
 
-def description_problems(body: str, open_issues: set[int]) -> Iterator[str]:
-    for line in test_lines(body):
-        if not UNTESTED.search(line) or NOTHING.fullmatch(line):
-            continue
+def untested_lines(body: str) -> list[str]:
+    return [
+        line
+        for line in test_lines(body)
+        if UNTESTED.search(line) and not NOTHING.fullmatch(line)
+    ]
 
-        issues = {int(number) for number in ISSUE.findall(line)}
-        if not issues & open_issues:
+
+def issues_in(text: str) -> set[int]:
+    return {int(number) for number in ISSUE.findall(text)}
+
+
+def description_problems(body: str, open_issues: set[int]) -> Iterator[str]:
+    for line in untested_lines(body):
+        if not issues_in(line) & open_issues:
             yield f'Add an open issue with the label "{LABEL}": {line}'
 
 
-def closing_problems(
-    text: str, situations: Iterable[Situation]
-) -> Iterator[str]:
-    needed = {s.issue for s in situations}
+def closing_problems(text: str, needed: set[int]) -> Iterator[str]:
     for number in CLOSED_ISSUE.findall(text):
         if int(number) in needed:
-            yield f"Do not close #{number}. Its game tests are not complete."
+            yield f"Do not close #{number}. It has a part that is not tested."
 
 
 def main() -> int:
@@ -85,12 +91,14 @@ def main() -> int:
     messages = commit_details(*commits, "%B")
 
     situations = current_situations()
+    needed = {s.issue for s in situations if s.issue is not None}
+    needed |= issues_in("\n".join(untested_lines(body)))
     open_issues = open_untested_issues(os.environ["GITHUB_REPOSITORY"])
 
     found = [
         *list_issue_problems(situations, open_issues),
         *description_problems(body, open_issues),
-        *closing_problems("\n".join((title, body, messages)), situations),
+        *closing_problems("\n".join((title, body, messages)), needed),
     ]
 
     for problem in found:

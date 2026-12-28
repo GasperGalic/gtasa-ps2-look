@@ -1,5 +1,6 @@
 {
   "files": [
+    "tools/sharp-hud/build.py",
     "tools/sharp-hud/sharpen_fonts.py",
     "tools/sharp-hud/requirements.txt"
   ],
