@@ -2,14 +2,24 @@ name: Plugin build
 
 on:
   pull_request:
-    paths: [plugin-launcher/**, plugin-1.0/**, .github/workflows/plugin-build.yml]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - plugin-*/**.cpp
+      - plugin-*/**.h
+      - plugin-*/build.bat
+      - .github/workflows/plugin-build.yml
 
 permissions:
   contents: read
 
+concurrency:
+  group: plugin-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build the plugins
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: windows-latest
     timeout-minutes: 10
     steps:

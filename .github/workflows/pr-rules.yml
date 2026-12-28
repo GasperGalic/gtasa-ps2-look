@@ -2,20 +2,29 @@ name: PR rules
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+      - ready_for_review
+      - labeled
+      - unlabeled
 
 permissions:
   contents: read
   pull-requests: read
   issues: read
+  statuses: write
 
 concurrency:
   group: pr-rules-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  description:
-    name: Title, branch and description
+  rules:
+    name: Title, description, review and risk
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,23 +34,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: python tools/checks/check_pull_request.py
-
-  risk:
-    name: Report the review and risk status
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-      issues: read
-      statuses: write
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - run: python tools/checks/check_merge_readiness.py
+      - name: Title, branch and description
+        run: python tools/checks/check_pull_request.py
+      - name: Report the review and risk status
+        if: ${{ !cancelled() }}
+        run: python tools/checks/check_merge_readiness.py
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
