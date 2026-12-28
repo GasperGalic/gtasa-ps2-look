@@ -7,29 +7,29 @@ The goal is a retro game on a modern screen: a cleaner look with the original fe
 
 - Remove blur, wrong sizes and faults.
 - Do not change shapes, colours, mood or haze. The PS2 game is the reference, not the PC version.
-- From now on, keep each new feature off by default if the original game does not have it. The parts that are installed now stay on. Corrections and the sharp HUD, menus and text are not new features.
+- From now on, keep each new feature off by default if the original game does not have it. The parts that are installed now keep their current default. Corrections and the sharp HUD, menus and text are not new features.
 - Keep the original textures of characters. Use only a higher render resolution and anti-aliasing to make them clearer. Do not upscale them.
 
-Test for each version: compare the old and the new recording of the same scene. If the new one feels like a different game, remove the change. A correction that brings back the PS2 look is permitted.
+Test for each version: compare the new recording with the last one and with the baseline. If the new one feels like a different game, remove the change. A correction that brings back the PS2 look is permitted.
 
 ## When a release is ready
 1. The batch is closed. All its issues are done or moved to a later release.
 2. All checks pass on `main`.
 3. Each change is tested in the game, and the PS2 look and feel stays.
-4. The fixed route is recorded with the same save, time of day and weather as before.
-5. The release has a version tag, short change notes and the comparison video.
+4. If the picture changed, the fixed route is recorded with the same save, time of day and weather as before.
+5. The release has a version tag and short change notes. If there is a new recording, it also has the comparison video.
 
 ### Version numbers
 | Number | Contents |
 |---|---|
 | 1.1, 1.2 | A new batch of changes |
-| 1.0.1 | Corrections only. Record the route again only if the picture changes. |
+| 1.0.1 | Corrections only |
 
 ### Fixed route
 Make one recording of version 1.0 without mods. This is the baseline for all versions.
 
 - Keep SeparateSaves and a loader for `.asi` files. Without them, the game uses the launcher saves.
-- Before you record, make sure that the game uses `GTA San Andreas 1.0 User Files`.
+- Before you start the game, make a copy of the launcher saves and settings. After the recording, make sure that the originals did not change.
 - Use one save for all recordings. Keep a copy of it outside the repository, and do not delete it after a test.
 - The baseline shows sharpness and faults. For colours, sky and light, compare with the PS2 game.
 
