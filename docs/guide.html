@@ -128,18 +128,19 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
         },
         "keys": {
           "label": "See the new keys",
-          "text": "Three keys are new. Each key has a plugin.",
+          "text": "Four keys are new. Each key has a plugin.",
           "list": [
             "F5: open the save menu, outdoors and not in a mission",
             "F6: start a failed story mission again, in the first 30 seconds",
-            "F7: change the GPS: off, your marker, your marker and missions"
+            "F7: change the GPS: off, your marker, your marker and missions",
+            "F8: show near collectibles on the minimap, or hide them"
           ],
           "where": ["README.md"]
         },
         "change-key": {
           "label": "Use a different key",
-          "text": "Change the number after Key in the .ini file next to gta_sa.exe. 116 is F5, 117 is F6 and 118 is F7. The key for a mission restart is fixed.",
-          "where": ["plugin-1.0/QuickSave.ini", "plugin-1.0/RoadGuide.ini"],
+          "text": "Change the number after Key in the .ini file next to gta_sa.exe. 116 is F5, 117 is F6, 118 is F7 and 119 is F8. The key for a mission restart is fixed.",
+          "where": ["plugin-1.0/QuickSave.ini", "plugin-1.0/RoadGuide.ini", "plugin-1.0/CollectibleFinder.ini"],
           "test": "Start the game and press the new key."
         },
         "remove": {
@@ -181,6 +182,15 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
               "where": ["plugin-1.0/RoadGuide.cpp", "plugin-1.0/GpsTarget.logic.h", "plugin-1.0/GpsLine.logic.h", "plugin-1.0/RouteSearch.logic.h", "plugin-1.0/RoadFiles.logic.h", "plugin-1.0/tests/GpsTest.cpp"],
               "run": ["plugin-1.0\\build.bat"],
               "test": "The build runs the tests. In the game, set a marker and drive.",
+              "risk": "medium",
+              "reason": "It draws on the minimap in each frame."
+            },
+            "collectibles": {
+              "label": "The collectibles on the minimap (F8)",
+              "text": "CollectibleMarks decides what shows and with which shape. CollectibleFinder reads the game and draws the icons.",
+              "where": ["plugin-1.0/CollectibleFinder.cpp", "plugin-1.0/CollectibleMarks.logic.h", "plugin-1.0/game/Collectibles.h", "plugin-1.0/tests/CollectibleMarksTest.cpp"],
+              "run": ["plugin-1.0\\build.bat"],
+              "test": "The build runs the tests. In the game, press F8 near a gang tag, then paint it.",
               "risk": "medium",
               "reason": "It draws on the minimap in each frame."
             },

@@ -24,6 +24,19 @@ F7 shows the road route to a target on the minimap while CJ drives. It has three
 
 `RoadGuide.ini`: `Key` is a Windows key code, as in `QuickSave.ini`. `Mode` keeps your last choice.
 
+## CollectibleFinder
+F8 shows the collectibles that are near CJ on the minimap. It is off by default. An icon goes away when you finish the collectible.
+
+| Icon | Collectible |
+|---|---|
+| Green | Gang tag that you did not paint |
+| Blue | Snapshot. Take a photo of it. |
+| Gold | Horseshoe |
+| White | Oyster |
+
+A triangle that points up is above CJ. A triangle that points down is below CJ. A square is at the same height.
+`CollectibleFinder.ini`: `Key` is a Windows key code, as in `QuickSave.ini`. `Show` keeps your last choice.
+
 ## RestartMission
 If a story mission fails, the plugin shows "Press F6 to start the mission again." for 30 seconds. F6 puts you back at the start and starts the mission.
 
