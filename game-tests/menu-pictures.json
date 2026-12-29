@@ -22,11 +22,7 @@
       "passed_version": "a7dd8fde1c742aaa",
       "proof": 70
     },
-    "The dance symbols are correct": {
-      "passed_version": "a7dd8fde1c742aaa",
-      "proof": 70
-    },
-    "The symbols of the lowrider contest are correct": {
+    "The dance and lowrider symbols are correct": {
       "untested_issue": 60
     }
   }
