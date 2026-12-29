@@ -10,6 +10,7 @@ import numpy as np
 from false_lines import (
     distance_from_original,
     false_line_mask,
+    long_parts,
     near,
     permitted_contrasts,
     remove_false_lines,
@@ -28,8 +29,6 @@ SMOOTH_MODEL_ADVANTAGE = 1.15
 COLOUR_RANGE_MARGIN = 5
 CORRECTION_ROUNDS = 2
 LINE_ROUNDS = 3
-LINE_LENGTH = 25
-SMALLEST_LINE = 45
 TILE = 128
 TILE_MARGIN = 24
 TILES_AT_ONCE = 4
@@ -157,20 +156,6 @@ def correct(
     return np.clip(result, darkest, brightest)
 
 
-def flagged_nearby(mask: Pixels) -> Pixels:
-    reach = LINE_LENGTH // 2
-    padded = np.pad(mask.astype(np.int32), reach + 1)[:-1, :-1]
-    total = padded.cumsum(0).cumsum(1)
-
-    count: Pixels = (
-        total[LINE_LENGTH:, LINE_LENGTH:]
-        - total[:-LINE_LENGTH, LINE_LENGTH:]
-        - total[LINE_LENGTH:, :-LINE_LENGTH]
-        + total[:-LINE_LENGTH, :-LINE_LENGTH]
-    )
-    return count
-
-
 def correct_lines_in_tile(
     result: Pixels, original: Pixels, darkest: Pixels, brightest: Pixels
 ) -> Pixels:
@@ -182,7 +167,7 @@ def correct_lines_in_tile(
         cleaned = correct(cleaned, original, darkest, brightest)
 
     flagged = false_line_mask(result, permitted)
-    is_long = flagged_nearby(flagged) >= SMALLEST_LINE
+    is_long = long_parts(flagged)
     is_better = distance_from_original(
         cleaned, original
     ) <= distance_from_original(result, original)

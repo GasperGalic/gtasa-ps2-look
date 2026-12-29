@@ -193,17 +193,20 @@ class PictureToolsTest(unittest.TestCase):
             self.assertTrue(np.allclose(result, large, atol=2))
 
     def test_the_corners_of_a_turned_building_stay_sharp(self) -> None:
-        drawing = Image.new("RGB", (1536, 1536), "white")
-        corners = [(600, 640), (790, 720), (656, 1040), (466, 960)]
-        ImageDraw.Draw(drawing).polygon(corners, fill="black")
+        large_building = [(600, 640), (790, 720), (656, 1040), (466, 960)]
+        small_building = [(360, 254), (466, 360), (360, 466), (254, 360)]
 
-        small = drawing.resize((128, 128), Image.Resampling.BOX)
-        large = np.asarray(small, np.float32)
-        original = sharpen_map.reduce(large)
+        for corners in (large_building, small_building):
+            drawing = Image.new("RGB", (1536, 1536), "white")
+            ImageDraw.Draw(drawing).polygon(corners, fill="black")
 
-        limits = np.zeros_like(large), np.full_like(large, 255)
-        result = sharpen_map.correct_lines(large, original, *limits)
-        self.assertLess(np.abs(result - large).max(), 20)
+            small = drawing.resize((128, 128), Image.Resampling.BOX)
+            large = np.asarray(small, np.float32)
+            original = sharpen_map.reduce(large)
+
+            limits = np.zeros_like(large), np.full_like(large, 255)
+            result = sharpen_map.correct_lines(large, original, *limits)
+            self.assertLess(np.abs(result - large).max(), 20)
 
     def test_the_map_keeps_real_lines_and_sharp_corners(self) -> None:
         original = np.asarray(map_with_a_building()).astype(np.float32)

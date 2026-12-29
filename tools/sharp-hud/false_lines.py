@@ -1,4 +1,5 @@
 from collections.abc import Callable, Iterable
+from itertools import product
 
 import numpy as np
 from picture_types import Pixels
@@ -9,8 +10,10 @@ SHIFTS = (1, 2, 4, 1)
 ORIGINAL_BLUR = 2
 VISIBLE_CONTRAST = 18
 SOFT_EDGE = 3
+LONG_LINE = 16
 
 type Extreme = Callable[[Pixels, Pixels], Pixels]
+type Place = tuple[int, int]
 type Cleaner = Callable[[Pixels], Pixels]
 
 
@@ -125,3 +128,30 @@ def false_line_mask(result: Pixels, permitted: list[Pixels]) -> Pixels:
         mask |= contrast(clean(result), result) > limit
 
     return mask
+
+
+def take_part(waiting: set[Place]) -> list[Place]:
+    part = [waiting.pop()]
+
+    for row, column in part:
+        for place in product(
+            range(row - 1, row + 2), range(column - 1, column + 2)
+        ):
+            if place in waiting:
+                waiting.remove(place)
+                part.append(place)
+
+    return part
+
+
+def long_parts(mask: Pixels) -> Pixels:
+    long = np.zeros_like(mask)
+    rows, columns = np.nonzero(mask)
+    waiting = set(zip(rows.tolist(), columns.tolist(), strict=True))
+
+    while waiting:
+        part = np.array(take_part(waiting))
+        if np.ptp(part, axis=0).max() >= LONG_LINE:
+            long[part[:, 0], part[:, 1]] = True
+
+    return long
