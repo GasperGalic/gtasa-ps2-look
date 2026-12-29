@@ -98,13 +98,19 @@ inline bool CutAtCircle(Piece& piece, float radius) {
   return true;
 }
 
+inline std::vector<Piece> PiecesOf(const FlatLine& line) {
+  std::vector<Piece> pieces;
+  for (size_t i = 1; i < line.size(); i++)
+    pieces.push_back({line[i - 1], line[i]});
+
+  return pieces;
+}
+
 inline std::vector<Piece> PiecesInCircle(const FlatLine& line, float radius) {
   std::vector<Piece> pieces;
 
-  for (size_t i = 1; i < line.size(); i++) {
-    Piece piece = {line[i - 1], line[i]};
+  for (Piece piece : PiecesOf(line))
     if (CutAtCircle(piece, radius)) pieces.push_back(piece);
-  }
 
   return pieces;
 }

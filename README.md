@@ -21,7 +21,7 @@ Press F5 to open the save menu. You must stand on the ground, outdoors, and not 
 `QuickSave.ini`: `Key` is a Windows key code. 116 is F5, 117 is F6, 118 is F7.
 
 ## RoadGuide
-F7 shows the road route to a target on the minimap while CJ drives. It has three steps: off, your marker (red line), and your marker and missions (gold line for a mission). It is off by default.
+F7 shows the road route to a target on the minimap while CJ drives. It has three steps: off, your marker (red line), and your marker and missions (gold line for a mission). It is off by default. The large map shows the full route, also when CJ is on foot.
 
 `RoadGuide.ini`: `Key` is a Windows key code, as in `QuickSave.ini`. `Mode` keeps your last choice.
 
