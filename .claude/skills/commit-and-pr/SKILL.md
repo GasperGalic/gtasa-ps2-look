@@ -59,7 +59,7 @@ A PR that changes how the game looks shows the difference to the reviewer.
 4. GitHub has no API for picture uploads. Commit the pictures to the branch `pr-pictures`, in a folder with the PR number. This branch has only pictures and is never merged. The git hooks do not run there, so examine the commit email and message yourself.
 5. Link to the commit, not to the branch: `![A sign before and after](https://raw.githubusercontent.com/GasperGalic/gtasa-ps2-look/<commit>/<PR number>/sign.png)`
 
-If a plugin or a picture tool changes and the picture stays the same, write `- No visible change: the reason.` in the section. A visible change always needs a game test before the merge, because the pictures come from it. The check of the PR text finds a missing section.
+If a plugin or a picture tool changes and the picture stays the same, write `- No visible change: the reason.` in the section. A visible change always needs a game test before the merge, because the pictures come from it. The check of the PR text finds a missing section only for plugins and picture tools. For mod settings, add the section yourself.
 
 ## Tests
 - Each test protects one promise to the user or the player. The name of the test states the promise.
