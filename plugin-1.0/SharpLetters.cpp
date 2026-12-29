@@ -54,10 +54,22 @@ static bool WriteAllLevels(Raster* raster, Picture picture) {
   return levels > 0;
 }
 
-static Texture* CreateLetterTexture(const Picture& picture, int format,
+static Raster* CreateSignRaster(const Picture& picture, int copies) {
+  Raster* raster = CreateRaster(picture.width, picture.height,
+                                TextureWithOpacity | SmallerCopies);
+  if (!raster || LimitCopies(raster, copies)) return raster;
+
+  DestroyRaster(raster);
+  return nullptr;
+}
+
+static Raster* CreatePlateRaster(const Picture& picture) {
+  return CreateRaster(picture.width, picture.height,
+                      TextureWithoutOpacity | SmallerCopies);
+}
+
+static Texture* CreateLetterTexture(Raster* raster, const Picture& picture,
                                     const char* text) {
-  Raster* raster =
-      CreateRaster(picture.width, picture.height, format | SmallerCopies);
   if (!raster) return nullptr;
 
   Texture* texture =
@@ -81,7 +93,8 @@ static Texture* __cdecl CreateSignTexture(const char* text, int count) {
 
   const Picture picture =
       JoinLetters(sheet, FindCells(SignLetterCell, text, count));
-  return CreateLetterTexture(picture, TextureWithOpacity, text);
+  Raster* raster = CreateSignRaster(picture, CopiesDownToOriginal(sheet));
+  return CreateLetterTexture(raster, picture, text);
 }
 
 static Texture* __cdecl CreatePlateTexture(const char* text, int city) {
@@ -90,7 +103,7 @@ static Texture* __cdecl CreatePlateTexture(const char* text, int city) {
 
   const Picture picture =
       JoinLetters(sheet, FindCells(PlateLetterCell, text, LettersOnPlate));
-  return CreateLetterTexture(picture, TextureWithoutOpacity, text);
+  return CreateLetterTexture(CreatePlateRaster(picture), picture, text);
 }
 
 BOOL WINAPI DllMain(HINSTANCE, DWORD reason, LPVOID) {

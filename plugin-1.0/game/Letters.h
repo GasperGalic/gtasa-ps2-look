@@ -1,4 +1,6 @@
 #pragma once
+#include <d3d9.h>
+
 #include "CallHook.h"
 
 namespace SanAndreas10 {
@@ -63,6 +65,23 @@ inline BYTE* LockForWriting(Raster* raster, int level) {
 
 inline void Unlock(Raster* raster) {
   ((void(__cdecl*)(Raster*))0x7FAEC0)(raster);
+}
+
+inline bool LimitCopies(Raster* raster, int copies) {
+  IDirect3DDevice9* device = At<IDirect3DDevice9*>(0xC97C28);
+  const DWORD pictureInRaster = At<DWORD>(0xB4E9E0);
+  auto& picture = At<IDirect3DTexture9*>((DWORD)raster + pictureInRaster);
+
+  IDirect3DTexture9* limited = nullptr;
+  if (FAILED(device->CreateTexture(RasterWidth(raster), RasterHeight(raster),
+                                   copies, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED,
+                                   &limited, nullptr))) {
+    return false;
+  }
+
+  picture->Release();
+  picture = limited;
+  return true;
 }
 
 inline Texture* CreateTexture(Raster* raster) {

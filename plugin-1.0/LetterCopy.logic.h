@@ -31,6 +31,14 @@ inline bool IsSharp(const LetterSheet& sheet) {
          sheet.bytesInRow >= sheet.width * (int)sizeof(Pixel);
 }
 
+inline int CopiesDownToOriginal(const LetterSheet& sheet) {
+  int copies = 1;
+
+  for (int width = sheet.width; width > OriginalSheetWidth; width /= 2)
+    copies++;
+  return copies;
+}
+
 inline Picture JoinLetters(const LetterSheet& sheet,
                            const std::vector<LetterCell>& letters) {
   const int width = sheet.width / LettersInRow;
@@ -69,6 +77,14 @@ inline Pixel Average(const Pixel (&pixels)[4]) {
   return AverageOfTwoColours(pixels, 0) | AverageOfTwoColours(pixels, 8) << 8;
 }
 
+inline Pixel KeepThinLines(Pixel pixel) {
+  const int opacityBits = 24;
+  const Pixel opacity = pixel >> opacityBits;
+  const Pixel raised = std::min<Pixel>(255, opacity * 5 / 4);
+
+  return (pixel & ~(255u << opacityBits)) | raised << opacityBits;
+}
+
 inline Picture HalfSize(const Picture& large) {
   Picture small = {
       std::max(1, large.width / 2), std::max(1, large.height / 2), {}};
@@ -83,9 +99,10 @@ inline Picture HalfSize(const Picture& large) {
       const int left = std::min(x * 2, large.width - 1);
       const int right = std::min(x * 2 + 1, large.width - 1);
 
-      small.pixels.push_back(
+      const Pixel average =
           Average({large.pixels[top + left], large.pixels[top + right],
-                   large.pixels[bottom + left], large.pixels[bottom + right]}));
+                   large.pixels[bottom + left], large.pixels[bottom + right]});
+      small.pixels.push_back(KeepThinLines(average));
     }
   }
 

@@ -5,7 +5,8 @@
 const int RowsInSheet = 3;
 const Pixel Padding = ~0u;
 const Pixel Opaque = 255u << 24;
-const Pixel HalfOpaque = 128u << 24;
+const Pixel RaisedHalfOpaque = 160u << 24;
+const Pixel FaintestVisible = 140u << 24;
 
 static bool Expect(bool isTrue, const char* promise) {
   if (!isTrue) printf("Not true: %s.\n", promise);
@@ -72,13 +73,36 @@ static bool TestSmallerCopies() {
   const Picture smallest = HalfSize(HalfSize(half));
 
   return Expect(half.width == 2 && half.height == 1 &&
-                    half.pixels == std::vector<Pixel>{HalfOpaque, 0x28},
+                    half.pixels == std::vector<Pixel>{RaisedHalfOpaque, 0x28},
                 "a smaller copy keeps the brightness") &&
          Expect(smallest.pixels.size() == 1, "the smallest copy has one pixel");
 }
 
+static bool TestThinLines() {
+  const int letterWidth = 32, lineStart = 2, lineEnd = 6;
+  Picture picture = {letterWidth, letterWidth, {}};
+
+  for (int i = 0; i < letterWidth * letterWidth; i++) {
+    const int x = i % letterWidth;
+    picture.pixels.push_back(x >= lineStart && x < lineEnd ? Opaque : 0);
+  }
+
+  const Picture smallest = HalfSize(HalfSize(picture));
+  return Expect(smallest.pixels[0] >= FaintestVisible &&
+                    smallest.pixels[1] >= FaintestVisible,
+                "a thin line between two pixels stays visible");
+}
+
+static bool TestSmallestCopy() {
+  return Expect(CopiesDownToOriginal(DrawSheet(1).sheet) == 1 &&
+                    CopiesDownToOriginal(DrawSheet(4).sheet) == 3 &&
+                    CopiesDownToOriginal(DrawSheet(8).sheet) == 4,
+                "the smallest copy has the size of the original letters");
+}
+
 int main() {
-  if (!TestLetters() || !TestOriginalPictures() || !TestSmallerCopies())
+  if (!TestLetters() || !TestOriginalPictures() || !TestSmallerCopies() ||
+      !TestThinLines() || !TestSmallestCopy())
     return 1;
 
   printf("Sharp letters: the letters and their smaller copies are correct\n");
