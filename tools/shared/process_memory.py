@@ -3,6 +3,7 @@ import struct
 from ctypes import wintypes
 
 QUERY_READ_WRITE = 0x0438
+MODULES_32_BIT, MODULE_LIMIT, PATH_LIMIT = 1, 1024, 1024
 
 
 class MemoryCounters(ctypes.Structure):
@@ -74,6 +75,29 @@ class ProcessMemory:
 
     def write_floats(self, address: int, *values: float) -> None:
         self.write(address, struct.pack(f"<{len(values)}f", *values))
+
+    def loaded_files(self) -> list[str]:
+        modules = (wintypes.HMODULE * MODULE_LIMIT)()
+        needed = wintypes.DWORD()
+        if not self.kernel.K32EnumProcessModulesEx(
+            self.handle,
+            modules,
+            wintypes.DWORD(ctypes.sizeof(modules)),
+            ctypes.byref(needed),
+            wintypes.DWORD(MODULES_32_BIT),
+        ):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        names = []
+        count = needed.value // ctypes.sizeof(wintypes.HMODULE)
+        for module in modules[:count]:
+            name = ctypes.create_unicode_buffer(PATH_LIMIT)
+            self.kernel.K32GetModuleFileNameExW(
+                self.handle, wintypes.HMODULE(module), name, PATH_LIMIT
+            )
+            names.append(name.value)
+
+        return names
 
     def private_megabytes(self) -> int:
         counters = MemoryCounters()

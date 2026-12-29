@@ -44,6 +44,7 @@ DICTIONARIES = {
     "txd/LD_CHAT.txd": SMOOTH_MODEL,
     "txd/LD_BUM.txd": SMOOTH_MODEL,
 }
+SCRIPT_PICTURES = "LD_"
 DDS_HEADER = 128
 SMALLEST_SIDE = 4
 RGB565_WITH_MIPS = 0x8200
@@ -189,14 +190,23 @@ def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
     return build_dictionary(body)
 
 
+def place_in_mod(dictionary: str) -> Path:
+    name = Path(dictionary).name
+    if name.startswith(SCRIPT_PICTURES):
+        return Path("models", "txd", name)
+
+    return Path(name)
+
+
 def main() -> None:
     models, enlarger, target = map(Path, sys.argv[1:4])
-    target.mkdir(parents=True, exist_ok=True)
 
     for name, model in DICTIONARIES.items():
-        source = models / name
-        result = sharpen(source, enlarger.resolve(), model)
-        (target / source.name).write_bytes(result)
+        result = sharpen(models / name, enlarger.resolve(), model)
+
+        path = target / place_in_mod(name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(result)
 
 
 if __name__ == "__main__":

@@ -58,7 +58,7 @@ The tool enlarges the original images and keeps their shapes and colours. You ne
 3. Close the game.
 4. Build the files: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<Real-ESRGAN folder>\realesrgan-ncnn-vulkan.exe"`
 
-`Sharp menus` also has the cards, the race maps, the slot machine and the dance symbols. The build takes approximately 8 minutes. To remove a part, delete its folder: `Sharp minimap`, `Sharp weapon icons`, `Sharp text`, `Sharp menus`, `Sharp moon`, `Sharp gang tags` or `Sharp plates`.
+`Sharp menus` also has the cards, the race maps, the slot machine and the dance symbols. The build takes approximately 8 minutes. If you have an older `Sharp menus`, delete it before the build. After the next start of the game, `python tools/sharp-hud/check_used_pictures.py "<game folder>"` shows if the game uses all pictures. To remove a part, delete its folder: `Sharp minimap`, `Sharp weapon icons`, `Sharp text`, `Sharp menus`, `Sharp moon`, `Sharp gang tags` or `Sharp plates`.
 
 `Sharp moon` also has the letters of the freeway signs, and `Sharp plates` has the letters of the license plates. Install the plugin `SharpLetters.asi` with them. Without it, the signs and plates show blocks.
 

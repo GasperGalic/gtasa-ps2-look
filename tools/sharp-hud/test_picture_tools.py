@@ -1,11 +1,14 @@
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
+import sharpen_menu_pictures
 import sharpen_moon
 import sharpen_plates
+from check_used_pictures import names_in_archive, unused_pictures
 from PIL import Image, ImageDraw
 from plate_letters import LETTERS, SCALE, drawn
 from sharpen_city import rebuild, with_original_colours
@@ -22,6 +25,7 @@ from weapon_shapes import REDRAWN_WEAPONS
 
 UNUSED = Path("unused")
 GAME_LEVELS = 1
+FOUND = 'Found file [0x1] "{}" with handler "gta3.std.{}"\n'
 
 
 def noise(width: int, height: int, mode: str = "RGBA") -> Image.Image:
@@ -134,6 +138,31 @@ class PictureToolsTest(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "another shape"):
             sharpen_plates.sharpen(source)
+
+    def test_the_game_uses_the_sharp_cards_and_race_maps(self) -> None:
+        with patch.object(sharpen_menu_pictures, "sharpen", return_value=b""):
+            arguments = ["tool", "models", "enlarger", str(self.folder)]
+            with patch("sys.argv", arguments):
+                sharpen_menu_pictures.main()
+
+        script_pictures = set(self.folder.rglob("LD_*.txd"))
+        self.assertEqual(
+            script_pictures, set(self.folder.glob("models/txd/LD_*.txd"))
+        )
+        self.assertIn("LD_RACE.txd", {path.name for path in script_pictures})
+
+    def test_the_check_finds_a_picture_that_the_game_does_not_use(self) -> None:
+        archive = self.folder / "gta3.img"
+        entry = struct.pack("<IHH24s", 1, 1, 0, b"ak47.txd")
+        archive.write_bytes(struct.pack("<4sI", b"VER2", 1) + entry)
+
+        log = (
+            FOUND.format("AK47.txd", "stream")
+            + FOUND.format("LD_CARD.txd", "stream")
+            + FOUND.format("models\\txd\\LD_RACE.txd", "sprites")
+        )
+        unused = list(unused_pictures(log, names_in_archive(archive)))
+        self.assertEqual(unused, ["LD_CARD.txd"])
 
     def test_the_city_tool_keeps_see_through_pictures(self) -> None:
         source = self.dictionary({"fence": noise(64, 64)})

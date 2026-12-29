@@ -10,23 +10,23 @@
   ],
   "situations": {
     "The letters and arrows of the freeway signs are sharp, near and far": {
-      "passed_version": "63e5551ed3787d44",
+      "passed_version": "68e52144511d41cd",
       "proof": 64
     },
     "The license plates are sharp and have the original colours in all three cities": {
-      "passed_version": "63e5551ed3787d44",
+      "passed_version": "68e52144511d41cd",
       "proof": 64
     },
     "The plates are correct after a visit to a mod garage": {
-      "passed_version": "63e5551ed3787d44",
+      "passed_version": "68e52144511d41cd",
       "proof": 64
     },
     "The original pictures still work with the plugin": {
-      "passed_version": "63e5551ed3787d44",
+      "passed_version": "68e52144511d41cd",
       "proof": 64
     },
     "A tour with many signs and cars stays at 30 fps with stable memory": {
-      "passed_version": "63e5551ed3787d44",
+      "passed_version": "68e52144511d41cd",
       "proof": 64
     }
   }
