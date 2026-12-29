@@ -67,6 +67,7 @@ This file has only facts that are true now. The Git history has the earlier vers
 - The moon is `coronamoon` in `particle.txd`, and `lunar` is its phase shadow. The game day at `0xB70154` sets the phase. The moon is in the south at night.
 - The sharp moon uses half of the new detail, because the full detail looked painted. Three phases are the same as the original at the same place and time.
 - `roadsignfont` in `particle.txd` has the letters of the freeway signs, and `platecharset` in `vehicle.txd` has the letters of the license plates. The functions at `0x6FEB70` and `0x6FDD70` copy each letter as 8x16 pixels from a picture that is 32 pixels wide. A larger picture shows white blocks, so it needs a plugin.
+- Mod Loader replaces the `LD_*.txd` pictures (cards, race maps, slot machine) only from a folder `models\txd` in the mod. In another folder it loads them, but the game shows the originals. `check_used_pictures.py` finds such files in `modloader.log`.
 - The game shows `title_pc_US` first and then six of `loadsc1` to `loadsc14`. It never loads `loadsc0`.
 - The arcade games keep their original pictures, because the large pixels are a part of their look. The enlarger changes details in the video poker, the horse bets, the driving medals and the tattoos, so they also stay original.
 - Texture trial on Grove Street: 30 fps, six files grow from 5 MB to 63 MB.
