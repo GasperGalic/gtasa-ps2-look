@@ -4,16 +4,19 @@
   ],
   "situations": {
     "The outline of the clock and the money is smooth": {
-      "untested_issue": 59
+      "passed_version": "087926fbb4425762",
+      "proof": 71
     },
     "The outline of an area name is smooth": {
-      "untested_issue": 59
+      "passed_version": "087926fbb4425762",
+      "proof": 71
     },
     "An area name fades out evenly": {
       "untested_issue": 59
     },
     "Subtitles and mission messages look correct": {
-      "untested_issue": 59
+      "passed_version": "087926fbb4425762",
+      "proof": 71
     }
   }
 }
