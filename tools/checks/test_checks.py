@@ -24,6 +24,7 @@ from check_pull_request import (
     check_commit_message,
     email_problems,
     emails_in,
+    picture_problems,
     title_problems,
 )
 from check_release import REQUIRED_CHECKS, check_problems, release_status
@@ -233,6 +234,36 @@ class CheckPullRequestTest(unittest.TestCase):
         body = "## What\r\nA\r\n## Why\r\nB\r\n## Test\r\n- C"
         self.assertFalse(list(body_problems(body)))
         self.assertTrue(list(body_problems("## What\nA")))
+
+    def test_graphical_change_shows_before_and_after(self) -> None:
+        title = "fix(graphics): make the signs sharp"
+        files = ["README.md", "plugin-1.0/A.asi"]
+        heading = "## Before and after\n"
+        picture = "![A sign before and after](https://example.com/a.png)"
+
+        for body in (
+            heading + picture,
+            heading + "- No visible change: it corrects a crash.",
+        ):
+            self.assertFalse(list(picture_problems(title, body, files)))
+
+        for body in (
+            "",
+            heading,
+            f"{heading}## Test\n{picture}",
+            heading + "- No visible change:",
+        ):
+            self.assertTrue(list(picture_problems(title, body, files)))
+
+    def test_other_change_needs_no_pictures(self) -> None:
+        graphical = "fix(graphics): make the signs sharp"
+        plugin = ["plugin-1.0/A.asi"]
+        no_picture = ["NOTES.md", "tools/sharp-hud/test_picture_tools.py"]
+
+        self.assertFalse(list(picture_problems(graphical, "", no_picture)))
+        self.assertFalse(
+            list(picture_problems("fix(save): keep a save", "", plugin))
+        )
 
     def test_attribution(self) -> None:
         line = "Co-Authored-By: Claude <a@example.com>"

@@ -50,6 +50,17 @@ One or two sentences.
 ```
 Use a maximum of five short items in "Test". The last item is always one line: `- Not tested: nothing.` or `- Not tested: the part (#issue).` See "Game tests".
 
+## Before and after pictures
+A PR that changes how the game looks shows the difference to the reviewer.
+
+1. Add the section `## Before and after` between "Why" and "Test".
+2. Use game pictures from the same place, with "Before" on the left and "After" on the right. The "after" picture shows the last version of the change. If you change it again, make new pictures.
+3. Make sure that a picture shows only the game: no desktop, private paths or names.
+4. GitHub has no API for picture uploads. Commit the pictures to the branch `pr-pictures`, in a folder with the PR number. This branch has only pictures and is never merged.
+5. Link to the commit, not to the branch: `![A sign before and after](https://raw.githubusercontent.com/GasperGalic/gtasa-ps2-look/<commit>/<PR number>/sign.png)`
+
+If a plugin or a picture tool changes and the picture stays the same, write `- No visible change: the reason.` in the section. The check of the PR text finds a missing section.
+
 ## Tests
 - Each test protects one promise to the user or the player. The name of the test states the promise.
 - A `fix` PR for code has a test that fails without the fix. If that is not possible, write the reason in "Test".
