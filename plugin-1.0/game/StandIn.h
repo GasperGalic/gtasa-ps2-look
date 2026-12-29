@@ -1,4 +1,5 @@
 #pragma once
+#include "LargeMap.h"
 #include "Minimap.h"
 #include "Mission.h"
 #include "SaveFolder.h"
@@ -9,6 +10,7 @@ namespace SanAndreas10 {
 static BYTE gameMemory[9 * 1024 * 1024];
 const DWORD OtherTimestamp = ExeTimestamp + 1;
 const char StandInSaveFolder[] = "\\GTA San Andreas User Files";
+const DWORD LargeMapIconsCall = LargeMapCodeEnd - 0x10;
 
 inline bool IsInGameMemory(DWORD address) {
   DWORD start = (DWORD)gameMemory;
@@ -23,7 +25,8 @@ inline void PlaceCall(DWORD call, DWORD function) {
 inline bool PlaceGameCode() {
   const DWORD places[] = {ScriptUpdateCall,   TopRightCopyCall,
                           BottomLeftCopyCall, MissionLoadCall,
-                          MinimapCall,        SaveFolderNameReference};
+                          MinimapCall,        SaveFolderNameReference,
+                          LargeMapIconsCall};
 
   for (DWORD place : places) {
     if (!IsInGameMemory(place)) return false;
@@ -34,6 +37,7 @@ inline bool PlaceGameCode() {
   PlaceCall(BottomLeftCopyCall, (DWORD)Print);
   PlaceCall(MissionLoadCall, SuspendTimer);
   PlaceCall(MinimapCall, SuspendTimer);
+  PlaceCall(LargeMapIconsCall, OriginalMapIcons);
   At<DWORD>(SaveFolderNameReference) = (DWORD)StandInSaveFolder;
 
   return true;

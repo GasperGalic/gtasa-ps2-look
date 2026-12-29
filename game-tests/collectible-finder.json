@@ -1,0 +1,44 @@
+{
+  "files": [
+    "plugin-1.0/CollectibleFinder.asi",
+    "plugin-1.0/CollectibleFinder.ini"
+  ],
+  "situations": {
+    "F8 shows each number at its district, in the correct colour, at both zooms": {
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
+    },
+    "The sum of the numbers agrees with the items that are left in the save": {
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
+    },
+    "The number of a district goes down when a tag, snapshot or horseshoe is finished": {
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
+    },
+    "The legend, icons and text of the large map stay the same with F8 on": {
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
+    },
+    "F8 works together with the GPS (F7)": {
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
+    },
+    "The F8 setting stays after a restart of the game": {
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
+    },
+    "The number goes down after CJ collects a real item of each kind": {
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
+    },
+    "A new game shows the numbers of all items": {
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
+    },
+    "Another key in CollectibleFinder.ini works": {
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
+    }
+  }
+}
