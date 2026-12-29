@@ -7,15 +7,20 @@ from unittest.mock import patch
 import numpy as np
 import sharpen_menu_pictures
 import sharpen_moon
+import sharpen_plates
+import sign_letters
 from check_used_pictures import names_in_archive, unused_pictures
 from PIL import Image, ImageDraw
+from plate_letters import LETTERS, SCALE, drawn
 from sharpen_city import rebuild, with_original_colours
 from sharpen_hud_icons import (
     build_dictionary,
     native_texture,
     original_chunks,
+    texture_with_copies,
     traced_weapon,
 )
+from sign_letters import COLUMNS
 from txd_read import picture, textures
 from weapon_frame import frame
 from weapon_shapes import REDRAWN_WEAPONS
@@ -56,6 +61,20 @@ def frame_away_from_the_weapon(icon: Image.Image) -> bytes:
     return left_side.getchannel("A").tobytes()
 
 
+def small_plate_letters() -> Image.Image:
+    coverage = Image.new("L", (32, 256))
+
+    for index, letter in enumerate(LETTERS):
+        row, column = divmod(index, COLUMNS)
+        coverage.paste(drawn(letter).reduce(SCALE), (column * 8, row * 16))
+
+    paper, ink = (
+        Image.new("RGBA", coverage.size, colour)
+        for colour in ("silver", "navy")
+    )
+    return Image.composite(ink, paper, coverage)
+
+
 class PictureToolsTest(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
@@ -86,6 +105,18 @@ class PictureToolsTest(unittest.TestCase):
         half_size = Image.fromarray(letter[::2, ::2]).tobytes("raw", "BGRA")
         self.assertIn(half_size, texture)
 
+    def test_far_signs_use_the_original_letters(self) -> None:
+        original = noise(32, 512)
+        sharp = noise(128, 2048)
+
+        with patch.object(sign_letters, "sharp_sign_letters") as draw:
+            draw.return_value = sharp
+            copies = sign_letters.sign_letter_copies(original)
+
+        texture = texture_with_copies("sign", copies)
+        self.assertEqual([copy.width for copy in copies], [128, 64, 32])
+        self.assertIn(original.tobytes("raw", "BGRA"), texture)
+
     def test_the_moon_tool_changes_only_the_moon(self) -> None:
         names = ["smoke", "coronamoon", "lunar", "headlight"]
         source = self.dictionary({name: noise(64, 64) for name in names})
@@ -98,6 +129,29 @@ class PictureToolsTest(unittest.TestCase):
         same = [a == b for a, b in zip(before, after, strict=True)]
         self.assertEqual([t["name"] for t in textures(target)], names)
         self.assertEqual(same, [True, False, False, True])
+
+    def test_sharp_plates_keep_the_shapes_and_colours(self) -> None:
+        letters = small_plate_letters()
+        source = self.dictionary(
+            {"tyre": noise(64, 64), "platecharset": letters}
+        )
+        target = self.folder / "result.txd"
+        target.write_bytes(sharpen_plates.sharpen(source))
+
+        _, sharp = textures(target)
+        smaller = picture(sharp).reduce(SCALE)
+        change = np.asarray(smaller).astype(int) - np.asarray(letters)
+
+        self.assertEqual(sharp["width"], letters.width * SCALE)
+        self.assertLess(abs(change).max(), 5)
+        self.assertEqual(original_chunks(target)[0], original_chunks(source)[0])
+
+    def test_the_plate_tool_rejects_other_letters(self) -> None:
+        letters = small_plate_letters().transpose(Image.Transpose.ROTATE_180)
+        source = self.dictionary({"platecharset": letters})
+
+        with self.assertRaisesRegex(ValueError, "another shape"):
+            sharpen_plates.sharpen(source)
 
     def test_the_game_uses_the_sharp_cards_and_race_maps(self) -> None:
         with patch.object(sharpen_menu_pictures, "sharpen", return_value=b""):
