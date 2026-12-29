@@ -7,7 +7,8 @@
       "untested_issue": 58
     },
     "F6 starts the mission again after a death": {
-      "untested_issue": 58
+      "passed_version": "07bc00e1f527e385",
+      "proof": 10
     },
     "F6 starts the mission again after an arrest": {
       "untested_issue": 58
