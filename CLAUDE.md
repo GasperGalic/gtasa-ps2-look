@@ -30,7 +30,7 @@ What the user has decided:
 | `Documents\GTA San Andreas User Files` | The user's launcher saves. **Never change them.** |
 
 In this repository:
-- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide). Game addresses are only in `plugin-1.0/game/`.
+- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder). Game addresses are only in `plugin-1.0/game/`.
 - `plugin-launcher/`: ClassicWide, for the launcher version only
 - `tools/sharp-hud/`: makes the sharp minimap, icons, text, moon, gang tags, menu and loading pictures from the game's own files
 - `game-tests/`: the situations to test in the game and their results. A release needs all of them.
@@ -54,6 +54,7 @@ In this repository:
 | QuickSave | Ours. F5 opens the save menu when it is safe. Tested. |
 | RestartMission | Ours. F6 starts a failed story mission again. |
 | RoadGuide | Ours. F7 shows the road route on the minimap: off, your marker, or your marker and missions. |
+| CollectibleFinder | Ours. F8 shows on the large map how many collectibles are left in each district, never the exact place. Off by default. |
 | SmoothTextOutline | Ours. Removes the steps in the outline of area names, clock and money. |
 | Sharp minimap, Sharp weapon icons, Sharp text, Sharp menus, Sharp moon, Sharp gang tags | Ours. Six folders in `modloader`, made by `tools/sharp-hud/build.py`. |
 | Sharp Los Santos | Ours. Optional trial, made by `tools/sharp-hud/sharpen_city.py`. The user can delete it. |
