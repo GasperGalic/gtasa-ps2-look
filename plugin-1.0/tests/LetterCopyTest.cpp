@@ -62,6 +62,14 @@ static bool TestOriginalPictures() {
          Expect(IsSharp(sharp.sheet), "the plugin draws the sharp pictures");
 }
 
+static bool TestNumberOfCopies() {
+  const bool stopsAtOriginal = CopiesDownToOriginal(32) == 1 &&
+                               CopiesDownToOriginal(64) == 2 &&
+                               CopiesDownToOriginal(128) == 3;
+
+  return Expect(stopsAtOriginal, "the smallest copy has the original size");
+}
+
 static bool TestOriginalSize() {
   const DrawnSheet original = DrawSheet(1);
   const Picture text = JoinLetters(original.sheet, {{2, 1}, {0, 0}});
@@ -81,7 +89,8 @@ static bool TestOriginalSize() {
 }
 
 int main() {
-  if (!TestLetters() || !TestOriginalPictures() || !TestOriginalSize())
+  if (!TestLetters() || !TestOriginalPictures() || !TestOriginalSize() ||
+      !TestNumberOfCopies())
     return 1;
 
   printf("Sharp letters: the letters and their smaller copies are correct\n");

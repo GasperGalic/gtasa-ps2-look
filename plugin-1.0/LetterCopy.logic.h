@@ -30,6 +30,16 @@ inline bool IsSharp(const LetterSheet& sheet) {
          sheet.bytesInRow >= sheet.width * (int)sizeof(Pixel);
 }
 
+inline int CopiesDownToOriginal(int sheetWidth) {
+  int copies = 1;
+
+  for (int width = sheetWidth; width > OriginalSheetWidth; width /= 2) {
+    copies++;
+  }
+
+  return copies;
+}
+
 inline Picture JoinLetters(const LetterSheet& sheet,
                            const std::vector<LetterCell>& letters) {
   const int width = sheet.width / LettersInRow;

@@ -88,8 +88,8 @@ static Texture* CreateLetterTexture(const SheetInGame& place,
                                     const LetterFormat& format,
                                     const char* text) {
   Raster* source = SheetRaster(place);
-  Raster* raster =
-      CreateLetterRaster(sheet, (int)cells.size(), format, CountCopies(source));
+  Raster* raster = CreateLetterRaster(sheet, (int)cells.size(), format,
+                                      CopiesDownToOriginal(sheet.width));
   if (!raster) return nullptr;
 
   Texture* texture = WriteAllCopies(raster, source, sheet, cells)
