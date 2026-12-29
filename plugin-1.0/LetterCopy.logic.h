@@ -57,8 +57,8 @@ inline Picture JoinLetters(const LetterSheet& sheet,
 }
 
 inline Pixel AverageOfTwoColours(const Pixel (&pixels)[4], int shift) {
-  const Pixel twoColours = 0x00FF00FF;
-  const Pixel roundUp = 0x00020002;
+  const Pixel twoColours = 0xFF << 16 | 0xFF;
+  const Pixel roundUp = 2 << 16 | 2;
   Pixel sum = roundUp;
 
   for (Pixel pixel : pixels) sum += pixel >> shift & twoColours;
