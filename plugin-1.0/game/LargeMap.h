@@ -5,21 +5,15 @@
 
 namespace SanAndreas10 {
 typedef void(__cdecl* DrawMapIcons)();
-const DWORD OriginalMapIcons = 0x588050;
-const DWORD LargeMapCodeStart = 0x575130, LargeMapCodeEnd = 0x576320;
+const DWORD LargeMapIconsCall = 0x575B44;
 
-inline bool HookLargeMapIcons(DrawMapIcons replacement) {
-  bool isHooked = false;
+inline bool HookLargeMapIcons(DrawMapIcons replacement,
+                              DrawMapIcons& original) {
+  if (!IsCall(LargeMapIconsCall)) return false;
 
-  for (DWORD call = LargeMapCodeStart; call < LargeMapCodeEnd; call++) {
-    if (CallsFunction(call, OriginalMapIcons))
-      isHooked |= RedirectCall(call, replacement);
-  }
-
-  return isHooked;
+  original = (DrawMapIcons)CallTarget(LargeMapIconsCall);
+  return RedirectCall(LargeMapIconsCall, replacement);
 }
-
-inline void DrawOriginalMapIcons() { ((DrawMapIcons)OriginalMapIcons)(); }
 
 inline ScreenPoint ScreenSize() {
   return {(float)At<int>(0xC17044), (float)At<int>(0xC17048)};

@@ -16,6 +16,7 @@
 using namespace SanAndreas10;
 
 static UpdateScripts originalUpdateScripts;
+static DrawMapIcons originalDrawMapIcons;
 
 static KeyPress showKey(VK_F8);
 static bool isShown = false;
@@ -88,7 +89,7 @@ static void DrawCount(const DistrictCount& count, NumberStyle& style) {
 }
 
 static void __cdecl DrawIconsWithCounts() {
-  DrawOriginalMapIcons();
+  originalDrawMapIcons();
   if (!isShown || !Player()) return;
 
   DrawingState plainDrawing;
@@ -128,7 +129,7 @@ static void LoadSettings(HINSTANCE plugin) {
 BOOL WINAPI DllMain(HINSTANCE plugin, DWORD reason, LPVOID) {
   if (reason == DLL_PROCESS_ATTACH && IsRunning()) {
     LoadSettings(plugin);
-    if (HookLargeMapIcons(&DrawIconsWithCounts))
+    if (HookLargeMapIcons(&DrawIconsWithCounts, originalDrawMapIcons))
       HookScriptUpdate(&UpdateScriptsAndShown, originalUpdateScripts);
   }
 

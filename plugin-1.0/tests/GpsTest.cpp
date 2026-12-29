@@ -124,6 +124,18 @@ static bool TestLineSkipsParallelRoad() {
   return true;
 }
 
+static bool TestLargeMapHasFullLine() {
+  std::vector<Place> route = {{0, 0, 0}, {900, 0, 0}, {900, 2500, 0}};
+  std::vector<Piece> pieces = PiecesOf(LineFrom({0, 0, 0}, route));
+
+  bool isComplete = pieces.size() == 2 && pieces[0].start.x == 0 &&
+                    pieces[0].end.x == pieces[1].start.x &&
+                    pieces[1].end.y == 2500;
+  return Expect(isComplete, "the large map shows the full way to the target") &&
+         Expect(PiecesOf({}).empty(),
+                "the large map has no line without a route");
+}
+
 static bool TestLineStaysInMinimap() {
   std::mt19937 random(1);
   auto anywhere = [&] {
@@ -152,7 +164,7 @@ int main() {
   if (!TestModes() || !TestMissionTargets()) return 1;
   if (!TestLineStart() || !TestLineKeepsLoop()) return 1;
   if (!TestLineSkipsParallelRoad() || !TestLineDuringJump()) return 1;
-  if (!TestLineStaysInMinimap()) return 1;
+  if (!TestLineStaysInMinimap() || !TestLargeMapHasFullLine()) return 1;
   printf("GPS: all promises are true\n");
   return 0;
 }
