@@ -14,7 +14,7 @@ def run(script: str, *arguments: object) -> None:
 
 def build(game: str, output: str, enlarger: str) -> None:
     models = Path(game) / "models"
-    minimap, weapons, text, menus, moon, tags = (
+    minimap, weapons, text, menus, moon, tags, plates = (
         Path(output) / name
         for name in (
             "Sharp minimap",
@@ -23,10 +23,11 @@ def build(game: str, output: str, enlarger: str) -> None:
             "Sharp menus",
             "Sharp moon",
             "Sharp gang tags",
+            "Sharp plates",
         )
     )
 
-    for target in (minimap, weapons, text, menus, moon, tags):
+    for target in (minimap, weapons, text, menus, moon, tags, plates):
         target.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as folder:
@@ -59,6 +60,11 @@ def build(game: str, output: str, enlarger: str) -> None:
             moon / "particle.txd",
         )
         run("sharpen_gang_tags.py", models / "gta3.img", tags)
+        run(
+            "sharpen_plates.py",
+            models / "generic" / "vehicle.txd",
+            plates / "vehicle.txd",
+        )
 
 
 build(*sys.argv[1:4])

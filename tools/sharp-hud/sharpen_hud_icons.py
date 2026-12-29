@@ -161,17 +161,33 @@ def small_copy(image: Image.Image, size: tuple[int, int]) -> Image.Image:
     return Image.fromarray(pixels)
 
 
+def small_copies(image: Image.Image, most_levels: int) -> list[Image.Image]:
+    width, height = image.size
+    copies: list[Image.Image] = []
+
+    while (
+        min(width >> len(copies), height >> len(copies)) >= 4
+        and len(copies) < most_levels
+    ):
+        size = (width >> len(copies), height >> len(copies))
+        copies.append(small_copy(image, size))
+
+    return copies
+
+
 def native_texture(
     name: str, image: Image.Image, most_levels: int = 8
 ) -> bytes:
-    width, height = image.size
-    levels, count = b"", 0
+    return texture_with_copies(name, small_copies(image, most_levels))
 
-    while min(width >> count, height >> count) >= 4 and count < most_levels:
-        size = (width >> count, height >> count)
-        pixels = small_copy(image, size).tobytes("raw", "BGRA")
+
+def texture_with_copies(name: str, copies: list[Image.Image]) -> bytes:
+    width, height = copies[0].size
+    levels = b""
+
+    for copy in copies:
+        pixels = copy.tobytes("raw", "BGRA")
         levels += struct.pack("<I", len(pixels)) + pixels
-        count += 1
 
     header = struct.pack(
         "<II32s32sIIHHBBBB",
@@ -184,7 +200,7 @@ def native_texture(
         width,
         height,
         32,
-        count,
+        len(copies),
         4,
         1,
     )
