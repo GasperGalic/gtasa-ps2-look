@@ -235,17 +235,15 @@ class CheckPullRequestTest(unittest.TestCase):
         self.assertFalse(list(body_problems(body)))
         self.assertTrue(list(body_problems("## What\nA")))
 
-    def test_graphical_change_shows_before_and_after(self) -> None:
-        title = "fix(graphics): make the signs sharp"
-        files = ["README.md", "plugin-1.0/A.asi"]
+    def test_visible_change_shows_before_and_after(self) -> None:
         heading = "## Before and after\n"
         picture = "![A sign before and after](https://example.com/a.png)"
+        dragged = '<img width="9" alt="A" src="https://example.com/a" />'
+        reason = "- No visible change: it corrects a crash."
 
-        for body in (
-            heading + picture,
-            heading + "- No visible change: it corrects a crash.",
-        ):
-            self.assertFalse(list(picture_problems(title, body, files)))
+        for text in (picture, dragged, reason):
+            body = heading + text
+            self.assertFalse(list(picture_problems(body, ["plugin-1.0/A.asi"])))
 
         for body in (
             "",
@@ -253,17 +251,20 @@ class CheckPullRequestTest(unittest.TestCase):
             f"{heading}## Test\n{picture}",
             heading + "- No visible change:",
         ):
-            self.assertTrue(list(picture_problems(title, body, files)))
+            self.assertTrue(list(picture_problems(body, ["plugin-1.0/A.asi"])))
 
-    def test_other_change_needs_no_pictures(self) -> None:
-        graphical = "fix(graphics): make the signs sharp"
-        plugin = ["plugin-1.0/A.asi"]
-        no_picture = ["NOTES.md", "tools/sharp-hud/test_picture_tools.py"]
+    def test_files_that_can_change_the_picture(self) -> None:
+        for file in (
+            "plugin-1.0/A.asi",
+            "plugin-1.0/A.ini",
+            "plugin-launcher/A.asi",
+            "tools/sharp-hud/build.py",
+            "tools/sharp-hud/requirements.txt",
+        ):
+            self.assertTrue(list(picture_problems("", ["NOTES.md", file])))
 
-        self.assertFalse(list(picture_problems(graphical, "", no_picture)))
-        self.assertFalse(
-            list(picture_problems("fix(save): keep a save", "", plugin))
-        )
+        others = ["NOTES.md", "tools/sharp-hud/test_picture_tools.py"]
+        self.assertFalse(list(picture_problems("", others)))
 
     def test_attribution(self) -> None:
         line = "Co-Authored-By: Claude <a@example.com>"

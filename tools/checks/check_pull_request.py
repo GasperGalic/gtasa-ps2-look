@@ -21,9 +21,12 @@ PUBLIC_EMAIL = re.compile(
 SECTIONS = ("## What", "## Why", "## Test")
 PICTURE_SECTION = "## Before and after"
 VISIBLE_FILE = re.compile(
-    r"plugin-1\.0/.+\.asi|tools/sharp-hud/(?!test_).+\.py"
+    r"plugin-(?:1\.0|launcher)/.+\.(?:asi|ini)"
+    r"|tools/sharp-hud/(?:(?!test_).+\.py|requirements\.txt)"
 )
-PICTURE = re.compile(r"!\[[^\]]+\]\(https://\S+\)")
+PICTURE = re.compile(
+    r"!\[[^\]]+\]\(https://\S+\)|<img\s[^>]*src=\"https://[^\"]+\""
+)
 NO_VISIBLE_CHANGE = re.compile(r"- No visible change: \S.*")
 ATTRIBUTION = re.compile(
     r"co-authored-by:.*claude|claude-session:|generated with \[?claude"
@@ -72,12 +75,7 @@ def section_lines(body: str, heading: str) -> list[str]:
     return list(itertools.takewhile(lambda x: not x.startswith("## "), after))
 
 
-def picture_problems(
-    title: str, body: str, files: Iterable[str]
-) -> Iterator[str]:
-    title_match = TITLE.fullmatch(title)
-    if not title_match or title_match[2] != "graphics":
-        return
+def picture_problems(body: str, files: Iterable[str]) -> Iterator[str]:
     if not any(map(VISIBLE_FILE.fullmatch, files)):
         return
 
@@ -166,7 +164,7 @@ def main() -> int:
     found = [
         *title_problems(title, request["head"]["ref"]),
         *body_problems(body),
-        *picture_problems(title, body, changed_files(*commits)),
+        *picture_problems(body, changed_files(*commits)),
         *attribution_problems([title, body, messages]),
         *email_problems([*emails, *emails_in(messages)]),
     ]
