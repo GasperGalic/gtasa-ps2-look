@@ -1,9 +1,9 @@
 {
-  "sources": "b60355a1ec8961c099a675367bdb52f9ce65a376ba73e88c3ca194c292d96307",
+  "sources": "ecdac48b971e4bbdf7feac3830fa6292a3372bd5f52dde73dadbf3a9f463ac0e",
   "plugins": {
     "QuickSave.asi": "4ba97fba0ebb817c0a623a01d869f505f2dcc32a742c21a5d5164aeb4bf18065",
     "RestartMission.asi": "9b2f4dee834e82b83704215dbaacc4b574ae9062f3225c7bab308d1f4f0cafa0",
-    "RoadGuide.asi": "5061c28b537223a07a4aec27f497ce77e619def3e273e81add056052f5a2e252",
+    "RoadGuide.asi": "73b9dbf45350367e007cd5977af8e15d2363ee530c386937d728df335badb014",
     "SeparateSaves.asi": "4f77995dc7ae8e44399782d0af3932cf0356e4e06e69306a5c585c2f41851449",
     "SmoothTextOutline.asi": "ac8b46178c74c7a95a0e524270fedf0bbdc38292c113753b19d43476f11e3faf"
   }

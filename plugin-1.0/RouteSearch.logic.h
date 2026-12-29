@@ -26,18 +26,31 @@ inline float DistanceBetween(const RoadPoint& a, const RoadPoint& b) {
   return hypotf(a.x - b.x, a.y - b.y);
 }
 
+inline float TravelCost(float length, bool isWrongWay) {
+  const float wrongWayCost = 1000;
+  return isWrongWay ? length * wrongWayCost : length;
+}
+
+struct StartPoint {
+  int point;
+  float distance;
+};
+
 class RouteSearch {
  public:
-  RouteSearch(const RoadMap& roadMap, int startPoint, int goalPoint)
+  RouteSearch(const RoadMap& roadMap, const std::vector<StartPoint>& points,
+              int goalPoint)
       : map(roadMap),
-        start(startPoint),
+        starts(points),
         goal(goalPoint),
         distances(roadMap.size(), std::numeric_limits<float>::infinity()),
         previous(roadMap.size(), -1),
         isFinished(roadMap.size(), false) {}
 
   std::vector<int> Run() {
-    Reach(start, -1, 0);
+    for (const StartPoint& start : starts)
+      if (start.distance < distances[start.point])
+        Reach(start.point, -1, start.distance);
 
     while (!waiting.empty()) {
       int point = waiting.top().second;
@@ -51,12 +64,11 @@ class RouteSearch {
   }
 
  private:
-  static constexpr float WrongWayCost = 1000;
-
   using Candidate = std::pair<float, int>;
 
   const RoadMap& map;
-  int start, goal;
+  std::vector<StartPoint> starts;
+  int goal;
   std::vector<float> distances;
   std::vector<int> previous;
   std::vector<bool> isFinished;
@@ -78,9 +90,7 @@ class RouteSearch {
       if (isFinished[road.end]) continue;
 
       float length = DistanceBetween(map[point], map[road.end]);
-      float cost = road.isWrongWay ? length * WrongWayCost : length;
-
-      float distance = distances[point] + cost;
+      float distance = distances[point] + TravelCost(length, road.isWrongWay);
       if (distance < distances[road.end]) Reach(road.end, point, distance);
     }
   }
