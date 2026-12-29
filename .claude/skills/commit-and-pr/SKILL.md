@@ -55,7 +55,7 @@ A PR that changes how the game looks shows the difference to the reviewer.
 
 1. Add the section `## Before and after` between "Why" and "Test".
 2. Use game pictures from the same place, with "Before" on the left and "After" on the right. The "after" picture shows the last version of the change. If you change it again, make new pictures.
-3. Make sure that a picture shows only the game: no desktop, private paths or names.
+3. Look at the pictures at full size and judge the result yourself, near and far. If you are not sure, ask the user. A picture shows only the game: no desktop, private paths or names.
 4. GitHub has no API for picture uploads. Commit the pictures to the branch `pr-pictures`, in a folder with the PR number. This branch has only pictures and is never merged. The git hooks do not run there, so examine the commit email and message yourself.
 5. Link to the commit, not to the branch: `![A sign before and after](https://raw.githubusercontent.com/GasperGalic/gtasa-ps2-look/<commit>/<PR number>/sign.png)`
 
