@@ -59,8 +59,8 @@ This file has only facts that are true now. The Git history has the earlier vers
 ## Sharp HUD
 - The map combines two Real-ESRGAN models and gets the original colours again. One model only made brown tunnels and wavy roads.
 - `compare_map.py` shows each of the 144 map squares next to the original. The only fault was the helipad letter H. It keeps its original shape.
-- The Real-ESRGAN models read the soft grey pixels at building edges as real lines. `false_lines.py` removes each thin line that is stronger than the original permits. A line can have two times the contrast of the original, because the original is blurred.
-- `check_map.py` on the map of December 26, before and after the line correction: 2079 and 8 false lines, 42 and 8 wrong pixels, 59 and 50 joined pairs of buildings. The input was the installed tiles, so a new build can give slightly different numbers.
+- The Real-ESRGAN models read the soft grey pixels at building edges as real lines. `false_lines.py` removes each thin line that is stronger than the original permits. A line can have two times the contrast of the original, because the original is blurred. The tool tries light lines first and dark lines first, and keeps the result that is nearer to the original. One fixed order made real edges soft.
+- `check_map.py` on the map of December 26, before and after the line correction: 2079 and 5 false lines, 42 and 8 wrong pixels, 59 and 50 joined pairs of buildings. The input was the installed tiles, so a new build can give slightly different numbers.
 - After a long jump, the map circle is empty until the tiles load.
 - Player, north, waypoint, border, pistol, AK and Tec-9 are drawn as geometry, because their enlarged lines were not straight.
 - In the original game, all 45 weapon icons, with the fist, have the same frame: x 2 to 61, y 5 to 59, 4 of 64 pixels thick. `weapon_frame.py` draws it one time for all icons, because a trace of the frame and the weapon together bent the frame.

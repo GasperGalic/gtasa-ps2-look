@@ -158,7 +158,7 @@ def correct_lines(
 
     cleaned = result
     for _ in range(LINE_ROUNDS):
-        cleaned = remove_false_lines(cleaned, permitted)
+        cleaned = remove_false_lines(cleaned, original, permitted)
         cleaned = correct(cleaned, original, darkest, brightest)
 
     corrected: Pixels = result + (cleaned - result) * share

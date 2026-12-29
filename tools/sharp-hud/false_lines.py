@@ -1,7 +1,8 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 import numpy as np
 from picture_types import Pixels
+from PIL import Image
 
 LINE_WINDOW = 9
 SHIFTS = (1, 2, 4, 1)
@@ -59,28 +60,62 @@ def permitted_contrasts(original: Pixels, scale: int) -> list[Pixels]:
     ]
 
 
-def soft_mask(mask: Pixels) -> Pixels:
-    height, width = mask.shape
-    padded = np.pad(mask.astype(np.float32), SOFT_EDGE // 2, "edge")
+def box_sum(values: Pixels) -> Pixels:
+    height, width = values.shape
+    padded = np.pad(values.astype(np.float32), SOFT_EDGE // 2, "edge")
 
     shifted = [
         padded[y : y + height, x : x + width]
         for y in range(SOFT_EDGE)
         for x in range(SOFT_EDGE)
     ]
+    return np.sum(shifted, axis=0, dtype=np.float32)
 
-    soft: Pixels = np.minimum(sum(shifted) / SOFT_EDGE, 1)[..., None]
+
+def soft_mask(mask: Pixels) -> Pixels:
+    soft: Pixels = np.minimum(box_sum(mask) / SOFT_EDGE, 1)[..., None]
     return soft
 
 
-def remove_false_lines(result: Pixels, permitted: list[Pixels]) -> Pixels:
-    for clean, limit in zip(CLEANERS, permitted, strict=True):
+def distance_from_original(result: Pixels, original: Pixels) -> Pixels:
+    height, width, channels = original.shape
+    scale = result.shape[0] // height
+
+    small = result.reshape(height, scale, width, scale, channels).mean((1, 3))
+    distance = Image.fromarray(box_sum(contrast(small, original)))
+    return np.asarray(
+        distance.resize(
+            (width * scale, height * scale), Image.Resampling.BILINEAR
+        )
+    )
+
+
+def clean_in_order(
+    result: Pixels, steps: Iterable[tuple[Cleaner, Pixels]]
+) -> Pixels:
+    for clean, limit in steps:
         cleaned = clean(result)
         false_line = contrast(cleaned, result) > limit
 
         result = result + (cleaned - result) * soft_mask(false_line)
 
     return result
+
+
+def remove_false_lines(
+    result: Pixels, original: Pixels, permitted: list[Pixels]
+) -> Pixels:
+    steps = list(zip(CLEANERS, permitted, strict=True))
+
+    light_first = clean_in_order(result, steps)
+    dark_first = clean_in_order(result, reversed(steps))
+
+    dark_is_nearer = distance_from_original(
+        dark_first, original
+    ) < distance_from_original(light_first, original)
+
+    nearest = np.where(dark_is_nearer[..., None], dark_first, light_first)
+    return clean_in_order(nearest, steps)
 
 
 def false_line_mask(result: Pixels, permitted: list[Pixels]) -> Pixels:

@@ -179,11 +179,25 @@ class PictureToolsTest(unittest.TestCase):
         beside_the_building = self.sharp_map()[82:87, 36:76]
         self.assertGreater(beside_the_building.min(), 130)
 
+    def test_an_edge_beside_a_false_line_stays_sharp(self) -> None:
+        for edge, light in ((0, 160), (255, 100)):
+            original = np.full((16, 16, 3), light, np.float32)
+            original[:, :8] = edge
+            large = original.repeat(4, 0).repeat(4, 1)
+
+            with_line = large.copy()
+            with_line[:, 34:36] = edge
+            permitted = permitted_contrasts(original, 4)
+
+            result = remove_false_lines(with_line, original, permitted)
+            self.assertTrue(np.allclose(result, large, atol=2))
+
     def test_the_map_keeps_real_lines_and_sharp_corners(self) -> None:
         original = np.asarray(map_with_a_building()).astype(np.float32)
         large = original.repeat(4, 0).repeat(4, 1)
 
-        result = remove_false_lines(large, permitted_contrasts(original, 4))
+        permitted = permitted_contrasts(original, 4)
+        result = remove_false_lines(large, original, permitted)
         self.assertTrue(np.array_equal(result, large))
 
     def test_a_weapon_does_not_bend_its_frame(self) -> None:
