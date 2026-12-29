@@ -1,3 +1,4 @@
+import itertools
 import json
 import os
 import re
@@ -18,6 +19,15 @@ PUBLIC_EMAIL = re.compile(
     r".+@users\.noreply\.github\.com|noreply@github\.com", re.IGNORECASE
 )
 SECTIONS = ("## What", "## Why", "## Test")
+PICTURE_SECTION = "## Before and after"
+VISIBLE_FILE = re.compile(
+    r"plugin-(?:1\.0|launcher)/.+\.(?:asi|ini)"
+    r"|tools/sharp-hud/(?:(?!test_).+\.py|requirements\.txt)"
+)
+PICTURE = re.compile(
+    r"!\[[^\]]+\]\(https://\S+\)|<img\s[^>]*src=\"https://[^\"]+\""
+)
+NO_VISIBLE_CHANGE = re.compile(r"- No visible change: \S.*")
 ATTRIBUTION = re.compile(
     r"co-authored-by:.*claude|claude-session:|generated with \[?claude"
     r"|claude\.ai/code/session",
@@ -56,6 +66,32 @@ def body_problems(body: str) -> Iterator[str]:
             yield f"The description needs the section: {section}"
 
 
+def section_lines(body: str, heading: str) -> list[str]:
+    lines = [line.strip() for line in body.splitlines()]
+    if heading not in lines:
+        return []
+
+    after = lines[lines.index(heading) + 1 :]
+    return list(itertools.takewhile(lambda x: not x.startswith("## "), after))
+
+
+def picture_problems(body: str, files: Iterable[str]) -> Iterator[str]:
+    if not any(map(VISIBLE_FILE.fullmatch, files)):
+        return
+
+    lines = section_lines(body, PICTURE_SECTION)
+    if any(
+        PICTURE.search(line) or NO_VISIBLE_CHANGE.fullmatch(line)
+        for line in lines
+    ):
+        return
+
+    yield (
+        f'Add pictures to the section "{PICTURE_SECTION}", '
+        'or the line "- No visible change: the reason."'
+    )
+
+
 def attribution_problems(texts: Iterable[str]) -> Iterator[str]:
     if any(ATTRIBUTION.search(text) for text in texts):
         yield "Remove the Claude attribution from the commits and the PR."
@@ -83,6 +119,13 @@ def local_emails() -> list[str]:
 def commit_details(base: str, head: str, layout: str) -> str:
     command = ["git", "log", f"--format={layout}", f"{base}..{head}"]
     return subprocess.check_output(command, text=True, encoding="utf-8")
+
+
+def changed_files(base: str, head: str) -> list[str]:
+    command = ["git", "diff", "--name-only", f"{base}...{head}"]
+    return subprocess.check_output(
+        command, text=True, encoding="utf-8"
+    ).splitlines()
 
 
 def report(found: list[str]) -> int:
@@ -121,6 +164,7 @@ def main() -> int:
     found = [
         *title_problems(title, request["head"]["ref"]),
         *body_problems(body),
+        *picture_problems(body, changed_files(*commits)),
         *attribution_problems([title, body, messages]),
         *email_problems([*emails, *emails_in(messages)]),
     ]

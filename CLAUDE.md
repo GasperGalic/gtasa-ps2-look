@@ -1,6 +1,7 @@
 # GTA San Andreas: PS2 look and quality of life
 
 ## Rules for this file
+- All project rules belong in this repository, not in the settings of the Claude app or in chat messages. Then each person who works on the project has the same rules. When the user gives a new rule, add it here or in a skill.
 - Use the official `claude-md-management` plugin to check and change `CLAUDE*.md` files.
 - `verify.py` limits each file to 200 lines and 10 KB. When it gets close, move a section to `CLAUDE-<topic>.md` in this folder and link it here.
 - Keep only what is needed to work. Test results belong in `NOTES.md`. Remove a statement there when it is not true now.
@@ -17,6 +18,7 @@ What the user has decided:
 ## Writing and code rules
 - Use Simplified Technical English for messages to the user, commits, PRs and documents: `.claude/skills/simple-english`.
 - Before each issue, branch, commit or PR, use `.claude/skills/commit-and-pr`. Do not add Claude attribution.
+- Each graphical change shows before and after pictures in its PR, in the section `## Before and after`. Look at them near and far, and judge the result yourself. If you are not sure, ask the user. The skill `commit-and-pr` has the steps, and a check finds a missing section.
 - Code obeys the Google style guide of its language (Python, C++, Shell). Run `python tools/checks/verify.py` before you finish. Add `--build` if a plugin changed. The tools are in `.venv`: `pip install -r tools/checks/requirements.txt`.
 - Put a blank line between the steps of a function, for example read, calculate and write. Do not write compact blocks of code. If a step is not clear, make it a function with a clear name. The code review checks this.
 - Do not write comments or docstrings in code. Use clear names. A comment can only be a web address, for example of a bug in a library. Put other facts that code cannot show in `NOTES.md`.
