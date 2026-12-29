@@ -17,7 +17,7 @@ from false_lines import (
     remove_false_lines,
 )
 from picture_types import Pixels
-from PIL import Image
+from PIL import Image, ImageFilter
 
 SCALE = 4
 SMOOTH_MODEL = "realesrgan-x4plus-anime"
@@ -31,6 +31,8 @@ COLOUR_RANGE_MARGIN = 5
 CORRECTION_ROUNDS = 2
 LINE_ROUNDS = 3
 REAL_LINE_GAIN = 2
+STEP_SIZE = 5
+PERMITTED_LOSS = 8
 TILE = 128
 TILE_MARGIN = 24
 TILES_AT_ONCE = 4
@@ -158,6 +160,17 @@ def correct(
     return np.clip(result, darkest, brightest)
 
 
+def without_steps(result: Pixels, original: Pixels) -> Pixels:
+    picture = Image.fromarray(result.round().astype(np.uint8))
+    smooth = np.asarray(picture.filter(ImageFilter.MedianFilter(STEP_SIZE)))
+
+    is_accurate = (
+        distance_from_original(smooth.astype(np.float32), original)
+        <= distance_from_original(result, original) + PERMITTED_LOSS
+    )
+    return np.where(is_accurate[..., None], smooth, result)
+
+
 def correct_lines_in_tile(
     result: Pixels, original: Pixels, darkest: Pixels, brightest: Pixels
 ) -> Pixels:
@@ -180,7 +193,8 @@ def correct_lines_in_tile(
 
     false_lines = near(flagged & (is_long | is_better))
     share = blur(false_lines, 1.0)
-    corrected: Pixels = result + (cleaned - result) * share[..., None]
+    smooth = without_steps(cleaned, original)
+    corrected: Pixels = result + (smooth - result) * share[..., None]
     return corrected
 
 

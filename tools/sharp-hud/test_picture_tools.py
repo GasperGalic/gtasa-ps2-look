@@ -8,8 +8,10 @@ import numpy as np
 import sharpen_map
 import sharpen_menu_pictures
 import sharpen_moon
+from build_map_tiles import texture_dictionary
 from check_used_pictures import names_in_archive, unused_pictures
 from false_lines import permitted_contrasts, remove_false_lines
+from join_map import decode
 from picture_types import Pixels
 from PIL import Image, ImageDraw
 from sharpen_city import rebuild, with_original_colours
@@ -25,6 +27,7 @@ from weapon_shapes import REDRAWN_WEAPONS
 
 UNUSED = Path("unused")
 GAME_LEVELS = 1
+LARGEST_MAP_ERROR = 30
 FOUND = 'Found file [0x1] "{}" with handler "gta3.std.{}"\n'
 
 
@@ -207,6 +210,31 @@ class PictureToolsTest(unittest.TestCase):
             limits = np.zeros_like(large), np.full_like(large, 255)
             result = sharpen_map.correct_lines(large, original, *limits)
             self.assertLess(np.abs(result - large).max(), 20)
+
+    def test_a_small_step_on_a_road_edge_goes_away(self) -> None:
+        straight = np.full((64, 64, 3), 160, np.float32)
+        straight[32:] = 0
+
+        with_step = straight.copy()
+        with_step[31, 30:32] = 0
+        original = sharpen_map.reduce(straight)
+
+        result = sharpen_map.without_steps(with_step, original)
+        self.assertTrue(np.array_equal(result, straight))
+
+    def test_a_finished_map_tile_keeps_the_edges_of_the_map(self) -> None:
+        drawing = Image.new("RGB", (512, 512), (156, 152, 156))
+        draw = ImageDraw.Draw(drawing)
+        draw.line([(0, 30), (512, 420)], fill=(49, 81, 41), width=40)
+        draw.line([(0, 420), (512, 90)], fill=(115, 138, 173), width=30)
+
+        small = drawing.resize((256, 256), Image.Resampling.BOX)
+        tile = small.resize((512, 512))
+        path = self.folder / "radar00.txd"
+        path.write_bytes(texture_dictionary("radar00", tile))
+
+        difference = np.asarray(decode(path), int) - np.asarray(tile, int)
+        self.assertLess(np.abs(difference).max(), LARGEST_MAP_ERROR)
 
     def test_a_real_road_that_is_drawn_narrow_stays_sharp(self) -> None:
         original = np.full((32, 32, 3), 160, np.float32)
