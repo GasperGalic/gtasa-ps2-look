@@ -33,11 +33,14 @@ def skip_cutscene(game: Game) -> bool:
     time.sleep(5)
 
     for _ in range(12):
-        if game.area() == 0 and game.has_control():
-            return True
-
         focus()
-        run_steps("k:enter", "w:2")
+
+        if game.is_menu_open():
+            run_steps("k:esc", "w:1")
+        elif game.area() == 0 and game.has_control():
+            return True
+        else:
+            run_steps("k:enter", "w:2")
 
     return False
 
