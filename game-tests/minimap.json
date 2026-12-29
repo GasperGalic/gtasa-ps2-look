@@ -18,7 +18,8 @@
       "untested_issue": 60
     },
     "The map in the pause menu is complete": {
-      "untested_issue": 60
+      "passed_version": "3925001896261184",
+      "proof": 74
     },
     "The ring, the player arrow and the north mark have the original shape": {
       "untested_issue": 60
