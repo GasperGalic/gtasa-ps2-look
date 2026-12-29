@@ -13,10 +13,12 @@
       "proof": 36
     },
     "F5 does nothing indoors": {
-      "untested_issue": 58
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 71
     },
     "F5 does nothing in the air": {
-      "untested_issue": 58
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 71
     },
     "F5 does nothing in a mission": {
       "untested_issue": 58
@@ -33,7 +35,8 @@
       "proof": 36
     },
     "A loaded F5 save has the same place, money and time": {
-      "untested_issue": 58
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 71
     },
     "Another key in QuickSave.ini works": {
       "untested_issue": 58
