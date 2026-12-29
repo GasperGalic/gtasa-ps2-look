@@ -2,6 +2,7 @@
   "files": [
     "tools/sharp-hud/build.py",
     "tools/sharp-hud/sharpen_menu_pictures.py",
+    "tools/sharp-hud/check_used_pictures.py",
     "tools/sharp-hud/requirements.txt"
   ],
   "situations": {
