@@ -8,10 +8,12 @@
   ],
   "situations": {
     "The letters and arrows of the freeway signs are sharp, near and far": {
-      "untested_issue": 65
+      "passed_version": "7cc49948beb9e451",
+      "proof": 64
     },
     "The license plates are sharp and have the original colours in all three cities": {
-      "untested_issue": 65
+      "passed_version": "7cc49948beb9e451",
+      "proof": 64
     },
     "The plates are correct after a visit to a mod garage": {
       "untested_issue": 65
