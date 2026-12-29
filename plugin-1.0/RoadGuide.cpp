@@ -4,6 +4,7 @@
 #include "GpsTarget.logic.h"
 #include "KeyPress.h"
 #include "RoadArchive.h"
+#include "RouteStart.logic.h"
 #include "game/Minimap.h"
 #include "game/ScriptUpdate.h"
 #include "game/Text.h"
@@ -96,11 +97,8 @@ static void SearchRoute(const Place& player) {
   if (roads.empty()) return;
 
   const Place& goal = target.place;
-  int start = NearestPoint(roads, player.x, player.y, player.z, true);
   int end = NearestPoint(roads, goal.x, goal.y, goal.z, !target.isPlayerMarker);
-
-  for (int point : RouteSearch(roads, start, end).Run())
-    route.push_back({roads[point].x, roads[point].y, roads[point].z});
+  route = RouteFrom(roads, player, end);
 }
 
 static void DrawPieces(const std::vector<Piece>& pieces, float width,

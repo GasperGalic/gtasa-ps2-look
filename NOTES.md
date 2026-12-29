@@ -33,6 +33,9 @@ This file has only facts that are true now. The Git history has the earlier vers
 - RestartMission runs a short script with the commands of the game: mission flag, control off, fade, place, load the scene, start the mission. The marker script of the game also reacts to CJ at the start. Without the mission flag, the mission ran two times at the same time.
 - RestartMission in the game: 35 restarts of the first mission with one copy of the mission each time, 25 of them with an earlier build. Restart from a car and the limit of 30 seconds: pass.
 - RestartMission also works with "Nines and AKs", RYDER3 and CRASH1, after an arrest, and after a death. After a load of an earlier or a later save, F6 does nothing.
+- F6 after a death, an arrest and a failure while CJ is alive, in "Nines and AKs": weapons, ammo, health, armour and the hospital or police cost come back. Money that CJ spent does not come back. More money or ammo from the mission stays. F6 from a car and from a bicycle: pass.
+- "Nines and AKs" after an F6 restart, played to its end: pass. After that, F6 does nothing, and a save loads.
+- For a test of an arrest, write 63 to the state of CJ at `+0x530`. The game then does the full arrest. The value 2 at `0xB7CD98 + 0xDC` alone does not end.
 - During an arrest, CJ is alive and has control. The value 2 at `0xB7CD98 + 0xDC` shows the arrest.
 - The limit adjuster moves the memory of the scripts. The function at `0x464D50` reads the mission flag at the correct place.
 - Missions 11 to 112 are story missions. The plugin skips a mission that starts without a dark screen, for example races.

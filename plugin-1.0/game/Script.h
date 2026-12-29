@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "State.h"
+#include "Weapons.h"
 
 namespace SanAndreas10 {
 class GameScript {
@@ -58,6 +59,40 @@ class GameScript {
     Variable(CharacterVariable);
   }
 
+  void GiveWeapon(const HeldWeapon& weapon) {
+    int model = ModelOfWeapon(weapon.type);
+
+    Command(0x0247);
+    Word((short)model);
+    Command(0x038B);
+
+    Command(0x01B2);
+    Variable(CharacterVariable);
+    Byte((BYTE)weapon.type);
+    Integer(weapon.ammo);
+
+    Command(0x0249);
+    Word((short)model);
+  }
+
+  void SetHealth(int health) {
+    Command(0x0223);
+    Variable(CharacterVariable);
+    Integer(health);
+  }
+
+  void AddArmour(int armour) {
+    Command(0x035F);
+    Variable(CharacterVariable);
+    Integer(armour);
+  }
+
+  void AddMoney(int money) {
+    Command(0x0109);
+    Variable(PlayerVariable);
+    Integer(money);
+  }
+
   void LoadScene(const Position& position) {
     Command(0x03CB);
     Coordinates(position);
@@ -79,7 +114,7 @@ class GameScript {
   }
 
  private:
-  static const size_t Capacity = 256;
+  static const size_t Capacity = 512;
   static const WORD PlayerVariable = 0x08;
   static const WORD CharacterVariable = 0x0C;
   BYTE buffer[Capacity];
@@ -99,6 +134,7 @@ class GameScript {
   void Variable(WORD offset) { Typed(2, &offset, sizeof offset); }
   void Byte(BYTE value) { Typed(4, &value, sizeof value); }
   void Word(short value) { Typed(5, &value, sizeof value); }
+  void Integer(int value) { Typed(1, &value, sizeof value); }
   void Float(float value) { Typed(6, &value, sizeof value); }
 
   void Coordinates(const Position& position) {
@@ -108,11 +144,20 @@ class GameScript {
   }
 };
 
-inline void StartMissionAt(int mission, const Position& start) {
+struct MissionStart {
+  int mission;
+  Position position;
+  std::vector<HeldWeapon> weapons;
+  int health;
+  int addedArmour;
+  int addedMoney;
+};
+
+inline void StartMissionAgain(const MissionStart& start) {
   const short fadeTime = 500, waitTime = 700;
   const float standingHeight = 1.0f;
 
-  Position feet = start;
+  Position feet = start.position;
   feet.z -= standingHeight;
 
   GameScript script;
@@ -128,8 +173,13 @@ inline void StartMissionAt(int mission, const Position& start) {
     script.PlacePlayer(feet);
 
   script.StopPlayerActions();
-  script.LoadScene(start);
-  script.StartMission(mission);
+  for (const HeldWeapon& weapon : start.weapons) script.GiveWeapon(weapon);
+  script.SetHealth(start.health);
+  if (start.addedArmour > 0) script.AddArmour(start.addedArmour);
+  if (start.addedMoney > 0) script.AddMoney(start.addedMoney);
+
+  script.LoadScene(start.position);
+  script.StartMission(start.mission);
 
   script.Run();
 }
