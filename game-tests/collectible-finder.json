@@ -29,13 +29,16 @@
       "proof": 40
     },
     "The number goes down after CJ collects a real item of each kind": {
-      "untested_issue": 68
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
     },
     "A new game shows the numbers of all items": {
-      "untested_issue": 68
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
     },
     "Another key in CollectibleFinder.ini works": {
-      "untested_issue": 68
+      "passed_version": "fc9e0add7b321613",
+      "proof": 40
     }
   }
 }
