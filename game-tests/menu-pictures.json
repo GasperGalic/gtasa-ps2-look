@@ -18,7 +18,10 @@
     "The slot machine and the roulette are correct": {
       "untested_issue": 60
     },
-    "The dance and lowrider symbols are correct": {
+    "The dance symbols are correct": {
+      "untested_issue": 60
+    },
+    "The symbols of the lowrider contest are correct": {
       "untested_issue": 60
     }
   }
