@@ -4,7 +4,7 @@ from picture_types import Pixels, Points
 from PIL import Image, ImageDraw, ImageFont
 from sharpen_hud_icons import steepen
 
-SCALE = 8
+SCALE = 4
 SUPERSAMPLE = 4
 COLUMNS = 4
 CELL_WIDTH = 8

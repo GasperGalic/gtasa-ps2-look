@@ -56,21 +56,23 @@ inline Picture JoinLetters(const LetterSheet& sheet,
   return text;
 }
 
+inline Pixel AverageOfTwoColours(const Pixel (&pixels)[4], int shift) {
+  const Pixel twoColours = 0x00FF00FF;
+  const Pixel roundUp = 0x00020002;
+  Pixel sum = roundUp;
+
+  for (Pixel pixel : pixels) sum += pixel >> shift & twoColours;
+  return sum >> 2 & twoColours;
+}
+
 inline Pixel Average(const Pixel (&pixels)[4]) {
-  Pixel average = 0;
-
-  for (int shift = 0; shift < 32; shift += 8) {
-    Pixel sum = 2;
-    for (Pixel pixel : pixels) sum += pixel >> shift & 0xFF;
-    average |= sum / 4 << shift;
-  }
-
-  return average;
+  return AverageOfTwoColours(pixels, 0) | AverageOfTwoColours(pixels, 8) << 8;
 }
 
 inline Picture HalfSize(const Picture& large) {
   Picture small = {
       std::max(1, large.width / 2), std::max(1, large.height / 2), {}};
+  small.pixels.reserve((size_t)small.width * small.height);
 
   for (int y = 0; y < small.height; y++) {
     const size_t top = (size_t)std::min(y * 2, large.height - 1) * large.width;

@@ -4,6 +4,8 @@
     "tools/sharp-hud/build.py",
     "tools/sharp-hud/sharpen_moon.py",
     "tools/sharp-hud/sharpen_plates.py",
+    "tools/sharp-hud/sign_letters.py",
+    "tools/sharp-hud/plate_letters.py",
     "tools/sharp-hud/requirements.txt"
   ],
   "situations": {

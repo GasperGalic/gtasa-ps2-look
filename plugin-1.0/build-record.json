@@ -1,12 +1,12 @@
 {
-  "sources": "05ff32cacc7d500410d1d60ed65429b781b678cffb2675776509d4279d5370dc",
+  "sources": "5e3d09a8a44a72582d99871429dede3d2404ac98c73c82b98f14bda0eb32aa6e",
   "plugins": {
     "CollectibleFinder.asi": "903aa49d41724fa018e8fa2e7f877185f6f4f451bfc44d226ecd3e7ae643b5c0",
     "QuickSave.asi": "4ba97fba0ebb817c0a623a01d869f505f2dcc32a742c21a5d5164aeb4bf18065",
     "RestartMission.asi": "447bc43585adcea75324406b3141440404c1e4e04cfdaffbb200476cef4ceaed",
     "RoadGuide.asi": "73b9dbf45350367e007cd5977af8e15d2363ee530c386937d728df335badb014",
     "SeparateSaves.asi": "4f77995dc7ae8e44399782d0af3932cf0356e4e06e69306a5c585c2f41851449",
-    "SharpLetters.asi": "f9a323567f63a47f3fbf2dddcf5911ca997263f30263c9ab9cdaaf4b31a4288c",
+    "SharpLetters.asi": "8f4ccf72b6104c1d5ee2d315893bf83a7cc961ccb3d700d6d1fe1a7c33969625",
     "SmoothTextOutline.asi": "ac8b46178c74c7a95a0e524270fedf0bbdc38292c113753b19d43476f11e3faf"
   }
 }
