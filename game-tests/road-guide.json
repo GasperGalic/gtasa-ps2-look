@@ -21,7 +21,8 @@
       "proof": 56
     },
     "The route is correct in a mission with many targets": {
-      "untested_issue": 59
+      "passed_version": "a67d2a299890b571",
+      "proof": 56
     },
     "The route starts on the correct road above and below a loop": {
       "passed_version": "a67d2a299890b571",
