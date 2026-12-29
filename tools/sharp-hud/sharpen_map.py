@@ -2,10 +2,13 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from itertools import product
 from pathlib import Path
 
 import numpy as np
 from false_lines import (
+    distance_from_original,
     false_line_mask,
     near,
     permitted_contrasts,
@@ -25,6 +28,11 @@ SMOOTH_MODEL_ADVANTAGE = 1.15
 COLOUR_RANGE_MARGIN = 5
 CORRECTION_ROUNDS = 2
 LINE_ROUNDS = 3
+LINE_LENGTH = 25
+SMALLEST_LINE = 45
+TILE = 128
+TILE_MARGIN = 24
+TILES_AT_ONCE = 4
 IGNORED_DIFFERENCE = 14
 CORRECTION_STRENGTH = 0.8
 HELIPAD_LETTERS = [(192, 166, 206, 179)]
@@ -149,19 +157,74 @@ def correct(
     return np.clip(result, darkest, brightest)
 
 
-def correct_lines(
+def flagged_nearby(mask: Pixels) -> Pixels:
+    reach = LINE_LENGTH // 2
+    padded = np.pad(mask.astype(np.int32), reach + 1)[:-1, :-1]
+    total = padded.cumsum(0).cumsum(1)
+
+    count: Pixels = (
+        total[LINE_LENGTH:, LINE_LENGTH:]
+        - total[:-LINE_LENGTH, LINE_LENGTH:]
+        - total[LINE_LENGTH:, :-LINE_LENGTH]
+        + total[:-LINE_LENGTH, :-LINE_LENGTH]
+    )
+    return count
+
+
+def correct_lines_in_tile(
     result: Pixels, original: Pixels, darkest: Pixels, brightest: Pixels
 ) -> Pixels:
     permitted = permitted_contrasts(original, SCALE)
-    false_lines = false_line_mask(result, permitted)
-    share = blur(near(false_lines), 1.0)[..., None]
 
     cleaned = result
     for _ in range(LINE_ROUNDS):
         cleaned = remove_false_lines(cleaned, original, permitted)
         cleaned = correct(cleaned, original, darkest, brightest)
 
-    corrected: Pixels = result + (cleaned - result) * share
+    flagged = false_line_mask(result, permitted)
+    is_long = flagged_nearby(flagged) >= SMALLEST_LINE
+    is_better = distance_from_original(
+        cleaned, original
+    ) <= distance_from_original(result, original)
+
+    false_lines = near(flagged & (is_long | is_better))
+    share = blur(false_lines, 1.0)
+    corrected: Pixels = result + (cleaned - result) * share[..., None]
+    return corrected
+
+
+def correct_lines(
+    result: Pixels, original: Pixels, darkest: Pixels, brightest: Pixels
+) -> Pixels:
+    corrected = result.copy()
+
+    def correct_tile(corner: tuple[int, int]) -> None:
+        outer = [
+            slice(max(c - TILE_MARGIN, 0), c + TILE + TILE_MARGIN)
+            for c in corner
+        ]
+        large = tuple(slice(s.start * SCALE, s.stop * SCALE) for s in outer)
+
+        tile = correct_lines_in_tile(
+            result[large],
+            original[tuple(outer)],
+            darkest[large],
+            brightest[large],
+        )
+
+        inner = tuple(slice(c * SCALE, (c + TILE) * SCALE) for c in corner)
+        offset = tuple(
+            slice((c - s.start) * SCALE, (c - s.start + TILE) * SCALE)
+            for c, s in zip(corner, outer, strict=True)
+        )
+        corrected[inner] = tile[offset]
+
+    height, width = original.shape[:2]
+    corners = product(range(0, height, TILE), range(0, width, TILE))
+
+    with ThreadPoolExecutor(TILES_AT_ONCE) as pool:
+        list(pool.map(correct_tile, corners))
+
     return corrected
 
 
