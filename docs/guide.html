@@ -221,9 +221,9 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
             "minimap": {
               "label": "Minimap",
               "text": "Two models enlarge the map. Then the tool gives the original colours back.",
-              "where": ["tools/sharp-hud/sharpen_map.py", "tools/sharp-hud/check_map.py", "tools/sharp-hud/compare_map.py"],
+              "where": ["tools/sharp-hud/sharpen_map.py", "tools/sharp-hud/false_lines.py", "tools/sharp-hud/check_map.py", "tools/sharp-hud/compare_map.py"],
               "run": ["python tools/sharp-hud/build.py \"<game folder>\" \"<game folder>\\modloader\" \"<realesrgan-ncnn-vulkan.exe>\""],
-              "test": "check_map.py finds joined buildings and wrong pixels. compare_map.py shows each square next to the original.",
+              "test": "check_map.py finds false lines, joined buildings and wrong pixels. compare_map.py shows each square next to the original.",
               "risk": "low",
               "reason": "Delete the folder Sharp minimap to undo it."
             },

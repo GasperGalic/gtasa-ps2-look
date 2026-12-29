@@ -5,11 +5,16 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
+import sharpen_map
 import sharpen_menu_pictures
 import sharpen_moon
 import sharpen_plates
 import sign_letters
+from build_map_tiles import texture_dictionary
 from check_used_pictures import names_in_archive, unused_pictures
+from false_lines import permitted_contrasts, remove_false_lines
+from join_map import decode
+from picture_types import Pixels
 from PIL import Image, ImageDraw
 from plate_letters import LETTERS, SCALE, drawn
 from sharpen_city import rebuild, with_original_colours
@@ -27,6 +32,7 @@ from weapon_shapes import REDRAWN_WEAPONS
 
 UNUSED = Path("unused")
 GAME_LEVELS = 1
+LARGEST_MAP_ERROR = 30
 FOUND = 'Found file [0x1] "{}" with handler "gta3.std.{}"\n'
 
 
@@ -54,6 +60,25 @@ def small_icon_with_a_stick() -> Image.Image:
     canvas.line((39, 3, 25, 60), fill="white", width=3)
 
     return icon
+
+
+def map_with_a_building() -> Image.Image:
+    city_map = Image.new("RGB", (32, 32), (157, 153, 157))
+    canvas = ImageDraw.Draw(city_map)
+
+    canvas.rectangle((0, 22, 31, 31), fill="black")
+    canvas.rectangle((8, 8, 19, 19), fill="white")
+    canvas.line((26, 0, 26, 20), fill="black")
+
+    return city_map
+
+
+def enlarge_with_a_false_line(
+    _enlarger: Path, _model: str, source: str, _folder: str
+) -> Pixels:
+    large = np.asarray(Image.open(source)).repeat(4, 0).repeat(4, 1).copy()
+    large[84:86, 32:80] = 0
+    return large.astype(np.float32)
 
 
 def frame_away_from_the_weapon(icon: Image.Image) -> bytes:
@@ -197,6 +222,93 @@ class PictureToolsTest(unittest.TestCase):
 
         result = with_original_colours(Image.fromarray(weave), original)
         self.assertLess(np.asarray(result).std(axis=(0, 1)).max(), 1)
+
+    def sharp_map(self) -> Pixels:
+        source = self.folder / "map.png"
+        map_with_a_building().save(source)
+
+        with patch.object(sharpen_map, "run_model", enlarge_with_a_false_line):
+            result = sharpen_map.sharpen(str(source), UNUSED)
+
+        return np.asarray(result).astype(int)
+
+    def test_the_map_has_no_line_that_is_not_in_the_original(self) -> None:
+        beside_the_building = self.sharp_map()[82:87, 36:76]
+        self.assertGreater(beside_the_building.min(), 130)
+
+    def test_an_edge_beside_a_false_line_stays_sharp(self) -> None:
+        for edge, light in ((0, 160), (255, 100)):
+            original = np.full((16, 16, 3), light, np.float32)
+            original[:, :8] = edge
+            large = original.repeat(4, 0).repeat(4, 1)
+
+            with_line = large.copy()
+            with_line[:, 34:36] = edge
+            permitted = permitted_contrasts(original, 4)
+
+            result = remove_false_lines(with_line, original, permitted)
+            self.assertTrue(np.allclose(result, large, atol=2))
+
+    def test_the_corners_of_a_turned_building_stay_sharp(self) -> None:
+        large_building = [(600, 640), (790, 720), (656, 1040), (466, 960)]
+        small_building = [(360, 254), (466, 360), (360, 466), (254, 360)]
+
+        for corners in (large_building, small_building):
+            drawing = Image.new("RGB", (1536, 1536), "white")
+            ImageDraw.Draw(drawing).polygon(corners, fill="black")
+
+            small = drawing.resize((128, 128), Image.Resampling.BOX)
+            large = np.asarray(small, np.float32)
+            original = sharpen_map.reduce(large)
+
+            limits = np.zeros_like(large), np.full_like(large, 255)
+            result = sharpen_map.correct_lines(large, original, *limits)
+            self.assertLess(np.abs(result - large).max(), 20)
+
+    def test_a_small_step_on_a_road_edge_goes_away(self) -> None:
+        straight = np.full((64, 64, 3), 160, np.float32)
+        straight[32:] = 0
+
+        with_step = straight.copy()
+        with_step[31, 30:32] = 0
+        original = sharpen_map.reduce(straight)
+
+        result = sharpen_map.without_steps(with_step, original)
+        self.assertTrue(np.array_equal(result, straight))
+
+    def test_a_finished_map_tile_keeps_the_edges_of_the_map(self) -> None:
+        drawing = Image.new("RGB", (512, 512), (156, 152, 156))
+        draw = ImageDraw.Draw(drawing)
+        draw.line([(0, 30), (512, 420)], fill=(49, 81, 41), width=40)
+        draw.line([(0, 420), (512, 90)], fill=(115, 138, 173), width=30)
+
+        small = drawing.resize((256, 256), Image.Resampling.BOX)
+        tile = small.resize((512, 512))
+        path = self.folder / "radar00.txd"
+        path.write_bytes(texture_dictionary("radar00", tile))
+
+        difference = np.asarray(decode(path), int) - np.asarray(tile, int)
+        self.assertLess(np.abs(difference).max(), LARGEST_MAP_ERROR)
+
+    def test_a_real_road_that_is_drawn_narrow_stays_sharp(self) -> None:
+        original = np.full((32, 32, 3), 160, np.float32)
+        original[:, 14:17] = np.array([40, 0, 40])[:, None]
+
+        large = np.full((128, 128, 3), 160, np.float32)
+        large[:, 57:67] = 129
+        large[:, 58:66] = 0
+
+        limits = np.zeros_like(large), np.full_like(large, 255)
+        result = sharpen_map.correct_lines(large, original, *limits)
+        self.assertLess(np.abs(result - large).max(), 20)
+
+    def test_the_map_keeps_real_lines_and_sharp_corners(self) -> None:
+        original = np.asarray(map_with_a_building()).astype(np.float32)
+        large = original.repeat(4, 0).repeat(4, 1)
+
+        permitted = permitted_contrasts(original, 4)
+        result = remove_false_lines(large, original, permitted)
+        self.assertTrue(np.array_equal(result, large))
 
     def test_a_weapon_does_not_bend_its_frame(self) -> None:
         icon = traced_weapon(small_icon_with_a_stick())
