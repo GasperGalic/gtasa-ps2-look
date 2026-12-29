@@ -5,9 +5,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
+import sharpen_map
 import sharpen_menu_pictures
 import sharpen_moon
 from check_used_pictures import names_in_archive, unused_pictures
+from false_lines import permitted_contrasts, remove_false_lines
+from picture_types import Pixels
 from PIL import Image, ImageDraw
 from sharpen_city import rebuild, with_original_colours
 from sharpen_hud_icons import (
@@ -49,6 +52,25 @@ def small_icon_with_a_stick() -> Image.Image:
     canvas.line((39, 3, 25, 60), fill="white", width=3)
 
     return icon
+
+
+def map_with_a_building() -> Image.Image:
+    city_map = Image.new("RGB", (32, 32), (157, 153, 157))
+    canvas = ImageDraw.Draw(city_map)
+
+    canvas.rectangle((0, 22, 31, 31), fill="black")
+    canvas.rectangle((8, 8, 19, 19), fill="white")
+    canvas.line((26, 0, 26, 20), fill="black")
+
+    return city_map
+
+
+def enlarge_with_a_false_line(
+    _enlarger: Path, _model: str, source: str, _folder: str
+) -> Pixels:
+    large = np.asarray(Image.open(source)).repeat(4, 0).repeat(4, 1).copy()
+    large[84:86, 32:80] = 0
+    return large.astype(np.float32)
 
 
 def frame_away_from_the_weapon(icon: Image.Image) -> bytes:
@@ -143,6 +165,26 @@ class PictureToolsTest(unittest.TestCase):
 
         result = with_original_colours(Image.fromarray(weave), original)
         self.assertLess(np.asarray(result).std(axis=(0, 1)).max(), 1)
+
+    def sharp_map(self) -> Pixels:
+        source = self.folder / "map.png"
+        map_with_a_building().save(source)
+
+        with patch.object(sharpen_map, "run_model", enlarge_with_a_false_line):
+            result = sharpen_map.sharpen(str(source), UNUSED)
+
+        return np.asarray(result).astype(int)
+
+    def test_the_map_has_no_line_that_is_not_in_the_original(self) -> None:
+        beside_the_building = self.sharp_map()[82:87, 36:76]
+        self.assertGreater(beside_the_building.min(), 130)
+
+    def test_the_map_keeps_real_lines_and_sharp_corners(self) -> None:
+        original = np.asarray(map_with_a_building()).astype(np.float32)
+        large = original.repeat(4, 0).repeat(4, 1)
+
+        result = remove_false_lines(large, permitted_contrasts(original, 4))
+        self.assertTrue(np.array_equal(result, large))
 
     def test_a_weapon_does_not_bend_its_frame(self) -> None:
         icon = traced_weapon(small_icon_with_a_stick())

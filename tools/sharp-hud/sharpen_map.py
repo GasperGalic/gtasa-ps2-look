@@ -5,6 +5,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
+from false_lines import (
+    false_line_mask,
+    near,
+    permitted_contrasts,
+    remove_false_lines,
+)
 from picture_types import Pixels
 from PIL import Image
 
@@ -18,6 +24,7 @@ SMALL_ERROR = 7
 SMOOTH_MODEL_ADVANTAGE = 1.15
 COLOUR_RANGE_MARGIN = 5
 CORRECTION_ROUNDS = 2
+LINE_ROUNDS = 3
 IGNORED_DIFFERENCE = 14
 CORRECTION_STRENGTH = 0.8
 HELIPAD_LETTERS = [(192, 166, 206, 179)]
@@ -142,6 +149,22 @@ def correct(
     return np.clip(result, darkest, brightest)
 
 
+def correct_lines(
+    result: Pixels, original: Pixels, darkest: Pixels, brightest: Pixels
+) -> Pixels:
+    permitted = permitted_contrasts(original, SCALE)
+    false_lines = false_line_mask(result, permitted)
+    share = blur(near(false_lines), 1.0)[..., None]
+
+    cleaned = result
+    for _ in range(LINE_ROUNDS):
+        cleaned = remove_false_lines(cleaned, permitted)
+        cleaned = correct(cleaned, original, darkest, brightest)
+
+    corrected: Pixels = result + (cleaned - result) * share
+    return corrected
+
+
 def keep_helipad_letters(result: Pixels, original: Pixels) -> Pixels:
     smooth = enlarge(original, Image.Resampling.BICUBIC)
 
@@ -172,14 +195,13 @@ def sharpen(source: str, enlarger: Path) -> Image.Image:
             for model in (SMOOTH_MODEL, FAITHFUL_MODEL)
         )
 
-    result = combine(smooth, faithful, original)
-    result = correct(
-        result,
-        original,
-        enlarge(low) - COLOUR_RANGE_MARGIN,
-        enlarge(high) + COLOUR_RANGE_MARGIN,
-    )
+    darkest = np.maximum(enlarge(low) - COLOUR_RANGE_MARGIN, 0)
+    brightest = np.minimum(enlarge(high) + COLOUR_RANGE_MARGIN, 255)
 
+    result = combine(smooth, faithful, original)
+    result = correct(result, original, darkest, brightest)
+
+    result = correct_lines(result, original, darkest, brightest)
     result = keep_helipad_letters(result, original)
     return Image.fromarray(result.clip(0, 255).round().astype(np.uint8))
 

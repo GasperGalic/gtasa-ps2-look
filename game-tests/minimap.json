@@ -12,6 +12,9 @@
     "The minimap is sharp and has the original colours in all three cities and the country": {
       "untested_issue": 60
     },
+    "Buildings and roads on the minimap have no lines that the original does not have": {
+      "untested_issue": 60
+    },
     "The map in the pause menu is complete": {
       "untested_issue": 60
     },
