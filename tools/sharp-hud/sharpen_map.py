@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from false_lines import (
+    WIDE_LINE_SHIFTS,
     distance_from_original,
     false_line_mask,
     long_parts,
@@ -29,6 +30,7 @@ SMOOTH_MODEL_ADVANTAGE = 1.15
 COLOUR_RANGE_MARGIN = 5
 CORRECTION_ROUNDS = 2
 LINE_ROUNDS = 3
+REAL_LINE_GAIN = 2
 TILE = 128
 TILE_MARGIN = 24
 TILES_AT_ONCE = 4
@@ -167,10 +169,14 @@ def correct_lines_in_tile(
         cleaned = correct(cleaned, original, darkest, brightest)
 
     flagged = false_line_mask(result, permitted)
-    is_long = long_parts(flagged)
+    no_real_line = false_line_mask(
+        result, permitted_contrasts(original, SCALE, WIDE_LINE_SHIFTS)
+    )
+    is_long = long_parts(flagged & no_real_line)
+    necessary_gain = np.where(no_real_line, 1, REAL_LINE_GAIN)
     is_better = distance_from_original(
         cleaned, original
-    ) <= distance_from_original(result, original)
+    ) * necessary_gain <= distance_from_original(result, original)
 
     false_lines = near(flagged & (is_long | is_better))
     share = blur(false_lines, 1.0)

@@ -5,8 +5,8 @@ import numpy as np
 from picture_types import Pixels
 from PIL import Image
 
-LINE_WINDOW = 9
-SHIFTS = (1, 2, 4, 1)
+LINE_SHIFTS = (1, 2, 4, 1)
+WIDE_LINE_SHIFTS = (1, 2, 4, 5)
 ORIGINAL_BLUR = 2
 VISIBLE_CONTRAST = 18
 SOFT_EDGE = 3
@@ -14,18 +14,21 @@ LONG_LINE = 16
 
 type Extreme = Callable[[Pixels, Pixels], Pixels]
 type Place = tuple[int, int]
-type Cleaner = Callable[[Pixels], Pixels]
+type Shifts = tuple[int, ...]
+type Cleaner = Callable[..., Pixels]
 
 
-def window_extreme(values: Pixels, extreme: Extreme) -> Pixels:
-    reach = LINE_WINDOW // 2
+def window_extreme(
+    values: Pixels, extreme: Extreme, shifts: Shifts = LINE_SHIFTS
+) -> Pixels:
+    reach = sum(shifts) // 2
 
     for axis in (0, 1):
         edges = [(0, 0)] * values.ndim
         edges[axis] = (reach, reach)
         values = np.moveaxis(np.pad(values, edges, "edge"), axis, 0)
 
-        for shift in SHIFTS:
+        for shift in shifts:
             values = extreme(values[:-shift], values[shift:])
 
         values = np.moveaxis(values, 0, axis)
@@ -33,12 +36,14 @@ def window_extreme(values: Pixels, extreme: Extreme) -> Pixels:
     return values
 
 
-def without_light_lines(values: Pixels) -> Pixels:
-    return window_extreme(window_extreme(values, np.minimum), np.maximum)
+def without_light_lines(values: Pixels, shifts: Shifts = LINE_SHIFTS) -> Pixels:
+    inner = window_extreme(values, np.minimum, shifts)
+    return window_extreme(inner, np.maximum, shifts)
 
 
-def without_dark_lines(values: Pixels) -> Pixels:
-    return window_extreme(window_extreme(values, np.maximum), np.minimum)
+def without_dark_lines(values: Pixels, shifts: Shifts = LINE_SHIFTS) -> Pixels:
+    inner = window_extreme(values, np.maximum, shifts)
+    return window_extreme(inner, np.minimum, shifts)
 
 
 CLEANERS: tuple[Cleaner, ...] = (without_light_lines, without_dark_lines)
@@ -53,9 +58,11 @@ def contrast(first: Pixels, second: Pixels) -> Pixels:
     return strongest
 
 
-def permitted_contrasts(original: Pixels, scale: int) -> list[Pixels]:
+def permitted_contrasts(
+    original: Pixels, scale: int, shifts: Shifts = LINE_SHIFTS
+) -> list[Pixels]:
     large = original.repeat(scale, 0).repeat(scale, 1)
-    real_lines = [contrast(clean(large), large) for clean in CLEANERS]
+    real_lines = [contrast(clean(large, shifts), large) for clean in CLEANERS]
 
     return [
         window_extreme(line, np.maximum) * ORIGINAL_BLUR + VISIBLE_CONTRAST

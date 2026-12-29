@@ -208,6 +208,18 @@ class PictureToolsTest(unittest.TestCase):
             result = sharpen_map.correct_lines(large, original, *limits)
             self.assertLess(np.abs(result - large).max(), 20)
 
+    def test_a_real_road_that_is_drawn_narrow_stays_sharp(self) -> None:
+        original = np.full((32, 32, 3), 160, np.float32)
+        original[:, 14:17] = np.array([40, 0, 40])[:, None]
+
+        large = np.full((128, 128, 3), 160, np.float32)
+        large[:, 57:67] = 129
+        large[:, 58:66] = 0
+
+        limits = np.zeros_like(large), np.full_like(large, 255)
+        result = sharpen_map.correct_lines(large, original, *limits)
+        self.assertLess(np.abs(result - large).max(), 20)
+
     def test_the_map_keeps_real_lines_and_sharp_corners(self) -> None:
         original = np.asarray(map_with_a_building()).astype(np.float32)
         large = original.repeat(4, 0).repeat(4, 1)
