@@ -200,8 +200,8 @@ BOOL WINAPI DllMain(HINSTANCE plugin, DWORD reason, LPVOID) {
   if (reason == DLL_PROCESS_ATTACH && IsRunning()) {
     LoadSettings(plugin);
     if (HookMinimap(&DrawMinimapWithRoute, originalDrawMinimap) &&
-        HookLargeMapIcons(&DrawRouteBelowMapIcons, originalDrawMapIcons))
-      HookScriptUpdate(&UpdateScriptsAndMode, originalUpdateScripts);
+        HookScriptUpdate(&UpdateScriptsAndMode, originalUpdateScripts))
+      HookLargeMapIcons(&DrawRouteBelowMapIcons, originalDrawMapIcons);
   }
 
   return TRUE;
