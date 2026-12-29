@@ -28,6 +28,11 @@ This file has only facts that are true now. The Git history has the earlier vers
 - With the 2 GB exe, only 422 MB of address space stayed free in the same run.
 - Not tested: complete missions, sound by ear, sessions longer than 16 minutes.
 
+## Edges and resolution
+- The game also starts at 3840x2160 with 8x anti-aliasing on a 1440p monitor, if Windows offers this resolution (DSR of the NVIDIA driver). It ran at 30 fps, with a card load of 41% at most. The HUD keeps its size. Strong flicker of a far fence and palms decreased from 9.2% to 2.9% of the pixels. Not tested: long sessions and a change to other programs.
+- Alpha to coverage does not make leaves and wires better. With blending on, the outlines are double. With blending off and the second pass of SkyGfx hidden, most blue lines between leaves go away, but leaves and wires become thinner. For all draws, it makes the clock transparent and removes smoke.
+- The game turns alpha test on and off together with blending. SkyGfx draws trees, fences and people in two passes: alpha of 128 or more with depth write, then the other pixels without it.
+
 ## Our plugins
 - QuickSave refuses in a mission, in a vehicle, in the air and indoors. The plugin looks at the mission flag and for an active mission script.
 - RestartMission runs a short script with the commands of the game: mission flag, control off, fade, place, load the scene, start the mission. The marker script of the game also reacts to CJ at the start. Without the mission flag, the mission ran two times at the same time.
