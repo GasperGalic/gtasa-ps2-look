@@ -24,6 +24,7 @@ from check_pull_request import (
     check_commit_message,
     email_problems,
     emails_in,
+    picture_problems,
     title_problems,
 )
 from check_release import REQUIRED_CHECKS, check_problems, release_status
@@ -233,6 +234,37 @@ class CheckPullRequestTest(unittest.TestCase):
         body = "## What\r\nA\r\n## Why\r\nB\r\n## Test\r\n- C"
         self.assertFalse(list(body_problems(body)))
         self.assertTrue(list(body_problems("## What\nA")))
+
+    def test_visible_change_shows_before_and_after(self) -> None:
+        heading = "## Before and after\n"
+        picture = "![A sign before and after](https://example.com/a.png)"
+        dragged = '<img width="9" alt="A" src="https://example.com/a" />'
+        reason = "- No visible change: it corrects a crash."
+
+        for text in (picture, dragged, reason):
+            body = heading + text
+            self.assertFalse(list(picture_problems(body, ["plugin-1.0/A.asi"])))
+
+        for body in (
+            "",
+            heading,
+            f"{heading}## Test\n{picture}",
+            heading + "- No visible change:",
+        ):
+            self.assertTrue(list(picture_problems(body, ["plugin-1.0/A.asi"])))
+
+    def test_files_that_can_change_the_picture(self) -> None:
+        for file in (
+            "plugin-1.0/A.asi",
+            "plugin-1.0/A.ini",
+            "plugin-launcher/A.asi",
+            "tools/sharp-hud/build.py",
+            "tools/sharp-hud/requirements.txt",
+        ):
+            self.assertTrue(list(picture_problems("", ["NOTES.md", file])))
+
+        others = ["NOTES.md", "tools/sharp-hud/test_picture_tools.py"]
+        self.assertFalse(list(picture_problems("", others)))
 
     def test_attribution(self) -> None:
         line = "Co-Authored-By: Claude <a@example.com>"
