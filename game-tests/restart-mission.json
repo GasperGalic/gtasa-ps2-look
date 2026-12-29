@@ -32,7 +32,8 @@
       "proof": 42
     },
     "F6 works for a mission in San Fierro and in Las Venturas": {
-      "untested_issue": 58
+      "passed_version": "345e9c4f8c4aa720",
+      "proof": 42
     },
     "A restarted mission runs to its end, and a save after it loads": {
       "passed_version": "345e9c4f8c4aa720",
