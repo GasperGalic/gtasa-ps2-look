@@ -20,9 +20,11 @@ CAMERA_ANGLE, CAMERA_HEIGHT = 0xB6F258, 0xB6F248
 MAP_CACHE_USED, MAP_CACHE_LIMIT = 0x8E4CB4, 0x8A5A80
 MENU_OPEN, MENU_PAGE, MENU_ITEM = 0xBA67A4, 0xBA68A5, 0xBA679C
 MATRIX, POSITION, SPEED, MODEL = 0x14, 0x30, 0x44, 0x22
+PLAYER_STATE = 0xB7CE74
 MONEY, HEALTH, ENTITY_AREA = 0xB7CE50, 0x540, 0x2F
 MISSION_START_OFFSET, MISSION_START_CODE = 0xF3D6, b"\x17\x04\x04"
 SCRIPT_LIMIT = 200
+STREET_PLACE = (1529.0, -1668.0, 14.6)
 
 
 class Script(NamedTuple):
@@ -90,6 +92,9 @@ class Game(ProcessMemory):
 
     def set_health(self, health: float) -> None:
         self.write_floats(self.player() + HEALTH, health)
+
+    def is_free(self) -> bool:
+        return self.number(PLAYER_STATE, 1) == 0
 
     def is_cutscene_playing(self) -> bool:
         return self.number(CUTSCENE_PLAYING, 1) != 0

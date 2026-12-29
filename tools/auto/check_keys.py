@@ -4,17 +4,15 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from tools.auto.game_memory import Game
+from tools.auto.game_memory import STREET_PLACE, Game
 from tools.shared.game_window import focus, run_steps
 
 RANCHER, RANCHER_CHEAT = 505, "jqntdmh"
 HOUSE_AREA, HOUSE_PLACE = 3, (2496.0, -1695.2, 1014.7)
 HEIGHT_ABOVE_GROUND = 40.0
 MISSION_PLACE = (2515.07, -1673.98, 13.7)
-OFFER_SECONDS = 30
+OFFER_SECONDS, STABLE_SECONDS = 30, 3
 MODES = {"0", "1", "2"}
-
-type Place = tuple[float, float, float]
 
 
 def press_save_key(game: Game) -> bool:
@@ -27,15 +25,18 @@ def press_save_key(game: Game) -> bool:
     return opened
 
 
-def save_on_foot(game: Game, home: Place) -> bool:
-    game.hold_player(*home, 1)
+def save_on_foot(game: Game) -> bool:
+    game.hold_player(*STREET_PLACE, 1)
     time.sleep(2)
     return press_save_key(game)
 
 
-def save_in_vehicle(game: Game, _: Place) -> bool:
+def save_in_vehicle(game: Game) -> bool:
+    game.hold_player(*STREET_PLACE, 3)
+    time.sleep(3)
+
     focus()
-    run_steps(f"t:{RANCHER_CHEAT}", "w:2")
+    run_steps("w:1", f"t:{RANCHER_CHEAT}", "w:3")
 
     vehicle = game.nearest_vehicle(RANCHER)
     if vehicle is None:
@@ -55,8 +56,8 @@ def save_in_vehicle(game: Game, _: Place) -> bool:
     return opened
 
 
-def save_in_air(game: Game, home: Place) -> bool:
-    x, y, z = home
+def save_in_air(game: Game) -> bool:
+    x, y, z = STREET_PLACE
     game.hold_player(x, y, z + HEIGHT_ABOVE_GROUND, 0.5)
     opened = press_save_key(game)
 
@@ -64,29 +65,28 @@ def save_in_air(game: Game, home: Place) -> bool:
     return opened
 
 
-def save_indoors(game: Game, home: Place) -> bool:
+def save_indoors(game: Game) -> bool:
     game.enter_area(HOUSE_AREA)
     game.hold_player(*HOUSE_PLACE, 3)
     opened = press_save_key(game)
 
+    game.hold_player(*STREET_PLACE, 1)
     game.enter_area(0)
-    game.hold_player(*home, 3)
+    game.hold_player(*STREET_PLACE, 3)
     return opened
 
 
 def check_save_key(game: Game) -> list[str]:
-    x, y, z = game.position(game.player())
-    home = x, y, z
-    situations: dict[str, tuple[Callable[[Game, Place], bool], bool]] = {
+    situations: dict[str, tuple[Callable[[Game], bool], bool]] = {
         "on foot": (save_on_foot, True),
         "in the air": (save_in_air, False),
-        "indoors": (save_indoors, False),
         "in a vehicle": (save_in_vehicle, False),
+        "indoors": (save_indoors, False),
     }
 
     problems = []
     for name, (test, expected) in situations.items():
-        opened = test(game, home)
+        opened = test(game)
         print(f"F5 {name}: the save menu {'opens' if opened else 'is closed'}")
         if opened != expected:
             problems.append(f"F5 {name} gives the wrong result.")
@@ -94,13 +94,21 @@ def check_save_key(game: Game) -> list[str]:
     return problems
 
 
-def wait_for_mission(game: Game, running: bool, seconds: float) -> bool:
-    end = time.monotonic() + seconds
+def is_stable(game: Game, running: bool) -> bool:
+    active = any(script.is_mission for script in game.scripts())
+    if active != running or not game.player() or game.area() != 0:
+        return False
 
-    while time.monotonic() < end:
-        active = any(script.is_mission for script in game.scripts())
-        ready = game.player() != 0 and game.has_control()
-        if active == running and ready and game.area() == 0:
+    return game.is_free() and game.has_control()
+
+
+def wait_for_mission(game: Game, running: bool, seconds: float) -> bool:
+    start = stable_since = time.monotonic()
+
+    while time.monotonic() - start < seconds:
+        if not is_stable(game, running):
+            stable_since = time.monotonic()
+        elif time.monotonic() - stable_since >= STABLE_SECONDS:
             return True
 
         if game.is_cutscene_playing():
@@ -123,13 +131,13 @@ def check_restart_key(game: Game, mission: int, delay: float) -> list[str]:
             return ["The mission did not start."]
 
         game.set_health(0)
-        if not wait_for_mission(game, False, 60):
+        if not wait_for_mission(game, False, 90):
             return ["The mission did not end."]
 
         time.sleep(delay)
 
         focus()
-        run_steps("k:f6", "w:3")
+        run_steps("w:1", "k:f6", "w:3")
 
         started = wait_for_mission(game, True, 60)
     finally:

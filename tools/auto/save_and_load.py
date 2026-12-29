@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import NamedTuple
 
-from tools.auto.game_memory import Game
+from tools.auto.game_memory import STREET_PLACE, Game
 from tools.auto.menu_steps import follow_menu, wait_for_player
 from tools.shared.game_window import focus, run_steps
 
@@ -43,6 +43,9 @@ def differences(saved: Moment, loaded: Moment) -> Iterator[str]:
 
 
 def save(game: Game, slot: int) -> Moment | None:
+    game.hold_player(*STREET_PLACE, 3)
+    time.sleep(2)
+
     focus()
     run_steps("k:f5", "w:1.5")
 
