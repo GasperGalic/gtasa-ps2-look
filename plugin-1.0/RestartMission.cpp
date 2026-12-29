@@ -1,10 +1,16 @@
+#include <math.h>
+
+#include "ConditionReturn.logic.h"
 #include "KeyPress.h"
+#include "MoneyCharge.logic.h"
 #include "RestartOffer.logic.h"
+#include "WeaponReturn.logic.h"
 #include "game/Mission.h"
 #include "game/Script.h"
 #include "game/ScriptUpdate.h"
 #include "game/State.h"
 #include "game/Text.h"
+#include "game/Weapons.h"
 
 using namespace SanAndreas10;
 
@@ -13,6 +19,34 @@ static KeyPress restartKey(VK_F6);
 static RestartOffer offer;
 static int startedMission;
 static Position missionStart;
+static WeaponSlots weaponsAtStart;
+static Condition conditionAtStart;
+static MoneyCharge charge;
+
+static WeaponSlots CurrentWeapons() {
+  WeaponSlots slots;
+  for (const HeldWeapon& held : PlayerWeapons())
+    slots.push_back({held.type, held.ammo});
+
+  return slots;
+}
+
+static Condition CurrentCondition() {
+  return {(int)ceilf(PlayerHealth()), (int)ceilf(PlayerArmour()),
+          PlayerMoney()};
+}
+
+static void RestartAsBefore() {
+  std::vector<HeldWeapon> returned;
+  for (const Weapon& weapon : WeaponsToReturn(weaponsAtStart, CurrentWeapons()))
+    returned.push_back({weapon.type, weapon.ammo});
+
+  ConditionToReturn condition =
+      ConditionFor(conditionAtStart, CurrentCondition(), charge.Total());
+
+  StartMissionAgain({startedMission, missionStart, returned, condition.health,
+                     condition.addedArmour, condition.addedMoney});
+}
 
 static bool CanRestart() {
   return IsAlive() && !IsIndoors() && !IsMenuOpen() && !IsCutscenePlaying() &&
@@ -27,6 +61,9 @@ static void __cdecl RememberMissionStart() {
   if (canStartAgain) {
     startedMission = RequestedMission();
     missionStart = PlayerPosition();
+    weaponsAtStart = CurrentWeapons();
+    conditionAtStart = CurrentCondition();
+    charge.MissionStarted(PlayerMoney());
   }
 
   offer.MissionStarted(canStartAgain);
@@ -35,6 +72,7 @@ static void __cdecl RememberMissionStart() {
 
 static void __cdecl UpdateScriptsAndOfferRestart() {
   originalUpdateScripts();
+  charge.Update(IsAlive() && !IsArrested(), PlayerMoney());
 
   GameMoment now = {FrameNumber(), GameTime(),   IsMissionFailedShown(),
                     IsArrested(),  CanRestart(), restartKey.WasJustPressed()};
@@ -44,7 +82,7 @@ static void __cdecl UpdateScriptsAndOfferRestart() {
       ShowHelp("Press F6 to start the mission again.");
       break;
     case RestartOffer::Restart:
-      StartMissionAt(startedMission, missionStart);
+      RestartAsBefore();
       break;
     default:
       break;

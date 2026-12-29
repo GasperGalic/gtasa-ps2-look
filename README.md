@@ -29,7 +29,7 @@ F7 shows the road route to a target on the minimap while CJ drives. It has three
 If a story mission fails, the plugin shows "Press F6 to start the mission again." for 30 seconds. F6 puts you back at the start and starts the mission.
 
 - It works for story missions that start outdoors with a dark screen.
-- It removes your wanted level. It does not give back weapons or money.
+- It removes your wanted level. It gives back the weapons, ammo, health and armour that you had at the first start, and the money that the hospital or the police took. It does not give back money that you spent.
 - It does not change your saves. If you load a save, the offer goes away.
 
 ## SeparateSaves
