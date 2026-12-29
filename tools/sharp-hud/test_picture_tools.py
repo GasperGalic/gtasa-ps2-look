@@ -8,6 +8,7 @@ import numpy as np
 import sharpen_menu_pictures
 import sharpen_moon
 import sharpen_plates
+import sign_letters
 from check_used_pictures import names_in_archive, unused_pictures
 from PIL import Image, ImageDraw
 from plate_letters import LETTERS, SCALE, drawn
@@ -16,6 +17,7 @@ from sharpen_hud_icons import (
     build_dictionary,
     native_texture,
     original_chunks,
+    texture_with_copies,
     traced_weapon,
 )
 from sign_letters import COLUMNS
@@ -102,6 +104,18 @@ class PictureToolsTest(unittest.TestCase):
         texture = native_texture("letter", Image.fromarray(letter))
         half_size = Image.fromarray(letter[::2, ::2]).tobytes("raw", "BGRA")
         self.assertIn(half_size, texture)
+
+    def test_far_signs_use_the_original_letters(self) -> None:
+        original = noise(32, 512)
+        sharp = noise(128, 2048)
+
+        with patch.object(sign_letters, "sharp_sign_letters") as draw:
+            draw.return_value = sharp
+            copies = sign_letters.sign_letter_copies(original)
+
+        texture = texture_with_copies("sign", copies)
+        self.assertEqual([copy.width for copy in copies], [128, 64, 32])
+        self.assertIn(original.tobytes("raw", "BGRA"), texture)
 
     def test_the_moon_tool_changes_only_the_moon(self) -> None:
         names = ["smoke", "coronamoon", "lunar", "headlight"]

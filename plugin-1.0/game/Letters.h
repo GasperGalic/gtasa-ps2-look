@@ -15,9 +15,14 @@ const BYTE PlateTextureStart[JumpLength] = {0x53, 0x8A, 0x5C, 0x24, 0x0C};
 const DWORD SignLetterCell = 0x6FE260;
 const DWORD PlateLetterCell = 0x6FD7C0;
 
-const int TextureWithOpacity = 0x504;
-const int TextureWithoutOpacity = 0x604;
 const int SmallerCopies = 0x8000;
+
+struct LetterFormat {
+  int raster;
+  D3DFORMAT picture;
+};
+const LetterFormat WithOpacity = {0x504 | SmallerCopies, D3DFMT_A8R8G8B8};
+const LetterFormat WithoutOpacity = {0x604 | SmallerCopies, D3DFMT_X8R8G8B8};
 
 struct SheetInGame {
   DWORD texture, pixels;
@@ -53,34 +58,35 @@ inline void DestroyRaster(Raster* raster) {
   ((void(__cdecl*)(Raster*))0x7FB020)(raster);
 }
 
-inline int RasterLevels(Raster* raster) {
-  return ((int(__cdecl*)(Raster*))0x7FB160)(raster);
+inline IDirect3DTexture9* volatile& PictureOf(Raster* raster) {
+  return At<IDirect3DTexture9*>((DWORD)raster + At<DWORD>(0xB4E9E0));
 }
 
-inline BYTE* LockForWriting(Raster* raster, int level) {
-  const int writeWithoutReading = 5;
-  typedef BYTE*(__cdecl * Lock)(Raster * raster, BYTE level, int mode);
-  return ((Lock)0x7FB2D0)(raster, (BYTE)level, writeWithoutReading);
+inline int CountCopies(Raster* raster) {
+  return (int)PictureOf(raster)->GetLevelCount();
 }
 
-inline void Unlock(Raster* raster) {
-  ((void(__cdecl*)(Raster*))0x7FAEC0)(raster);
+inline bool LockCopy(Raster* raster, int copy, DWORD use,
+                     D3DLOCKED_RECT* locked) {
+  return SUCCEEDED(PictureOf(raster)->LockRect(copy, locked, nullptr, use));
 }
 
-inline bool LimitCopies(Raster* raster, int copies) {
+inline void UnlockCopy(Raster* raster, int copy) {
+  PictureOf(raster)->UnlockRect(copy);
+}
+
+inline bool LimitCopies(Raster* raster, D3DFORMAT format, int copies) {
   IDirect3DDevice9* device = At<IDirect3DDevice9*>(0xC97C28);
-  const DWORD pictureInRaster = At<DWORD>(0xB4E9E0);
-  auto& picture = At<IDirect3DTexture9*>((DWORD)raster + pictureInRaster);
 
   IDirect3DTexture9* limited = nullptr;
   if (FAILED(device->CreateTexture(RasterWidth(raster), RasterHeight(raster),
-                                   copies, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED,
-                                   &limited, nullptr))) {
+                                   copies, 0, format, D3DPOOL_MANAGED, &limited,
+                                   nullptr))) {
     return false;
   }
 
-  picture->Release();
-  picture = limited;
+  PictureOf(raster)->Release();
+  PictureOf(raster) = limited;
   return true;
 }
 

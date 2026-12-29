@@ -4,9 +4,6 @@
 
 const int RowsInSheet = 3;
 const Pixel Padding = ~0u;
-const Pixel Opaque = 255u << 24;
-const Pixel RaisedHalfOpaque = 160u << 24;
-const Pixel FaintestVisible = 140u << 24;
 
 static bool Expect(bool isTrue, const char* promise) {
   if (!isTrue) printf("Not true: %s.\n", promise);
@@ -65,44 +62,26 @@ static bool TestOriginalPictures() {
          Expect(IsSharp(sharp.sheet), "the plugin draws the sharp pictures");
 }
 
-static bool TestSmallerCopies() {
-  const Picture picture = {
-      4, 2, {Opaque, 0, 0x10, 0x20, Opaque, 0, 0x30, 0x40}};
+static bool TestOriginalSize() {
+  const DrawnSheet original = DrawSheet(1);
+  const Picture text = JoinLetters(original.sheet, {{2, 1}, {0, 0}});
 
-  const Picture half = HalfSize(picture);
-  const Picture smallest = HalfSize(HalfSize(half));
+  const int width = OriginalLetterWidth, height = 2 * width;
+  bool isSame = text.width == 2 * width && text.height == height;
 
-  return Expect(half.width == 2 && half.height == 1 &&
-                    half.pixels == std::vector<Pixel>{RaisedHalfOpaque, 0x28},
-                "a smaller copy keeps the brightness") &&
-         Expect(smallest.pixels.size() == 1, "the smallest copy has one pixel");
-}
-
-static bool TestThinLines() {
-  const int letterWidth = 32, lineStart = 2, lineEnd = 6;
-  Picture picture = {letterWidth, letterWidth, {}};
-
-  for (int i = 0; i < letterWidth * letterWidth; i++) {
-    const int x = i % letterWidth;
-    picture.pixels.push_back(x >= lineStart && x < lineEnd ? Opaque : 0);
+  for (int y = 0; isSame && y < height; y++) {
+    for (int x = 0; x < width; x++) {
+      const Pixel* row = &text.pixels[y * text.width];
+      isSame = isSame && row[x] == PixelAt(2 * width + x, height + y) &&
+               row[width + x] == PixelAt(x, y);
+    }
   }
 
-  const Picture smallest = HalfSize(HalfSize(picture));
-  return Expect(smallest.pixels[0] >= FaintestVisible &&
-                    smallest.pixels[1] >= FaintestVisible,
-                "a thin line between two pixels stays visible");
-}
-
-static bool TestSmallestCopy() {
-  return Expect(CopiesDownToOriginal(DrawSheet(1).sheet) == 1 &&
-                    CopiesDownToOriginal(DrawSheet(4).sheet) == 3 &&
-                    CopiesDownToOriginal(DrawSheet(8).sheet) == 4,
-                "the smallest copy has the size of the original letters");
+  return Expect(isSame, "a far sign has the same letters as the original");
 }
 
 int main() {
-  if (!TestLetters() || !TestOriginalPictures() || !TestSmallerCopies() ||
-      !TestThinLines() || !TestSmallestCopy())
+  if (!TestLetters() || !TestOriginalPictures() || !TestOriginalSize())
     return 1;
 
   printf("Sharp letters: the letters and their smaller copies are correct\n");

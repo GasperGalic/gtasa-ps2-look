@@ -2,7 +2,7 @@ import numpy as np
 from line_smoothing import smooth_along_lines
 from picture_types import Pixels, Points
 from PIL import Image, ImageDraw, ImageFont
-from sharpen_hud_icons import steepen
+from sharpen_hud_icons import small_copy, steepen
 
 SCALE = 4
 SUPERSAMPLE = 4
@@ -198,3 +198,10 @@ def sharp_sign_letters(original: Image.Image) -> Image.Image:
     result.putalpha(sheet)
 
     return result
+
+
+def sign_letter_copies(original: Image.Image) -> list[Image.Image]:
+    sharp = sharp_sign_letters(original)
+    middle = small_copy(sharp, (original.width * 2, original.height * 2))
+
+    return [sharp, middle, original]

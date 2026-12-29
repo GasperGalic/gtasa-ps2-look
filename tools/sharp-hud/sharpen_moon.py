@@ -8,9 +8,10 @@ from sharpen_hud_icons import (
     build_dictionary,
     native_texture,
     original_chunks,
+    texture_with_copies,
 )
 from sharpen_menu_pictures import FAITHFUL_MODEL, enlarge
-from sign_letters import sharp_sign_letters
+from sign_letters import sign_letter_copies
 from txd_read import picture, textures
 
 SIDE = 512
@@ -100,8 +101,8 @@ def sharpen(source: Path, enlarger: Path) -> bytes:
         elif name == PHASE_SHADOW:
             body.append(native_texture(name, sharp_shadow()))
         elif name == SIGN_LETTERS:
-            letters = sharp_sign_letters(picture(texture))
-            body.append(native_texture(name, letters))
+            copies = sign_letter_copies(picture(texture))
+            body.append(texture_with_copies(name, copies))
         else:
             body.append(original)
 

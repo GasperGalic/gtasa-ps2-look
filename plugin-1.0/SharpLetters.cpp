@@ -29,51 +29,72 @@ static std::vector<LetterCell> FindCells(DWORD function, const char* text,
   return cells;
 }
 
-static bool WriteLevel(Raster* raster, int level, const Picture& picture) {
-  BYTE* pixels = LockForWriting(raster, level);
-  if (!pixels) return false;
+static Picture ReadCopy(Raster* raster, const LetterSheet& sheet, int copy,
+                        const std::vector<LetterCell>& cells) {
+  if (copy == 0) return JoinLetters(sheet, cells);
 
-  const int bytesInRow = RasterBytesInRow(raster);
+  D3DLOCKED_RECT locked;
+  if (!LockCopy(raster, copy, D3DLOCK_READONLY, &locked)) return {};
+
+  const LetterSheet smaller = {(const unsigned char*)locked.pBits,
+                               sheet.width >> copy, sheet.height >> copy,
+                               locked.Pitch};
+  const Picture picture = JoinLetters(smaller, cells);
+
+  UnlockCopy(raster, copy);
+  return picture;
+}
+
+static bool WriteCopy(Raster* raster, int copy, const Picture& picture) {
+  D3DLOCKED_RECT locked;
+  if (picture.pixels.empty() || !LockCopy(raster, copy, 0, &locked))
+    return false;
+
   for (int y = 0; y < picture.height; y++) {
-    memcpy(pixels + y * bytesInRow, &picture.pixels[y * picture.width],
-           picture.width * sizeof(Pixel));
+    memcpy((BYTE*)locked.pBits + y * locked.Pitch,
+           &picture.pixels[y * picture.width], picture.width * sizeof(Pixel));
   }
 
-  Unlock(raster);
+  UnlockCopy(raster, copy);
   return true;
 }
 
-static bool WriteAllLevels(Raster* raster, Picture picture) {
-  const int levels = RasterLevels(raster);
+static bool WriteAllCopies(Raster* target, Raster* source,
+                           const LetterSheet& sheet,
+                           const std::vector<LetterCell>& cells) {
+  const int copies = CountCopies(target);
 
-  for (int level = 0; level < levels; level++) {
-    if (!WriteLevel(raster, level, picture)) return false;
-    picture = HalfSize(picture);
+  for (int copy = 0; copy < copies; copy++) {
+    const Picture picture = ReadCopy(source, sheet, copy, cells);
+    if (!WriteCopy(target, copy, picture)) return false;
   }
 
-  return levels > 0;
+  return true;
 }
 
-static Raster* CreateSignRaster(const Picture& picture, int copies) {
-  Raster* raster = CreateRaster(picture.width, picture.height,
-                                TextureWithOpacity | SmallerCopies);
-  if (!raster || LimitCopies(raster, copies)) return raster;
+static Raster* CreateLetterRaster(const LetterSheet& sheet, int letters,
+                                  const LetterFormat& format, int copies) {
+  const int width = sheet.width / LettersInRow;
+  Raster* raster = CreateRaster(width * letters, width * 2, format.raster);
+  if (!raster || LimitCopies(raster, format.picture, copies)) return raster;
 
   DestroyRaster(raster);
   return nullptr;
 }
 
-static Raster* CreatePlateRaster(const Picture& picture) {
-  return CreateRaster(picture.width, picture.height,
-                      TextureWithoutOpacity | SmallerCopies);
-}
-
-static Texture* CreateLetterTexture(Raster* raster, const Picture& picture,
+static Texture* CreateLetterTexture(const SheetInGame& place,
+                                    const LetterSheet& sheet,
+                                    const std::vector<LetterCell>& cells,
+                                    const LetterFormat& format,
                                     const char* text) {
+  Raster* source = SheetRaster(place);
+  Raster* raster =
+      CreateLetterRaster(sheet, (int)cells.size(), format, CountCopies(source));
   if (!raster) return nullptr;
 
-  Texture* texture =
-      WriteAllLevels(raster, picture) ? CreateTexture(raster) : nullptr;
+  Texture* texture = WriteAllCopies(raster, source, sheet, cells)
+                         ? CreateTexture(raster)
+                         : nullptr;
   if (!texture) {
     DestroyRaster(raster);
     return nullptr;
@@ -91,19 +112,18 @@ static Texture* __cdecl CreateSignTexture(const char* text, int count) {
   const LetterSheet sheet = ReadSheet(SignSheet);
   if (!IsSharp(sheet)) return OriginalSignTexture(text, count);
 
-  const Picture picture =
-      JoinLetters(sheet, FindCells(SignLetterCell, text, count));
-  Raster* raster = CreateSignRaster(picture, CopiesDownToOriginal(sheet));
-  return CreateLetterTexture(raster, picture, text);
+  return CreateLetterTexture(SignSheet, sheet,
+                             FindCells(SignLetterCell, text, count),
+                             WithOpacity, text);
 }
 
 static Texture* __cdecl CreatePlateTexture(const char* text, int city) {
   const LetterSheet sheet = ReadSheet(PlateSheet);
   if (!IsSharp(sheet)) return OriginalPlateTexture(text, city);
 
-  const Picture picture =
-      JoinLetters(sheet, FindCells(PlateLetterCell, text, LettersOnPlate));
-  return CreateLetterTexture(CreatePlateRaster(picture), picture, text);
+  return CreateLetterTexture(PlateSheet, sheet,
+                             FindCells(PlateLetterCell, text, LettersOnPlate),
+                             WithoutOpacity, text);
 }
 
 BOOL WINAPI DllMain(HINSTANCE, DWORD reason, LPVOID) {
