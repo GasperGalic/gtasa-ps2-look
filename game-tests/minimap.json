@@ -4,12 +4,17 @@
     "tools/sharp-hud/extract_from_archive.py",
     "tools/sharp-hud/join_map.py",
     "tools/sharp-hud/sharpen_map.py",
+    "tools/sharp-hud/false_lines.py",
     "tools/sharp-hud/build_map_tiles.py",
+    "tools/sharp-hud/dxt1.py",
     "tools/sharp-hud/sharpen_hud_icons.py",
     "tools/sharp-hud/requirements.txt"
   ],
   "situations": {
     "The minimap is sharp and has the original colours in all three cities and the country": {
+      "untested_issue": 60
+    },
+    "Buildings and roads on the minimap have no lines that the original does not have": {
       "untested_issue": 60
     },
     "The map in the pause menu is complete": {

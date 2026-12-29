@@ -1,38 +1,42 @@
 import io
+import math
 import struct
 import sys
 from pathlib import Path
 
+from dxt1 import dds_file
 from PIL import Image
 
 TILES_PER_SIDE = 12
-TILE = 128
+PIXELS_PER_BYTE = 2
 HEADER = 144
-
-
-def dds(width: int, height: int, blocks: bytes) -> bytes:
-    pixel_format = struct.pack("<II4s5I", 32, 4, b"DXT1", 0, 0, 0, 0, 0)
-    head = struct.pack(
-        "<4s7I44x", b"DDS ", 124, 0x81007, height, width, len(blocks), 0, 1
-    )
-
-    return head + pixel_format + struct.pack("<5I", 0x1000, 0, 0, 0, 0) + blocks
 
 
 def decode(path: Path) -> Image.Image:
     data = path.read_bytes()
-    size = struct.unpack_from("<I", data, HEADER - 4)[0]
+    length = struct.unpack_from("<I", data, HEADER - 4)[0]
+    side = math.isqrt(length * PIXELS_PER_BYTE)
 
-    return Image.open(
-        io.BytesIO(dds(TILE, TILE, data[HEADER : HEADER + size]))
-    ).convert("RGB")
+    blocks = data[HEADER : HEADER + length]
+    file = io.BytesIO(dds_file((side, side), blocks))
+    return Image.open(file).convert("RGB")
 
 
-joined = Image.new("RGB", (TILE * TILES_PER_SIDE,) * 2)
-for index in range(TILES_PER_SIDE**2):
-    row, column = divmod(index, TILES_PER_SIDE)
-    joined.paste(
-        decode(Path(sys.argv[1]) / f"radar{index:02d}.txd"),
-        (column * TILE, row * TILE),
-    )
-joined.save(sys.argv[2])
+def join(folder: Path) -> Image.Image:
+    tiles = [
+        decode(folder / f"radar{index:02d}.txd")
+        for index in range(TILES_PER_SIDE**2)
+    ]
+
+    side = tiles[0].width
+    joined = Image.new("RGB", (side * TILES_PER_SIDE,) * 2)
+
+    for index, tile in enumerate(tiles):
+        row, column = divmod(index, TILES_PER_SIDE)
+        joined.paste(tile, (column * side, row * side))
+
+    return joined
+
+
+if __name__ == "__main__":
+    join(Path(sys.argv[1])).save(sys.argv[2])
