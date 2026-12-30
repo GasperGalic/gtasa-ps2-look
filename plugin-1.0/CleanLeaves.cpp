@@ -113,6 +113,18 @@ static Shader* CurrentShader() {
   return shader;
 }
 
+static bool ChooseSteeperShader() {
+  ForgetOldDevice();
+
+  Shader* const current = CurrentShader();
+  Shader* const steeper = current ? SteeperShader(current) : nullptr;
+  if (!steeper) return false;
+
+  originalShader = current;
+  steeperShader = steeper;
+  return true;
+}
+
 static void RestoreShader() {
   if (!steeperShader) return;
 
@@ -134,11 +146,6 @@ static void DrawSolidLeaves() {
 }
 
 static void DrawLeafEdges() {
-  ForgetOldDevice();
-  originalShader = CurrentShader();
-  if (originalShader) steeperShader = SteeperShader(originalShader);
-  if (!steeperShader) return OriginalFlushStates();
-
   const DWORD limit = DrawState(D3DRS_ALPHAREF);
   SetDrawState(D3DRS_ALPHAFUNC, D3DCMP_LESSEQUAL);
   SetDrawState(D3DRS_ALPHAREF, FullOpacity);
@@ -175,14 +182,12 @@ static LeafPass CurrentPass() {
 static void __cdecl FlushStates() {
   RestoreShader();
 
-  switch (CurrentPass()) {
-    case LeafPass::Solid:
-      return DrawSolidLeaves();
-    case LeafPass::Edge:
-      return DrawLeafEdges();
-    case LeafPass::None:
-      return OriginalFlushStates();
-  }
+  const LeafPass pass = CurrentPass();
+  if (pass == LeafPass::None || !ChooseSteeperShader())
+    return OriginalFlushStates();
+
+  if (pass == LeafPass::Solid) return DrawSolidLeaves();
+  DrawLeafEdges();
 }
 
 BOOL WINAPI DllMain(HINSTANCE, DWORD reason, LPVOID) {
