@@ -12,6 +12,7 @@ from plugins import (
     VERSION_1_0_US,
     State,
     check,
+    copies_problem,
     folder_problem,
     install,
     remove,
@@ -126,6 +127,18 @@ class PluginsTest(unittest.TestCase):
             copy.write_bytes(b"old")
 
         self.assertEqual(second_copies(self.plugins, self.game), copies)
+
+    def test_the_only_copy_moves_and_is_not_deleted(self) -> None:
+        copy = self.game / "scripts" / KEPT_FOR_SAVES
+        copy.parent.mkdir()
+        copy.write_bytes(b"saves")
+
+        problem = copies_problem(self.plugins, self.game) or ""
+        self.assertIn(f"Move this file next to {GAME}: {copy}", problem)
+
+        self.run_command(install)
+        problem = copies_problem(self.plugins, self.game) or ""
+        self.assertIn(f"Delete the second copy: {copy}", problem)
 
     def test_check_shows_states_and_second_copies(self) -> None:
         copy = self.game / "scripts" / "RoadGuide.asi"

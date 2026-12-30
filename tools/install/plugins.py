@@ -83,13 +83,20 @@ def second_copies(plugins: Path, game: Path) -> list[Path]:
     ]
 
 
+def step_for(copy: Path, game: Path) -> str:
+    if (game / copy.name).is_file():
+        return f"Delete the second copy: {copy}"
+
+    return f"Move this file next to {GAME}: {copy}"
+
+
 def copies_problem(plugins: Path, game: Path) -> str | None:
     copies = second_copies(plugins, game)
     if not copies:
         return None
 
-    places = "\n".join(map(str, copies))
-    return f"Move these plugins out of their folder first:\n{places}"
+    places = "\n".join(step_for(copy, game) for copy in copies)
+    return f"First do this:\n{places}"
 
 
 def install(plugins: Path, game: Path) -> Iterator[str]:
