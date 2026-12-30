@@ -19,7 +19,8 @@
       "untested_issue": 60
     },
     "The dance and lowrider symbols are correct": {
-      "untested_issue": 60
+      "passed_version": "6a6916f0332daea0",
+      "proof": 60
     }
   }
 }
