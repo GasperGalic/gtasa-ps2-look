@@ -80,7 +80,7 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 - Where a false line goes away, the road edge can have small steps. A median filter removes them, but only where the map stays near the original, because it also makes corners round.
 - After a long jump, the map circle is empty until the tiles load.
 - Player, north, waypoint, border, pistol, AK and Tec-9 are drawn as geometry, because their enlarged lines were not straight.
-- In the original game, all 45 weapon icons, with the fist, have the same frame: x 2 to 61, y 5 to 59, 4 of 64 pixels thick. `weapon_frame.py` draws it one time for all icons, because a trace of the frame and the weapon together bent the frame.
+- In the original game, all 48 weapon icons, with the fist, have the same frame: x 2 to 61, y 5 to 59, 4 of 64 pixels thick. `weapon_frame.py` draws it one time for all icons, because a trace of the frame and the weapon together bent the frame.
 - The smooth Real-ESRGAN model damaged the thin text in the Track Player logo. The faithful model keeps it.
 - The smooth model invented lines in the small faces of the title screen (`title_pc_US`), which are about 40 pixels wide. This picture uses the faithful model and the compression of `dxt1.py`. The faces of `loadsc1` to `loadsc14` are larger and stay good with the smooth model.
 - The moon is `coronamoon` in `particle.txd`, and `lunar` is its phase shadow. The game day at `0xB70154` sets the phase. The moon is in the south at night.
