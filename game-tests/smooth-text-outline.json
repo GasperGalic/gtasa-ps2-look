@@ -12,7 +12,8 @@
       "proof": 71
     },
     "An area name fades out evenly": {
-      "untested_issue": 59
+      "passed_version": "087926fbb4425762",
+      "proof": 59
     },
     "Subtitles and mission messages look correct": {
       "passed_version": "087926fbb4425762",
