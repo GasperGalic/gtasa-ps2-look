@@ -2,21 +2,25 @@ import math
 import sys
 import time
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import NamedTuple
 
 from PIL import Image, ImageGrab
 from tools.auto.game_memory import Game
 from tools.auto.hold_weapon import CURRENT_SLOT, WEAPON_SLOTS
+from tools.shared.game_window import focus, is_in_front
 
 Point = tuple[float, float, float]
 
 GAME_SPEED = 0xB7CB64
+TRAFFIC_AMOUNT, PEOPLE_AMOUNT = 0x8A5B20, 0x8D2530
 CLOUDY, RAINY = 4, 8
 PICTURES_PER_SECOND = 10
 SLOW_SPEED = 0.25
 SECONDS_TO_LOAD = 8
-SECONDS_TO_SETTLE = 0.05
+NEW_FRAMES = 3
+FRAME_WAIT_LIMIT = 5
 HUD_PARTS = {"weapon": (0.72, 0.0, 1.0, 0.3), "minimap": (0.0, 0.7, 0.28, 1.0)}
 
 
@@ -31,17 +35,17 @@ class Scene(NamedTuple):
 
 SCENES = {
     "1 Grove Street at dusk": Scene(
-        (2450, -1660, 13.4), (2370, -1660, 13.4), 5, 20, CLOUDY, -0.1
+        (2450, -1658.9, 13.3), (2350, -1658.9, 13.4), 5, 20, CLOUDY, -0.1
     ),
     "2 Freeway by day": Scene(
-        (1600, -1160, 25), (1200, -1160, 25), 25, 12, CLOUDY, -0.1
+        (1610.1, -1370, 28.6), (1610.1, -1640, 28.6), 25, 12, CLOUDY, -0.1
     ),
     "3 City at night in the rain": Scene(
-        (1529, -1720, 13.6), (1529, -1600, 13.6), 10, 23, RAINY, -0.1
+        (1529.5, -1725, 13.4), (1529.5, -1600, 13.4), 10, 23, RAINY, -0.1
     ),
 }
 ICON_PLACE = Scene(
-    (1529, -1668, 14.6), (1529, -1600, 14.6), 10, 12, CLOUDY, -0.1
+    (1529.5, -1668, 13.4), (1529.5, -1600, 13.4), 10, 12, CLOUDY, -0.1
 )
 
 
@@ -63,29 +67,62 @@ def path_points(scene: Scene) -> Iterator[Point]:
         yield x, y, z
 
 
+def set_view(game: Game, scene: Scene, point: Point) -> None:
+    game.set_clock(scene.hour)
+    game.set_weather(scene.weather)
+    game.place(game.player(), *point)
+    game.turn_camera(camera_angle(scene), scene.camera_height)
+
+
 def hold_view(game: Game, scene: Scene, point: Point, seconds: float) -> None:
     end = time.monotonic() + seconds
     while time.monotonic() < end:
-        game.set_clock(scene.hour)
-        game.set_weather(scene.weather)
-        game.place(game.player(), *point)
-        game.turn_camera(camera_angle(scene), scene.camera_height)
+        set_view(game, scene, point)
         time.sleep(0.003)
+
+
+def show_view(game: Game, scene: Scene, point: Point) -> None:
+    first = game.frame()
+    end = time.monotonic() + FRAME_WAIT_LIMIT
+
+    while game.frame() - first < NEW_FRAMES:
+        if time.monotonic() > end or not is_in_front():
+            raise RuntimeError("The game stopped or is not in front.")
+
+        set_view(game, scene, point)
+        time.sleep(0.003)
+
+
+@contextmanager
+def recording_state(game: Game) -> Iterator[None]:
+    slot_address = game.player() + CURRENT_SLOT
+    values = (GAME_SPEED, TRAFFIC_AMOUNT, PEOPLE_AMOUNT)
+
+    slot = game.read(slot_address, 1)
+    before = {address: game.read(address, 4) for address in values}
+
+    try:
+        game.write_floats(TRAFFIC_AMOUNT, 0)
+        game.write_floats(PEOPLE_AMOUNT, 0)
+        yield
+    finally:
+        for address, value in before.items():
+            game.write(address, value)
+        game.write(slot_address, slot)
+        game.release_weather()
 
 
 def record_scene(game: Game, scene: Scene, folder: Path) -> int:
     folder.mkdir(parents=True)
+    game.write_floats(GAME_SPEED, 1)
     hold_view(game, scene, scene.start, SECONDS_TO_LOAD)
+    game.write_floats(GAME_SPEED, SLOW_SPEED)
 
     count = 0
-    game.write_floats(GAME_SPEED, SLOW_SPEED)
-    try:
-        for point in path_points(scene):
-            hold_view(game, scene, point, SECONDS_TO_SETTLE)
-            ImageGrab.grab().save(folder / f"{count:04}.jpg", quality=95)
-            count += 1
-    finally:
-        game.write_floats(GAME_SPEED, 1)
+    for point in path_points(scene):
+        show_view(game, scene, point)
+        ImageGrab.grab().save(folder / f"{count:04}.jpg", quality=95)
+        count += 1
 
     return count
 
@@ -107,6 +144,7 @@ def cut_part(
 
 def record_icons(game: Game, folder: Path) -> None:
     folder.mkdir(parents=True)
+    game.write_floats(GAME_SPEED, 1)
 
     for slot in range(WEAPON_SLOTS):
         game.write(game.player() + CURRENT_SLOT, bytes([slot]))
@@ -119,13 +157,14 @@ def record_icons(game: Game, folder: Path) -> None:
 
 def main() -> None:
     game, folder = Game(int(sys.argv[1])), Path(sys.argv[2])
+    focus()
 
-    for name, scene in SCENES.items():
-        count = record_scene(game, scene, folder / name)
-        print(f"{name}: {count} pictures")
+    with recording_state(game):
+        for name, scene in SCENES.items():
+            count = record_scene(game, scene, folder / name)
+            print(f"{name}: {count} pictures")
 
-    record_icons(game, folder / "4 Minimap and weapon icons")
-    game.release_weather()
+        record_icons(game, folder / "4 Minimap and weapon icons")
 
 
 if __name__ == "__main__":
