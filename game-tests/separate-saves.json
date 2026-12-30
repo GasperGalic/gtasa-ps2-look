@@ -3,14 +3,11 @@
     "plugin-1.0/SeparateSaves.asi"
   ],
   "situations": {
-    "A new save goes to the folder of version 1.0": {
-      "passed_version": "3b31cef4fdf375ed",
-      "proof": 11
-    },
-    "The launcher saves are the same before and after a game session": {
-      "passed_version": "3b31cef4fdf375ed",
-      "proof": 11
-    },
+    "A new save goes to the folder of version 1.0": {},
+    "Without other mods, the save folder has its full name": {},
+    "With SilentPatch, the save folder has its full name": {},
+    "The launcher saves are the same before and after a game session": {},
+    "In a game with unknown code, a message tells the player that it is not supported": {},
     "The settings stay after a restart of the game": {
       "untested_issue": 58
     }

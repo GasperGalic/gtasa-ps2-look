@@ -7,6 +7,7 @@ This file has only facts that are true now. The Git history has the earlier vers
 - Fusion Fix: HUD scale 1.0, original text shadow, key names as text, `LockRadioStation` = 1.
 - The minimap uses the original size of 94 x 76. At 2560x1440 its ring is 301 x 265 pixels, so Fusion Fix does not stretch it to 16:9.
 - `AnimatedCutsceneBorders` is 0, so the cutscene borders appear at once.
+- The game copies exactly 28 bytes of the save folder name (`0x745039`). The name of SeparateSaves needs 32, so the plugin also changes the length. SilentPatch replaces this function and copies the full name.
 - SilentPatch: `SunSizeHack` is 0, because 1 makes the sun larger than in the original game.
 - Project2DFX: view +300 m, draw distance 1.5, detail 1.3, shadows 2.0, light size 0.7. There are no light pools. `DistantTraffic` is 0, because it drew car lights as specks at noon.
 - SkyGfx: PS2 preset with `usePCTimecyc=0`. `modloader\PS2 colours\timecyc.dat` is a copy of the `data\timecycp.dat` of the game.
