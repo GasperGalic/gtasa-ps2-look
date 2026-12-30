@@ -1,3 +1,4 @@
+import io
 import os
 import shutil
 import subprocess
@@ -5,19 +6,23 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from tracked_files import tracked_files
+
 ROOT = Path(__file__).resolve().parents[2]
 CHECKS = "tools/checks"
 TYPED_FOLDERS = (CHECKS, "tools/auto", "tools/shared", "tools/sharp-hud")
 INSTALL = f"pip install -r {CHECKS}/requirements.txt"
 
 
-def git(*arguments: str) -> str:
-    command = ["git", *arguments]
-    return subprocess.check_output(command, cwd=ROOT, text=True).strip()
+def git_folder() -> Path:
+    command = ["git", "rev-parse", "--git-common-dir"]
+    output = subprocess.check_output(command, cwd=ROOT)
+
+    return ROOT / os.fsdecode(output).strip()
 
 
 def tool_folders() -> list[Path]:
-    main_folder = (ROOT / git("rev-parse", "--git-common-dir")).parent
+    main_folder = git_folder().parent
     environments = (main_folder / ".venv", Path(sys.prefix))
     return [e / name for e in environments for name in ("Scripts", "bin")]
 
@@ -28,7 +33,7 @@ def find_tool(name: str) -> str | None:
 
 
 def tracked(*patterns: str) -> list[str]:
-    return git("ls-files", "--", *patterns).splitlines()
+    return [str(path) for path in tracked_files(ROOT, *patterns)]
 
 
 def quick_checks() -> dict[str, list[str]]:
@@ -74,6 +79,7 @@ def run(command: list[str]) -> tuple[bool, str]:
     result = subprocess.run(
         [program, *command[1:]],
         cwd=ROOT,
+        env={**os.environ, "PYTHONUTF8": "1"},
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -112,7 +118,13 @@ def check_build() -> tuple[bool, str]:
     return True, ""
 
 
+def show_all_letters() -> None:
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="backslashreplace")
+
+
 def main() -> int:
+    show_all_letters()
     checks = quick_checks()
 
     with ThreadPoolExecutor() as pool:
