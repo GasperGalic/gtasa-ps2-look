@@ -10,7 +10,8 @@
       "proof": 92
     },
     "CJ can spray over a tag, and the new tag is correct": {
-      "untested_issue": 60
+      "passed_version": "c43f0a9e4cb8b378",
+      "proof": 60
     }
   }
 }

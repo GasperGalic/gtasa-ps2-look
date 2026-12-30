@@ -5,13 +5,16 @@
   ],
   "situations": {
     "The streets and walls in Los Santos have the original colours": {
-      "untested_issue": 60
+      "passed_version": "320add4485143ccf",
+      "proof": 60
     },
     "A tour of 16 minutes in Los Santos stays at 30 fps": {
-      "untested_issue": 60
+      "passed_version": "320add4485143ccf",
+      "proof": 60
     },
     "The original textures are back after the folder is deleted": {
-      "untested_issue": 60
+      "passed_version": "320add4485143ccf",
+      "proof": 60
     }
   }
 }
