@@ -133,7 +133,7 @@ def recording_state(game: Game) -> Iterator[None]:
             game.write(address, value)
         game.write(CHOSEN_SLOT, slot)
         game.release_weather()
-        game.place(game.player(), *ICON_PLACE.start)
+        game.hold_player(*ICON_PLACE.start, SECONDS_TO_LOAD)
 
 
 def record_scene(game: Game, scene: Scene, folder: Path) -> int:
