@@ -219,6 +219,15 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
               "risk": "medium",
               "reason": "It changes how the game draws each tree."
             },
+            "soundwait": {
+              "label": "The wait for the sound at a load or a cutscene",
+              "text": "SoundWaitFix ends the endless wait of the original game when the sound does not answer. SoundWait decides when the game continues. The time counts only while the game is in front.",
+              "where": ["plugin-1.0/SoundWaitFix.cpp", "plugin-1.0/SoundWait.logic.h", "plugin-1.0/GameFocus.h", "plugin-1.0/game/SoundTracks.h", "plugin-1.0/tests/SoundWaitTest.cpp"],
+              "run": ["plugin-1.0\\build.bat"],
+              "test": "The build runs the tests. In the game, load a save, start a cutscene, and listen to the radio and the sound of the menu.",
+              "risk": "medium",
+              "reason": "It changes how the game waits for each sound track."
+            },
             "new": {
               "label": "A new function",
               "text": "Put the decisions in a .logic.h file and the game addresses in the game folder. Add the plugin and its test to build.bat. The plugin must do nothing in another version of the game. Keep the new function off by default, as ROADMAP.md tells.",
