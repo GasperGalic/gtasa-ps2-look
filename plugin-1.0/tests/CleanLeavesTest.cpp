@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 #include "CleanLeaves.logic.h"
 #include "ShaderOpacity.h"
@@ -47,14 +48,33 @@ static bool TestPasses() {
                 "all other drawing stays as it is");
 }
 
-static bool TestTreeTypes() {
-  const int tree = 1 << 11, palm = 2 << 11, glass = 4 << 11;
-  const int allOtherFlags = ~(15 << 11);
+static bool IsPalmOrBush(const char* name) {
+  const char* const parts[] = {"palm", "bush", "proc", "desert", "nitree"};
+  const char* const mixedFiles[] = {"gtatreeshi", "gta_tree_bevhills"};
 
-  return Expect(IsTreeType(tree) && IsTreeType(palm | allOtherFlags),
-                "trees and palms are leaves") &&
-         Expect(!IsTreeType(glass) && !IsTreeType(allOtherFlags),
-                "glass and models without a type are not leaves");
+  for (const char* part : parts) {
+    if (strstr(name, part)) return true;
+  }
+
+  for (const char* file : mixedFiles) {
+    if (!strcmp(name, file)) return true;
+  }
+
+  return false;
+}
+
+static bool TestPalmsAndBushes() {
+  for (const char* file : LeafTextureFiles) {
+    if (!Expect(!IsPalmOrBush(file), "palms and bushes stay as they are"))
+      return false;
+  }
+
+  for (const char* model : LeafModels) {
+    if (!Expect(!IsPalmOrBush(model), "palms and bushes stay as they are"))
+      return false;
+  }
+
+  return true;
 }
 
 static bool TestStrongerOpacity() {
@@ -110,7 +130,7 @@ static bool TestUnknownShaders() {
 }
 
 int main() {
-  if (!TestPasses() || !TestTreeTypes() || !TestStrongerOpacity() ||
+  if (!TestPasses() || !TestPalmsAndBushes() || !TestStrongerOpacity() ||
       !TestUnknownShaders())
     return 1;
 

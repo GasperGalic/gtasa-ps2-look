@@ -18,7 +18,6 @@ inline DWORD ModelOf(Entity* entity) {
 inline ModelName NameOfModel(DWORD model) { return At<DWORD>(model + 0x4); }
 inline short TextureFileOfModel(DWORD model) { return At<short>(model + 0xA); }
 inline BYTE OpacityOfModel(DWORD model) { return At<BYTE>(model + 0xC); }
-inline WORD FlagsOfModel(DWORD model) { return At<WORD>(model + 0x12); }
 
 inline ModelName FindModelName(const char* name) {
   typedef ModelName(__cdecl * UppercaseKey)(const char* name);

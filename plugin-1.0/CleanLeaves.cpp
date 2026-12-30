@@ -39,8 +39,6 @@ static std::set<ModelName> FindLeafModels() {
 }
 
 static bool IsLeafModel(DWORD model) {
-  if (IsTreeType(FlagsOfModel(model))) return true;
-
   static const std::set<int> files = FindLeafTextureFiles();
   static const std::set<ModelName> models = FindLeafModels();
 

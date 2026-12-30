@@ -1,7 +1,7 @@
 {
-  "sources": "76e07d1db64dc55dee5b974921ec14401a9b9442122a0a6b47c4a9974c84fb09",
+  "sources": "c0c9f75bae46a7c58cce5e33ab69b748944960086e00c51b98417f135876cde0",
   "plugins": {
-    "CleanLeaves.asi": "534677f226e3278aacc7bd856873091978e53429773dfcde76add25624d4a27d",
+    "CleanLeaves.asi": "ee4f0bc5a0b3a6b8efe961380cb8fc25e0d2e40be81dcf30105c5ab219bd13a9",
     "CollectibleFinder.asi": "26cc7b68a75b107426b8375eebeaaccd884a886a741eda35386c5a41bea605bb",
     "QuickSave.asi": "4ba97fba0ebb817c0a623a01d869f505f2dcc32a742c21a5d5164aeb4bf18065",
     "RestartMission.asi": "447bc43585adcea75324406b3141440404c1e4e04cfdaffbb200476cef4ceaed",

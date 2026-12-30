@@ -212,10 +212,10 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
             },
             "leaves": {
               "label": "The leaves of the trees",
-              "text": "CleanLeaves changes how SkyGfx draws trees, so there are no blue lines between the leaves. ShaderOpacity makes the changed copy of a SkyGfx shader. The plugin does nothing without SkyGfx 4.2b.",
+              "text": "CleanLeaves changes how SkyGfx draws normal trees and pines, so there are no blue lines between the leaves. ShaderOpacity makes the changed copy of a SkyGfx shader. The plugin does nothing without SkyGfx 4.2b.",
               "where": ["plugin-1.0/CleanLeaves.cpp", "plugin-1.0/CleanLeaves.logic.h", "plugin-1.0/ShaderOpacity.h", "plugin-1.0/game/SkyGfx.h", "plugin-1.0/tests/CleanLeavesTest.cpp"],
               "run": ["plugin-1.0\\build.bat"],
-              "test": "The build runs the tests. In the game, look at palms, pines and bushes, near and far, by day and in the rain.",
+              "test": "The build runs the tests. In the game, look at trees and pines, near and far, by day and in the rain. Palms and bushes must look as before.",
               "risk": "medium",
               "reason": "It changes how the game draws each tree."
             },

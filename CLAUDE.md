@@ -62,7 +62,7 @@ In this repository:
 | SmoothTextOutline | Ours. Removes the steps in the outline of area names, clock and money. |
 | Sharp minimap, Sharp weapon icons, Sharp text, Sharp menus, Sharp moon, Sharp gang tags, Sharp plates | Ours. Seven folders in `modloader`, made by `tools/sharp-hud/build.py`. |
 | SharpLetters | Ours. Lets the freeway signs and the license plates use the larger letters of Sharp moon and Sharp plates. |
-| CleanLeaves | Ours. Removes the blue lines between the leaves of trees. Works only with SkyGfx 4.2b. |
+| CleanLeaves | Ours. Removes the blue lines between the leaves of normal trees and pines. Works only with SkyGfx 4.2b. |
 | Sharp Los Santos | Ours. Optional trial, made by `tools/sharp-hud/sharpen_city.py`. The user can delete it. |
 | PS2 parked cars | Ours. Folder in `modloader`, made by `tools/install/parked_cars.py` from the user's map files and a mod pack. |
 | 4 GB flag on `gta_sa.exe` | Keep a copy of the original exe. Map cache limit: 1024 MB. |

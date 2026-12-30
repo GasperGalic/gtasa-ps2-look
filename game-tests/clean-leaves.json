@@ -3,33 +3,13 @@
     "plugin-1.0/CleanLeaves.asi"
   ],
   "situations": {
-    "Trees, palms, pines and bushes have no blue lines, near and far": {
-      "passed_version": "05c3b3aa30b4ab98",
-      "proof": 85
-    },
-    "Trees keep almost the original shape and colour": {
-      "passed_version": "05c3b3aa30b4ab98",
-      "proof": 85
-    },
-    "A tree fades in without a clear step": {
-      "passed_version": "05c3b3aa30b4ab98",
-      "proof": 85
-    },
-    "Trees are correct at night and in the rain": {
-      "passed_version": "05c3b3aa30b4ab98",
-      "proof": 85
-    },
-    "Trees are correct after a change to another window and back": {
-      "passed_version": "05c3b3aa30b4ab98",
-      "proof": 85
-    },
-    "Without SkyGfx, the game runs and looks as before": {
-      "passed_version": "05c3b3aa30b4ab98",
-      "proof": 85
-    },
-    "A tour of the three cities stays at 30 fps with stable memory": {
-      "passed_version": "05c3b3aa30b4ab98",
-      "proof": 85
-    }
+    "Trees and pines have no blue lines, near and far": {},
+    "Trees and pines keep almost the original shape and colour": {},
+    "Palms, bushes and desert plants look the same as before": {},
+    "A tree fades in without a clear step": {},
+    "Trees are correct at night and in the rain": {},
+    "Trees are correct after a change to another window and back": {},
+    "Without SkyGfx, the game runs and looks as before": {},
+    "A tour of the three cities stays at 30 fps with stable memory": {}
   }
 }

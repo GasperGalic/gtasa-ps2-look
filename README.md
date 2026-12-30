@@ -63,7 +63,7 @@ Version 1.0 uses its own folder: `Documents\GTA San Andreas 1.0 User Files`. It 
 The game draws the black outline of its text with 8 copies of the text. At 1440p this shows small steps. The plugin adds copies between them and keeps the same width.
 
 ## CleanLeaves
-SkyGfx draws the edges of leaves after the leaves. Thus the sky shows as blue lines between them. The plugin removes these lines from trees, palms and bushes. The trees become a little fuller and darker. It has no settings, and it works only with SkyGfx 4.2b. With another version or without SkyGfx, it does nothing.
+SkyGfx draws the edges of leaves after the leaves. Thus the sky shows as blue lines between them. The plugin removes these lines from normal trees and pines. These trees become a little fuller and darker. Palms and bushes stay as they are, because they become too dark or get light patches. It has no settings, and it works only with SkyGfx 4.2b. With another version or without SkyGfx, it does nothing.
 
 ## Sharp HUD
 The tool enlarges the original images and keeps their shapes and colours. You need Mod Loader.
