@@ -132,6 +132,8 @@ def start_problem(game: Game) -> str | None:
 def take_picture(game: Game) -> Image.Image:
     if not is_in_front() or not fills_main_screen():
         raise RuntimeError("The game must fill the main screen.")
+    if not game.is_free():
+        raise RuntimeError("CJ died, or the police arrested him.")
     if game.stars() or not can_record(game):
         raise RuntimeError("The menu, a scene or a police chase started.")
 
@@ -241,6 +243,18 @@ def go_outdoors(game: Game) -> None:
     game.write(INDOOR_COLOURS, bytes(4))
 
 
+def record_route(game: Game, folder: Path) -> None:
+    with recording_state(game):
+        hold_view(game, EMPTY_PLACE, EMPTY_PLACE.start, FRAMES_TO_LOAD)
+
+        for name, scene in SCENES.items():
+            count = record_scene(game, scene, folder / name)
+            print(f"{name}: {count} pictures")
+
+        count = record_icons(game, folder / "4 Minimap and weapon icons")
+        print(f"4 Weapon icons: {count} of {WEAPON_SLOTS} slots")
+
+
 def main() -> None:
     game, folder = Game(int(sys.argv[1])), Path(sys.argv[2])
     problem = start_problem(game)
@@ -254,15 +268,10 @@ def main() -> None:
         sys.exit("The game does not come to the front.")
     go_outdoors(game)
 
-    with recording_state(game):
-        hold_view(game, EMPTY_PLACE, EMPTY_PLACE.start, FRAMES_TO_LOAD)
-
-        for name, scene in SCENES.items():
-            count = record_scene(game, scene, folder / name)
-            print(f"{name}: {count} pictures")
-
-        count = record_icons(game, folder / "4 Minimap and weapon icons")
-        print(f"4 Weapon icons: {count} of {WEAPON_SLOTS} slots")
+    try:
+        record_route(game, folder)
+    except RuntimeError as reason:
+        sys.exit(f"The recording stopped. {reason}")
 
 
 if __name__ == "__main__":

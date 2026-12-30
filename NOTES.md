@@ -53,7 +53,7 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 
 ## Fixed route
 - The first recording is of version 1.0 without mods and of our version on 30 December 2026, both at 3840x2160. The path and the direction of the camera are the same. Our version shows more at the sides, because the game without mods stretches the picture.
-- Compared with the PC game without mods, our version has less haze on the freeway, so far buildings are clearer. At night in the rain, it is brighter and greener. Nobody compared this with the PS2 game.
+- Compared with the PC game without mods, our version has less haze on the freeway in this recording. The recording is from before `ViewDistance` became 0. At night in the rain, it is brighter and greener. Nobody compared this with the PS2 game.
 
 ## Our plugins
 - The game copies exactly 28 bytes of the save folder name (`0x745039`). The name of SeparateSaves needs 32, so the plugin also changes the length. SilentPatch replaces this function and copies the full name.
