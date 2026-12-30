@@ -69,6 +69,16 @@ This makes the ground and walls of Los Santos two times larger. The files use 66
 
 To go back to the original textures, delete the folder `Sharp Los Santos`.
 
+## Sharper picture: 4K on a 1440p monitor
+The game can draw at 3840x2160, and the graphics card then makes the picture smaller for the monitor. Leaves, fences and wires flicker less, and the original textures do not change. Use it together with the 8x anti-aliasing of the game.
+
+First make sure that your `gta_sa.exe` has the 4 GB flag (large address aware). At 4K, the game used almost 2 GB of memory, and without the flag it can close when its memory is full.
+
+1. In the NVIDIA Control Panel, open "Manage 3D settings" and set "DSR - Factors" to 2.25x. Windows then offers 3840x2160 on a 2560x1440 monitor.
+2. In the game, open Options, Display Setup, Advanced, and select the resolution 3840x2160.
+
+Windows also uses 3840x2160 while the game runs. If the frame rate goes below 30, go back to the resolution of the monitor.
+
 ## ClassicWide settings
 | Setting | Function |
 |---|---|
