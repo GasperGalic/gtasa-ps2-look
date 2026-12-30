@@ -17,7 +17,11 @@ from check_files import (
     type_exception_problems,
 )
 from check_files import problems as file_problems
-from check_merge_readiness import merge_status
+from check_merge_readiness import (
+    Review,
+    merge_status,
+    problems_in_last_review,
+)
 from check_plugins import (
     Record,
     address_problems,
@@ -336,11 +340,15 @@ class CheckPullRequestTest(unittest.TestCase):
             self.assertEqual(check_commit_message(str(path)), 1)
 
 
+def one_review(body: str, author: str = "OWNER") -> Review:
+    return {"commit_id": "new", "author_association": author, "body": body}
+
+
 class CheckMergeReadinessTest(unittest.TestCase):
     def assert_state(
         self, expected: str, labels: list[str], files: list[str], threads: int
     ) -> None:
-        status = merge_status(labels, files, threads, [])
+        status = merge_status(labels, files, threads, [], 0)
         self.assertEqual(status.state, expected)
 
     def test_risk(self) -> None:
@@ -355,10 +363,46 @@ class CheckMergeReadinessTest(unittest.TestCase):
         self.assert_state("pending", ["bug"], ["README.md"], 0)
         self.assert_state("pending", ["risk: low"], ["README.md"], 2)
 
+    def test_merge_waits_for_a_clean_review(self) -> None:
+        for problems, expected in (
+            (None, "pending"),
+            (2, "pending"),
+            (0, "success"),
+        ):
+            with self.subTest(problems):
+                status = merge_status(
+                    ["risk: low"], ["README.md"], 0, [], problems
+                )
+                self.assertEqual(status.state, expected)
+
+    def test_each_commit_needs_its_own_review(self) -> None:
+        clean = one_review("Code review (medium): 0 important problems.")
+
+        self.assertEqual(problems_in_last_review([clean], "new"), 0)
+        self.assertIsNone(problems_in_last_review([clean], "newer"))
+
+    def test_last_review_of_a_commit_counts(self) -> None:
+        found = one_review("Code review (medium): 1 important problem.\n\nText")
+        clean = one_review("Code review (medium): 0 important problems.")
+
+        self.assertEqual(problems_in_last_review([clean, found], "new"), 1)
+        self.assertEqual(problems_in_last_review([found, clean], "new"), 0)
+
+    def test_only_a_code_review_of_the_owner_counts(self) -> None:
+        text = "Code review (medium): 0 important problems."
+        stranger = one_review(text, "NONE")
+        other_text = one_review("Looks good.")
+
+        self.assertIsNone(
+            problems_in_last_review([stranger, other_text], "new")
+        )
+
     def test_owner_approves_a_removed_game_test(self) -> None:
         lists = ["game-tests/quick-save.json"]
         for risk, expected in (("low", "failure"), ("medium", "success")):
-            status = merge_status([f"risk: {risk}"], lists, 0, ["F5 on foot"])
+            status = merge_status(
+                [f"risk: {risk}"], lists, 0, ["F5 on foot"], 0
+            )
             self.assertEqual(status.state, expected)
 
 

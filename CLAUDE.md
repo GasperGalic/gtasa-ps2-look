@@ -18,6 +18,7 @@ What the user has decided:
 ## Writing and code rules
 - Use Simplified Technical English for messages to the user, commits, PRs and documents: `.claude/skills/simple-english`.
 - Before each issue, branch, commit or PR, use `.claude/skills/commit-and-pr`. Do not add Claude attribution.
+- Run the `code-review` skill after each push to a PR, also after a small correction, and submit each result on the PR. Do not merge a commit without a clean review.
 - Each graphical change shows before and after pictures in its PR, in the section `## Before and after`. Look at them near and far, and judge the result yourself. If you are not sure, ask the user. The skill `commit-and-pr` has the steps, and a check finds a missing section.
 - Code obeys the Google style guide of its language (Python, C++, Shell). Run `python tools/checks/verify.py` before you finish. Add `--build` if a plugin changed. The tools are in `.venv`: `pip install -r tools/checks/requirements.txt`.
 - Put a blank line between the steps of a function, for example read, calculate and write. Do not write compact blocks of code. If a step is not clear, make it a function with a clear name. The code review checks this.

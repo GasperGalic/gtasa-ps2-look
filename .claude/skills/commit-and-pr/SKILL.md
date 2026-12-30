@@ -56,8 +56,9 @@ A PR that changes how the game looks shows the difference to the reviewer.
 1. Add the section `## Before and after` between "Why" and "Test".
 2. Use game pictures from the same place, with "Before" on the left and "After" on the right. The "after" picture shows the last version of the change. If you change it again, make new pictures.
 3. Look at the pictures at full size and judge the result yourself, near and far. If you are not sure, ask the user. A picture shows only the game: no desktop, private paths or names.
-4. GitHub has no API for picture uploads. Commit the pictures to the branch `pr-pictures`, in a folder with the PR number. This branch has only pictures and is never merged. The git hooks do not run there, so examine the commit email and message yourself.
-5. Link to the commit, not to the branch: `![A sign before and after](https://raw.githubusercontent.com/GasperGalic/gtasa-ps2-look/<commit>/<PR number>/sign.png)`
+4. The user permits all game pictures for a comparison in a PR of this public repository. Do not ask again. This does not include original texture files or other game files.
+5. GitHub has no API for picture uploads. Commit the pictures to the branch `pr-pictures`, in a folder with the PR number. This branch has only pictures and is never merged. The git hooks do not run there, so examine the commit email and message yourself.
+6. Link to the commit, not to the branch: `![A sign before and after](https://raw.githubusercontent.com/GasperGalic/gtasa-ps2-look/<commit>/<PR number>/sign.png)`
 
 If a plugin or a picture tool changes and the picture stays the same, write `- No visible change: the reason.` in the section. A visible change always needs a game test before the merge, because the pictures come from it. The check of the PR text finds a missing section only for plugins and picture tools. For mod settings, add the section yourself.
 
@@ -89,29 +90,34 @@ Before you merge a PR that changes a plugin or a picture tool, merge the newest 
 
 ## Review and merge
 1. Make a branch and a PR for each change. Do not push directly to `main`. Open the PR as a draft. The workflows also run on a draft, so push early.
-2. Run the `code-review` skill at the `medium` level on each PR.
-3. If the review finds problems, submit a GitHub review with one comment on each line that has a problem. Use the `COMMENT` event, because GitHub does not let an author request changes on their own PR.
+2. Run the `code-review` skill at the `medium` level on the last commit. Do this again after each push, also after a small correction or a merge of `main`.
+3. After each review, submit a GitHub review with the result, as shown in "Review result". Do this also when the review finds nothing. The PR then shows each round: review, correction, review.
 4. Tell the user in the chat: the PR link, the problems, and that the PR is ready for them to look at.
-5. Correct the real problems and review the PR again, until a review of the last commit finds no real problem.
+5. Correct the real problems, push, and go back to step 2, until a review of the last commit finds no real problem.
 6. Resolve each review comment after its correction is pushed.
 7. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
-8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. If a check fails, remove the risk label first. Then correct the failure and repeat steps 2 to 7 for the new code. The ruleset "Protect main" blocks a merge if a check fails or a review comment is open.
+8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. If a check fails, remove the risk label first. Then correct the failure and repeat steps 2 to 7 for the new code. The ruleset "Protect main" blocks a merge if a check fails, a review comment is open, or the last commit has no review without problems.
 9. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
 10. If the risk is medium or high, keep the PR open until the user approves it.
 11. For each open PR, tell the user if they must look at it, and why.
 
-Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until all review comments are resolved and the risk label is there.
-
-Submit the review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --input review.json`:
-```
-{"event": "COMMENT", "body": "Summary", "comments": [{"path": "file", "line": 1, "side": "RIGHT", "body": "Problem and effect"}]}
-```
+Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until the last commit has a review without problems, all review comments are resolved and the risk label is there.
 
 | Risk | Meaning |
 |---|---|
 | Low | Documents, tools, or pictures that were checked in the game. Easy to undo. |
 | Medium | Plugin code, settings that change how the game runs, or a change that removes or weakens a check or a merge rule. |
 | High | Changes that can damage saves, the game exe or files of the user. |
+
+## Review result
+Submit each review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --input review.json`:
+```
+{"commit_id": "<full reviewed commit>", "event": "COMMENT", "body": "Code review (medium): 1 important problem.", "comments": [{"path": "file", "line": 1, "side": "RIGHT", "body": "Problem and effect"}]}
+```
+- The first line is always `Code review (<level>): <number> important problems.` A check reads it.
+- Write one comment on each line that has a problem. If the line is not in the diff, write the problem in the body.
+- Use the `COMMENT` event, because GitHub does not let an author request changes on their own PR.
+- Do not count a finding that is not a real problem. Write it in the body: `- Not a real problem: the finding, and the reason.`
 
 ## Plugins from GitHub
 1. Merge `main` into the branch.

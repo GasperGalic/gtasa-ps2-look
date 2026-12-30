@@ -1,16 +1,18 @@
 import json
 import os
+import re
 import subprocess
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, TypedDict
 
 from game_tests import LISTS, Areas, removed_parts
 
 LEVELS = ("low", "medium", "high")
 LABEL_PREFIX = "risk: "
 MEDIUM_RISK_PATHS = ("plugin-launcher/", "plugin-1.0/")
+REVIEW_RESULT = re.compile(r"Code review \(\w+\): (\d+) important problems?\.")
 STATUS_NAME = "Review and risk"
 THREADS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $endCursor: String) {
@@ -31,6 +33,26 @@ class Status(NamedTuple):
     text: str
 
 
+class Review(TypedDict):
+    commit_id: str
+    author_association: str
+    body: str
+
+
+def problems_in_last_review(
+    reviews: Iterable[Review], commit: str
+) -> int | None:
+    results = [
+        int(result[1])
+        for review in reviews
+        if review["commit_id"] == commit
+        and review["author_association"] == "OWNER"
+        and (result := REVIEW_RESULT.match(review["body"]))
+    ]
+
+    return results[-1] if results else None
+
+
 def lowest_allowed_level(files: Sequence[str]) -> str:
     changes_game = any(name.startswith(MEDIUM_RISK_PATHS) for name in files)
     return "medium" if changes_game else "low"
@@ -41,6 +63,7 @@ def merge_status(
     files: Sequence[str],
     open_threads: int,
     removed_tests: Sequence[str],
+    review_problems: int | None,
 ) -> Status:
     levels = [
         label.removeprefix(LABEL_PREFIX)
@@ -54,8 +77,14 @@ def merge_status(
     if open_threads:
         return Status("pending", f"Open review comments: {open_threads}")
 
+    if review_problems is None:
+        return Status("pending", "The last commit needs a code review.")
+
+    if review_problems:
+        return Status("pending", f"Problems in the review: {review_problems}")
+
     if not levels:
-        return Status("pending", "Waiting for the review and the risk label.")
+        return Status("pending", "Waiting for the risk label.")
 
     if removed_tests and levels[0] == "low":
         return Status(
@@ -104,6 +133,11 @@ def count_open_threads(owner: str, name: str, number: str) -> int:
     )
 
 
+def read_reviews(pull: str) -> list[Review]:
+    pages = json.loads(github(f"{pull}/reviews", "--paginate", "--slurp"))
+    return [review for page in pages for review in page]
+
+
 def game_test_lists(commit: str) -> Areas:
     names = git("ls-tree", "--name-only", commit, f"{LISTS}/").splitlines()
     return {
@@ -125,15 +159,22 @@ def main() -> int:
     files = github(f"{pull}/files", "--paginate", "--jq", changed)
     open_threads = count_open_threads(owner, name, number)
 
+    commit = os.environ["HEAD_COMMIT"]
+    review_problems = problems_in_last_review(read_reviews(pull), commit)
+
     base, merged = game_test_lists("HEAD^1"), game_test_lists("HEAD")
     removed = list(removed_parts(base, merged))
 
     status = merge_status(
-        labels.splitlines(), files.splitlines(), open_threads, removed
+        labels.splitlines(),
+        files.splitlines(),
+        open_threads,
+        removed,
+        review_problems,
     )
 
     github(
-        f"repos/{repository}/statuses/{os.environ['HEAD_COMMIT']}",
+        f"repos/{repository}/statuses/{commit}",
         "-f",
         f"state={status.state}",
         "-f",
