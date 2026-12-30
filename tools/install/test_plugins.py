@@ -119,7 +119,7 @@ class PluginsTest(unittest.TestCase):
 
         copies = [
             self.game / folder / "roadguide.asi"
-            for folder in ("scripts", "plugins", "modloader")
+            for folder in ("scripts", "plugins", "update", "modloader")
         ]
         for copy in copies:
             copy.parent.mkdir()
