@@ -29,16 +29,18 @@ This file has only facts that are true now. The Git history has the earlier vers
 - Not tested: complete missions, sound by ear, sessions longer than 16 minutes.
 
 ## Edges and resolution
-- The game also starts at 3840x2160 with 8x anti-aliasing on a 1440p monitor, if Windows offers this resolution (DSR of the NVIDIA driver). It ran at 30 fps, with a card load of 41% at most. The HUD keeps its size. Strong flicker of a far fence and palms decreased from 9.2% to 2.9% of the pixels. Not tested: long sessions and a change to other programs.
+- The game also runs at 3840x2160 with 8x anti-aliasing on a 1440p monitor, if Windows offers this resolution (DSR of the NVIDIA driver). A run of 16 minutes had 30 fps, a longest pause of 209 ms, 1968 MB of memory and a card load of 42% at most. The card used 2.9 GB of its memory. The HUD keeps its size. After five changes to another program, the picture, the resolution and the sound came back.
+- At 4K, strong flicker of a far fence and palms decreased from 9.2% to 2.9% of the pixels. In still pictures, only far fences, leaves and wires are clearly better. Near trees and CJ are equal or a little softer.
+- `zwriteThreshold` in `skygfx1.ini` stays at 128. The blue lines between leaves come from the depth of the edge pixels. With 176, the lines are a little weaker, but fence wires in front of palms get small gaps. From 224, parts of fences and tree trunks disappear.
 - Alpha to coverage does not make leaves and wires better. With blending on, the outlines are double. With blending off and the second pass of SkyGfx hidden, most blue lines between leaves go away, but leaves and wires become thinner. For all draws, it makes the clock transparent and removes smoke.
 - The game turns alpha test on and off together with blending. SkyGfx draws trees, fences and people in two passes: alpha of 128 or more with depth write, then the other pixels without it.
 
 ## Differences to the PS2 game
 Nobody compared our game with the PS2 files. The list of the differences is at https://new.tcrf.net/Grand_Theft_Auto:_San_Andreas/Version_and_Platform_Differences.
 - SilentPatch already corrects the phases of the moon, the parachute, the double rear wheels of trucks and the blur of rotors.
-- Radio icons in the audio menu: version 1.0 draws the selected icon with an opacity of 255 and the others with 30, in `PrintRadioStationList` at `0x5746F0`. The list tells that all icons have full colour on the PC, but this is not true for version 1.0.
+- Radio icons in the audio menu: all icons have full brightness in the running game, as the list tells. The code at `0x5746F0` seems to draw the others with an opacity of 30, but the game does not show this.
 - Keep `explicitBuildingPipe=0` in SkyGfx. With 1, only 46 model parts with night colours get the PS2 look, and 12858 do not.
-- The `.ipl` files have 1045 places for parked cars. The game permits 5 parked cars by day, 10 from 22:00 to 06:59, and 12 cars in total. It permits 25 people. No source gives the numbers of the PS2 game.
+- The `.ipl` files have 1045 places for parked cars. The game permits 5 parked cars by day, 10 from 22:00 to 06:59, and 12 cars in total. It permits 25 people. No source gives the numbers of the PS2 game. In Jefferson, only 4 parked cars were there, by day and at night. A higher limit alone does not add cars there.
 - 29 models of Las Venturas are in the files, but no `.ipl` file places them. Seven are for the Four Dragons Casino and The Visage: `vgsEdragon`, `trdflwrbedq`, `triadbush`, `trdpillar01`, `trdlamp01`, `visagesign04` and `lodagesign04`. The PC files do not have their positions.
 
 ## Our plugins
