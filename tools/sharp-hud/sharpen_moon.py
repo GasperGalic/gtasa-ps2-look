@@ -19,7 +19,8 @@ SUPERSAMPLE = 4
 MOON = "coronamoon"
 MOON_SIDE = 64
 MOON_CIRCLE = (32.3, 31.9, 31.7)
-MOON_RIM = 1.2
+MOON_RIM = 1.5
+RIM_SHARPNESS = 2
 NEW_DETAIL_SHARE = 0.5
 PHASE_SHADOW = "lunar"
 SIGN_LETTERS = "roadsignfont"
@@ -39,15 +40,17 @@ def circle(centre_x: float, centre_y: float, radius: float) -> Pixels:
 
 def without_dark_rim(moon: Image.Image) -> Image.Image:
     centre_x, centre_y, radius = MOON_CIRCLE
+    colours = np.asarray(moon).copy()
 
     y, x = np.mgrid[:MOON_SIDE, :MOON_SIDE] + 0.5
-    distance = np.hypot(x - centre_x, y - centre_y)
-    scale = np.minimum(1, (radius - MOON_RIM) / distance.clip(0.1))
+    clean = np.hypot(x - centre_x, y - centre_y) <= radius - MOON_RIM
 
-    rows = (centre_y + (y - centre_y) * scale).astype(int)
-    columns = (centre_x + (x - centre_x) * scale).astype(int)
+    gaps = np.argwhere(~clean)[:, None] - np.argwhere(clean)[None]
+    closeness = 1.0 / np.square(gaps).sum(axis=-1) ** RIM_SHARPNESS
+    shares = closeness / closeness.sum(axis=1, keepdims=True)
 
-    return Image.fromarray(np.asarray(moon)[rows, columns])
+    colours[~clean] = (shares @ colours[clean]).round()
+    return Image.fromarray(colours)
 
 
 def sharp_moon(moon: Image.Image, enlarger: Path) -> Image.Image:
