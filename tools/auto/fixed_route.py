@@ -129,21 +129,32 @@ def take_picture(game: Game) -> Image.Image:
     return ImageGrab.grab()
 
 
-def wake_game(game: Game) -> None:
+def wake_game(game: Game) -> bool:
     for _ in range(WAKE_ATTEMPTS):
         focus()
 
         before = game.frame()
         time.sleep(1)
         if is_in_front() and game.frame() - before >= FRAMES_WHEN_AWAKE:
-            return
+            return game.is_playing()
+
+    return False
+
+
+def return_to_street(game: Game) -> None:
+    game.place(game.player(), *ICON_PLACE.start)
+
+    if wake_game(game):
+        game.hold_player(*ICON_PLACE.start, SECONDS_TO_LOAD)
+    else:
+        print("The game did not continue. Load your save again.")
 
 
 @contextmanager
 def recording_state(game: Game) -> Iterator[None]:
     values = (GAME_SPEED, TRAFFIC_AMOUNT, PEOPLE_AMOUNT)
 
-    slot = game.read(CHOSEN_SLOT, 1)
+    slot, clock = game.read(CHOSEN_SLOT, 1), game.clock()
     before = {address: game.read(address, 4) for address in values}
 
     try:
@@ -155,8 +166,8 @@ def recording_state(game: Game) -> Iterator[None]:
             game.write(address, value)
         game.write(CHOSEN_SLOT, slot)
         game.release_weather()
-        wake_game(game)
-        game.hold_player(*ICON_PLACE.start, SECONDS_TO_LOAD)
+        game.set_clock(*clock)
+        return_to_street(game)
 
 
 def record_scene(game: Game, scene: Scene, folder: Path) -> int:
@@ -227,7 +238,8 @@ def main() -> None:
     if problem:
         sys.exit(problem)
 
-    wake_game(game)
+    if not wake_game(game):
+        sys.exit("The game does not come to the front.")
     go_outdoors(game)
 
     with recording_state(game):

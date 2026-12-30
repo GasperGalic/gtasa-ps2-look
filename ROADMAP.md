@@ -45,7 +45,7 @@ Load a save that is after the first mission, with CJ on foot and not in a missio
 | 4. Minimap and weapon icons | 12:00 | 4, cloudy |
 
 - The script records only the weapons that CJ has, and prints their number. For all icons, use a save with a weapon in each slot.
-- Use the same resolution for both versions. The game without mods refuses 3840x2160 and stretches the picture on a wide screen.
+- Use the same resolution for both versions. The game without mods refuses 3840x2160. For the first recording, this limit was removed only in the memory of the running game. Without mods, the picture is stretched on a wide screen.
 - Do not use extra-sunny weather, because its heat haze moves the picture.
 
 ## Versions
