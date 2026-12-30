@@ -41,7 +41,8 @@
       "proof": 71
     },
     "Another key in QuickSave.ini works": {
-      "untested_issue": 58
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 58
     }
   }
 }
