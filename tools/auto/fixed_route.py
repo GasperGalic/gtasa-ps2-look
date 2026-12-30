@@ -144,7 +144,7 @@ def recording_state(game: Game) -> Iterator[None]:
             game.write(address, value)
         game.write(CHOSEN_SLOT, slot)
         game.release_weather()
-        focus()
+        bring_to_front()
         game.hold_player(*ICON_PLACE.start, SECONDS_TO_LOAD)
 
 
@@ -203,6 +203,14 @@ def record_icons(game: Game, folder: Path) -> int:
     return len(slots)
 
 
+def bring_to_front() -> None:
+    focus()
+
+    end = time.monotonic() + FRAME_WAIT_LIMIT
+    while not is_in_front() and time.monotonic() < end:
+        time.sleep(0.1)
+
+
 def go_outdoors(game: Game) -> None:
     game.enter_area(OUTDOORS)
     game.write(INDOOR_COLOURS, bytes(4))
@@ -216,7 +224,7 @@ def main() -> None:
     if problem:
         sys.exit(problem)
 
-    focus()
+    bring_to_front()
     go_outdoors(game)
 
     with recording_state(game):
