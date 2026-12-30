@@ -7,15 +7,19 @@
       "untested_issue": 61
     },
     "The minimap ring has the original ratio of width to height": {
-      "passed_version": "efdba58e704ccb91",
-      "proof": 57
+      "passed_version": "468976feb5d40b86",
+      "proof": 111
     },
     "The cutscene borders show and go away at once, and the subtitles are correct": {
-      "passed_version": "efdba58e704ccb91",
-      "proof": 57
+      "passed_version": "468976feb5d40b86",
+      "proof": 111
     },
     "The colours agree with the PS2 game by day and at night": {
       "untested_issue": 61
+    },
+    "Buildings and lights come out of the haze softly in fast flight": {
+      "passed_version": "468976feb5d40b86",
+      "proof": 111
     }
   }
 }
