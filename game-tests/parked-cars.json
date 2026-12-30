@@ -1,0 +1,12 @@
+{
+  "files": [
+    "tools/install/parked_cars.py"
+  ],
+  "situations": {
+    "The parked cars of Red County stand upright on the ground": {},
+    "The two added cars in Los Santos stand on their car park": {},
+    "A long drive through Red County stays at 30 fps with stable memory": {},
+    "Saves work with and without the folder": {},
+    "The added cars are gone after the folder is deleted": {}
+  }
+}

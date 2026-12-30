@@ -23,6 +23,7 @@ PICTURE_SECTION = "## Before and after"
 VISIBLE_FILE = re.compile(
     r"plugin-(?:1\.0|launcher)/.+\.(?:asi|ini)"
     r"|tools/sharp-hud/(?:(?!test_).+\.py|requirements\.txt)"
+    r"|tools/install/parked_cars\.py"
 )
 PICTURE = re.compile(
     r"!\[[^\]]+\]\(https://\S+\)|<img\s[^>]*src=\"https://[^\"]+\""

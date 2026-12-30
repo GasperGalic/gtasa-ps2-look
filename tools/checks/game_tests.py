@@ -12,7 +12,7 @@ LISTS = "game-tests"
 WHOLE_GAME = "whole-game"
 SECTION_MARK = "#"
 RELEASED_PLUGIN_FILES = ("plugin-1.0/*.asi", "plugin-1.0/*.ini")
-PICTURE_TOOLS = "tools/sharp-hud/*.py"
+RELEASED_TOOLS = ("tools/sharp-hud/*.py", "tools/install/parked_cars.py")
 DEVELOPMENT_TOOLS = {
     "tools/sharp-hud/check_map.py",
     "tools/sharp-hud/compare_map.py",
@@ -210,7 +210,7 @@ def versions_of(areas: Areas) -> dict[str, str]:
 
 
 def released_files() -> set[str]:
-    patterns = (*RELEASED_PLUGIN_FILES, PICTURE_TOOLS)
+    patterns = (*RELEASED_PLUGIN_FILES, *RELEASED_TOOLS)
     found = {
         path.relative_to(ROOT).as_posix()
         for pattern in patterns
