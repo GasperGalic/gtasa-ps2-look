@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from PIL import Image, ImageGrab
-from tools.auto.game_memory import Game
+from tools.auto.game_memory import WEATHERS, Game
 from tools.auto.hold_weapon import (
     CURRENT_SLOT,
     FIRST_WEAPON,
@@ -119,7 +119,8 @@ def start_problem(game: Game) -> str | None:
         return "Load a save and close the menu first."
     if game.vehicle():
         return "Leave the vehicle first."
-    if game.mission_flag() or not can_record(game):
+    has_mission_script = any(script.is_mission for script in game.scripts())
+    if has_mission_script or game.mission_flag() or not can_record(game):
         return "Finish the mission or the cutscene first."
 
     return None
@@ -161,16 +162,16 @@ def recording_state(game: Game) -> Iterator[None]:
 
     slot, clock = game.read(CHOSEN_SLOT, 1), game.clock()
     before = {address: game.read(address, 4) for address in values}
+    weathers = {address: game.read(address, 2) for address in WEATHERS}
 
     try:
         game.write_floats(TRAFFIC_AMOUNT, 0)
         game.write_floats(PEOPLE_AMOUNT, 0)
         yield
     finally:
-        for address, value in before.items():
+        for address, value in (before | weathers).items():
             game.write(address, value)
         game.write(CHOSEN_SLOT, slot)
-        game.release_weather()
         game.set_clock(*clock)
         return_to_street(game)
 
