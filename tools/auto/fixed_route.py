@@ -25,6 +25,7 @@ SLOW_SPEED = 0.25
 FRAMES_TO_LOAD, FRAMES_TO_SHOW_ICON, NEW_FRAMES = 240, 30, 3
 SECONDS_TO_LOAD = 8
 FRAME_WAIT_LIMIT = 5
+WAKE_ATTEMPTS, FRAMES_WHEN_AWAKE = 10, 20
 HUD_PARTS = {"weapon": (0.72, 0.0, 1.0, 0.3), "minimap": (0.0, 0.7, 0.28, 1.0)}
 
 
@@ -49,7 +50,7 @@ SCENES = {
     ),
 }
 EMPTY_PLACE = Scene(
-    (-2300, -1650, 600), (-2300, -1600, 600), 10, 12, CLOUDY, -0.1
+    (2900, -2300, 600), (2900, -2250, 600), 10, 12, CLOUDY, -0.1
 )
 ICON_PLACE = Scene(
     (1529.5, -1668, 13.4), (1529.5, -1600, 13.4), 10, 12, CLOUDY, -0.1
@@ -128,6 +129,16 @@ def take_picture(game: Game) -> Image.Image:
     return ImageGrab.grab()
 
 
+def wake_game(game: Game) -> None:
+    for _ in range(WAKE_ATTEMPTS):
+        focus()
+
+        before = game.frame()
+        time.sleep(1)
+        if is_in_front() and game.frame() - before >= FRAMES_WHEN_AWAKE:
+            return
+
+
 @contextmanager
 def recording_state(game: Game) -> Iterator[None]:
     values = (GAME_SPEED, TRAFFIC_AMOUNT, PEOPLE_AMOUNT)
@@ -144,7 +155,7 @@ def recording_state(game: Game) -> Iterator[None]:
             game.write(address, value)
         game.write(CHOSEN_SLOT, slot)
         game.release_weather()
-        focus()
+        wake_game(game)
         game.hold_player(*ICON_PLACE.start, SECONDS_TO_LOAD)
 
 
