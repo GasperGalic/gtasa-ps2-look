@@ -8,14 +8,16 @@ from typing import NamedTuple
 
 from PIL import Image, ImageGrab
 from tools.auto.game_memory import Game
-from tools.auto.hold_weapon import CURRENT_SLOT, WEAPON_SLOTS
+from tools.auto.hold_weapon import WEAPON_SLOTS
 from tools.shared.game_window import focus, is_in_front
 
 Point = tuple[float, float, float]
 
 GAME_SPEED = 0xB7CB64
+CHOSEN_SLOT = 0xB7CDBC
 TRAFFIC_AMOUNT, PEOPLE_AMOUNT = 0x8A5B20, 0x8D2530
 CLOUDY, RAINY = 4, 8
+OUTDOORS = 0
 PICTURES_PER_SECOND = 10
 SLOW_SPEED = 0.25
 SECONDS_TO_LOAD = 8
@@ -95,10 +97,9 @@ def show_view(game: Game, scene: Scene, point: Point) -> None:
 
 @contextmanager
 def recording_state(game: Game) -> Iterator[None]:
-    slot_address = game.player() + CURRENT_SLOT
     values = (GAME_SPEED, TRAFFIC_AMOUNT, PEOPLE_AMOUNT)
 
-    slot = game.read(slot_address, 1)
+    slot = game.read(CHOSEN_SLOT, 1)
     before = {address: game.read(address, 4) for address in values}
 
     try:
@@ -108,7 +109,7 @@ def recording_state(game: Game) -> Iterator[None]:
     finally:
         for address, value in before.items():
             game.write(address, value)
-        game.write(slot_address, slot)
+        game.write(CHOSEN_SLOT, slot)
         game.release_weather()
 
 
@@ -147,7 +148,7 @@ def record_icons(game: Game, folder: Path) -> None:
     game.write_floats(GAME_SPEED, 1)
 
     for slot in range(WEAPON_SLOTS):
-        game.write(game.player() + CURRENT_SLOT, bytes([slot]))
+        game.write(CHOSEN_SLOT, bytes([slot]))
         hold_view(game, ICON_PLACE, ICON_PLACE.start, 1)
 
         picture = ImageGrab.grab()
@@ -158,6 +159,7 @@ def record_icons(game: Game, folder: Path) -> None:
 def main() -> None:
     game, folder = Game(int(sys.argv[1])), Path(sys.argv[2])
     focus()
+    game.enter_area(OUTDOORS)
 
     with recording_state(game):
         for name, scene in SCENES.items():
