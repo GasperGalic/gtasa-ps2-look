@@ -83,6 +83,15 @@ def second_copies(plugins: Path, game: Path) -> list[Path]:
     ]
 
 
+def copies_problem(plugins: Path, game: Path) -> str | None:
+    copies = second_copies(plugins, game)
+    if not copies:
+        return None
+
+    places = "\n".join(map(str, copies))
+    return f"Move these plugins out of their folder first:\n{places}"
+
+
 def install(plugins: Path, game: Path) -> Iterator[str]:
     for plugin in sorted(plugins.glob("*.asi")):
         state = state_of(plugin, game)
@@ -123,7 +132,8 @@ def remove(plugins: Path, game: Path) -> Iterator[str]:
             yield f"{plugin.name} stays. {reason}"
             continue
 
-        replace_file(installed, game / REPLACED / plugin.name)
+        if state_of(plugin, game) is State.OLD:
+            replace_file(installed, game / REPLACED / plugin.name)
         installed.unlink()
         yield f"Removed: {plugin.name}"
 
@@ -131,6 +141,9 @@ def remove(plugins: Path, game: Path) -> Iterator[str]:
 def check(plugins: Path, game: Path) -> Iterator[str]:
     for plugin in sorted(plugins.glob("*.asi")):
         yield f"{plugin.name}: {state_of(plugin, game).value}"
+
+    for copy in second_copies(plugins, game):
+        yield f"Second copy: {copy}"
 
 
 COMMANDS = {"check": check, "install": install, "remove": remove}
@@ -143,14 +156,9 @@ def main() -> int:
     command, game = sys.argv[1], Path(sys.argv[2])
     problem = folder_problem(game)
     if not problem and command != "check":
-        problem = write_problem(game)
+        problem = write_problem(game) or copies_problem(PLUGINS, game)
     if problem:
         sys.exit(problem)
-
-    copies = second_copies(PLUGINS, game)
-    if copies:
-        places = "\n".join(map(str, copies))
-        sys.exit(f"Move these plugins out of their folder first:\n{places}")
 
     try:
         done = 0

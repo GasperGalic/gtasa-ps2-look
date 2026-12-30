@@ -11,6 +11,7 @@ from plugins import (
     REPLACED,
     VERSION_1_0_US,
     State,
+    check,
     folder_problem,
     install,
     remove,
@@ -125,6 +126,24 @@ class PluginsTest(unittest.TestCase):
             copy.write_bytes(b"old")
 
         self.assertEqual(second_copies(self.plugins, self.game), copies)
+
+    def test_check_shows_states_and_second_copies(self) -> None:
+        copy = self.game / "scripts" / "RoadGuide.asi"
+        copy.parent.mkdir()
+        copy.write_bytes(b"old")
+
+        lines = self.run_command(check)
+
+        self.assertIn("RoadGuide.asi: not installed", lines)
+        self.assertIn(f"Second copy: {copy}", lines)
+
+    def test_remove_keeps_the_copy_from_before_the_update(self) -> None:
+        (self.game / "RoadGuide.asi").write_bytes(b"old")
+        self.run_command(install)
+        self.run_command(remove)
+
+        copy = self.game / REPLACED / "RoadGuide.asi"
+        self.assertEqual(copy.read_bytes(), b"old")
 
     def test_a_failed_copy_leaves_no_unfinished_file(self) -> None:
         target = self.game / "RoadGuide.asi"
