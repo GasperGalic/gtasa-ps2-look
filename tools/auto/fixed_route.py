@@ -79,12 +79,14 @@ def record_scene(game: Game, scene: Scene, folder: Path) -> int:
 
     count = 0
     game.write_floats(GAME_SPEED, SLOW_SPEED)
-    for point in path_points(scene):
-        hold_view(game, scene, point, SECONDS_TO_SETTLE)
-        ImageGrab.grab().save(folder / f"{count:04}.jpg", quality=95)
-        count += 1
+    try:
+        for point in path_points(scene):
+            hold_view(game, scene, point, SECONDS_TO_SETTLE)
+            ImageGrab.grab().save(folder / f"{count:04}.jpg", quality=95)
+            count += 1
+    finally:
+        game.write_floats(GAME_SPEED, 1)
 
-    game.write_floats(GAME_SPEED, 1)
     return count
 
 
