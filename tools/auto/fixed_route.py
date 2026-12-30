@@ -18,7 +18,7 @@ CHOSEN_SLOT = 0xB7CDBC
 INDOOR_COLOURS = 0xB7C484
 TRAFFIC_AMOUNT, PEOPLE_AMOUNT = 0x8A5B20, 0x8D2530
 CLOUDY, RAINY = 4, 8
-OUTDOORS = 0
+OUTDOORS, FIST_SLOT = 0, 0
 PICTURES_PER_SECOND = 10
 SLOW_SPEED = 0.25
 SECONDS_TO_LOAD = 8
@@ -166,12 +166,12 @@ def cut_part(
     )
 
 
-def filled_slots(game: Game) -> list[int]:
+def shown_slots(game: Game) -> list[int]:
     first = game.player() + FIRST_WEAPON
     return [
         slot
         for slot in range(WEAPON_SLOTS)
-        if game.number(first + WEAPON_SIZE * slot)
+        if slot == FIST_SLOT or game.number(first + WEAPON_SIZE * slot)
     ]
 
 
@@ -179,7 +179,7 @@ def record_icons(game: Game, folder: Path) -> int:
     folder.mkdir(parents=True)
     game.write_floats(GAME_SPEED, 1)
 
-    slots = filled_slots(game)
+    slots = shown_slots(game)
     for slot in slots:
         game.write(CHOSEN_SLOT, bytes([slot]))
         hold_view(game, ICON_PLACE, ICON_PLACE.start, 1)
@@ -215,7 +215,7 @@ def main() -> None:
             print(f"{name}: {count} pictures")
 
         count = record_icons(game, folder / "4 Minimap and weapon icons")
-        print(f"4 Weapon icons: {count} of {WEAPON_SLOTS} slots have a weapon")
+        print(f"4 Weapon icons: {count} of {WEAPON_SLOTS} slots")
 
 
 if __name__ == "__main__":
