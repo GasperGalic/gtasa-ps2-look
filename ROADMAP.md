@@ -35,12 +35,17 @@ Make one recording of version 1.0 without mods. This is the baseline for all ver
 - Use one save for all recordings. Keep a copy of it outside the repository, and do not delete it after a test.
 - The baseline shows sharpness and faults. For colours, sky and light, compare with the PS2 game.
 
-This route is a proposal. Before the first recording, write the exact hour and weather of each step here. Do not use extra-sunny weather, because its heat haze moves the picture.
+Start a game, then run `python -m tools.auto.fixed_route <process id> <new folder>`. CJ glides along the route at a slow game speed, without cars and people, so that the pictures of two versions show the same places. The script has the exact places.
 
-1. Walk in Grove Street at dusk. Stay away from the mission marker, because it starts a cutscene.
-2. Drive on a freeway in daylight.
-3. Go through the city at night in the rain.
-4. Show the minimap and the weapon icons from near.
+| Scene | Hour | Weather |
+|---|---|---|
+| 1. Grove Street at dusk | 20:00 | 4, cloudy |
+| 2. Freeway in Los Santos by day | 12:00 | 4, cloudy |
+| 3. City at night in the rain | 23:00 | 8, the rain of San Fierro. Los Santos has no rain of its own. |
+| 4. Minimap and weapon icons | 12:00 | 4, cloudy |
+
+- Use the same resolution for both versions. The game without mods refuses 3840x2160 and stretches the picture on a wide screen.
+- Do not use extra-sunny weather, because its heat haze moves the picture.
 
 ## Versions
 The roadmap gives direction. Other ideas that obey the look rule are welcome.
