@@ -270,8 +270,10 @@ def main() -> None:
 
     try:
         record_route(game, folder)
-    except (RuntimeError, OSError) as reason:
+    except RuntimeError as reason:
         sys.exit(f"The recording stopped. {reason}")
+    except OSError as error:
+        sys.exit(f"The game closed, or a picture was not saved. {error}")
 
 
 if __name__ == "__main__":
