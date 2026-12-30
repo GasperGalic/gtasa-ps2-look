@@ -53,6 +53,7 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 - Compared with the PC game without mods, our version has less haze on the freeway, so far buildings are clearer. At night in the rain, it is brighter and greener. Nobody compared this with the PS2 game.
 
 ## Our plugins
+- The game copies exactly 28 bytes of the save folder name (`0x745039`). The name of SeparateSaves needs 32, so the plugin also changes the length. SilentPatch replaces this function and copies the full name.
 - QuickSave refuses in a mission, in a vehicle, in the air and indoors. The plugin looks at the mission flag and for an active mission script.
 - RestartMission runs a short script with the commands of the game: mission flag, control off, fade, place, load the scene, start the mission. The marker script of the game also reacts to CJ at the start. Without the mission flag, the mission ran two times at the same time.
 - RestartMission in the game: 35 restarts of the first mission with one copy of the mission each time, 25 of them with an earlier build. Restart from a car and the limit of 30 seconds: pass.
