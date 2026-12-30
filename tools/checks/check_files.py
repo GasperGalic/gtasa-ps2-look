@@ -1,11 +1,12 @@
 import codecs
 import configparser
 import re
-import subprocess
 import sys
 import tomllib
 from collections.abc import Iterator
 from pathlib import Path
+
+from tracked_files import tracked_files
 
 MAXIMUM_LINES = 200
 MAXIMUM_BYTES = 10 * 1024
@@ -78,9 +79,7 @@ def type_exception_problems(settings: str) -> Iterator[str]:
 
 
 def problems() -> Iterator[str]:
-    listing = subprocess.check_output(["git", "ls-files", "-z"], text=True)
-
-    for path in map(Path, filter(None, listing.split("\0"))):
+    for path in tracked_files(Path()):
         if is_forbidden(path):
             yield f"{path} must not be in the repository."
 

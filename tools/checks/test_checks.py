@@ -1,8 +1,13 @@
+import contextlib
 import json
+import os
+import subprocess
 import tempfile
 import unittest
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from check_files import (
     instruction_problems,
@@ -11,6 +16,7 @@ from check_files import (
     personal_folder_problems,
     type_exception_problems,
 )
+from check_files import problems as file_problems
 from check_merge_readiness import merge_status
 from check_plugins import (
     Record,
@@ -36,6 +42,7 @@ from check_untested import (
 )
 from check_versions import include_problems, shared_address_problems
 from find_comments import comment_lines
+from find_comments import main as find_comments_main
 from game_tests import (
     WHOLE_GAME,
     Areas,
@@ -50,6 +57,25 @@ from game_tests import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+@contextlib.contextmanager
+def repository_with(name: str, text: str) -> Iterator[None]:
+    outside_git = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("GIT_")
+    }
+
+    with (
+        mock.patch.dict(os.environ, outside_git, clear=True),
+        tempfile.TemporaryDirectory() as folder,
+        contextlib.chdir(folder),
+    ):
+        Path(name).write_text(text, encoding="utf-8")
+        subprocess.run(["git", "init", "--quiet"], check=True)
+        subprocess.run(["git", "add", "."], check=True)
+        yield
 
 
 def places_in(node: dict[str, Any]) -> list[str]:
@@ -162,6 +188,13 @@ class CheckFilesTest(unittest.TestCase):
         wide_text = f"C:/Users/{name}".encode("utf-16-le")
         found = personal_folder_problems(Path("a.asi"), b"MZ\x01" + wide_text)
         self.assertTrue(list(found))
+
+    def test_file_name_with_special_letters(self) -> None:
+        name = "Someone"
+
+        with repository_with("\u017diga.py", f"# C:/Users/{name}/a\n"):
+            self.assertEqual(len(list(file_problems())), 1)
+            self.assertEqual(find_comments_main(), 1)
 
     def test_forbidden_files(self) -> None:
         self.assertTrue(is_forbidden(Path("models/hud.txd")))
