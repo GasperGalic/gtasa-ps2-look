@@ -40,7 +40,11 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 - SilentPatch already corrects the phases of the moon, the parachute, the double rear wheels of trucks and the blur of rotors.
 - Radio icons in the audio menu: all icons have full brightness in the running game, as the list tells. The code at `0x5746F0` seems to draw the others with an opacity of 30, but the game does not show this.
 - Keep `explicitBuildingPipe=0` in SkyGfx. With 1, only 46 model parts with night colours get the PS2 look, and 12858 do not.
-- The `.ipl` files have 1045 places for parked cars. The game permits 5 parked cars by day, 10 from 22:00 to 06:59, and 12 cars in total. It permits 25 people. No source gives the numbers of the PS2 game. In Jefferson, only 4 parked cars were there, by day and at night. A higher limit alone does not add cars there.
+- The original `.ipl` files have 1045 places for parked cars, but none in the 13 files `countrye_stream*.ipl` of Red County. The mod pack "PS2 Features to PC" has 65 places there. Nobody compared them with a PS2 disc.
+- The part "PS2 Map + Fix" of the pack has 2 more places on a car park in Los Santos, at (2065, -1920) and (2059, -1904). It also has a truck at (-31, 1076), but in the place of a plane of our game. This is a change by the pack, so the tool does not add it.
+- Two of the 65 places show no car: a motorbike at (2165, -105) and a car at (855, -581). In the pack, they are 1.5 m below the ground.
+- A parked car appears only when the player comes from farther away.
+- The game permits 5 parked cars by day, 10 from 22:00 to 06:59, and 12 cars in total. It permits 25 people. No source gives the numbers of the PS2 game. In Jefferson, only 4 parked cars were there, by day and at night. A higher limit alone does not add cars there.
 - 29 models of Las Venturas are in the files, but no `.ipl` file places them. Seven are for the Four Dragons Casino and The Visage: `vgsEdragon`, `trdflwrbedq`, `triadbush`, `trdpillar01`, `trdlamp01`, `visagesign04` and `lodagesign04`. The PC files do not have their positions.
 
 ## Our plugins

@@ -297,10 +297,15 @@ class CheckPullRequestTest(unittest.TestCase):
             "plugin-launcher/A.asi",
             "tools/sharp-hud/build.py",
             "tools/sharp-hud/requirements.txt",
+            "tools/install/parked_cars.py",
         ):
             self.assertTrue(list(picture_problems("", ["NOTES.md", file])))
 
-        others = ["NOTES.md", "tools/sharp-hud/test_picture_tools.py"]
+        others = [
+            "NOTES.md",
+            "tools/sharp-hud/test_picture_tools.py",
+            "tools/install/plugins.py",
+        ]
         self.assertFalse(list(picture_problems("", others)))
 
     def test_attribution(self) -> None:
