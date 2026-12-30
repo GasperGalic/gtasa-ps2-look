@@ -7,11 +7,12 @@
   ],
   "situations": {
     "Each weapon shows its correct icon": {
-      "untested_issue": 60
+      "passed_version": "831d9d2473ea0cae",
+      "proof": 92
     },
     "The frame does not move when the player changes weapons": {
-      "passed_version": "d7769b33097b4d84",
-      "proof": 60
+      "passed_version": "831d9d2473ea0cae",
+      "proof": 92
     }
   }
 }

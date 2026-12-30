@@ -12,6 +12,7 @@ import sharpen_plates
 import sign_letters
 from build_map_tiles import texture_dictionary
 from check_used_pictures import names_in_archive, unused_pictures
+from extract_from_archive import has_weapon_icon
 from false_lines import permitted_contrasts, remove_false_lines
 from join_map import decode
 from picture_types import Pixels
@@ -114,6 +115,16 @@ class PictureToolsTest(unittest.TestCase):
         ]
         path.write_bytes(build_dictionary(chunks))
         return path
+
+    def test_finds_weapon_icons_with_small_and_capital_letters(self) -> None:
+        icon = small_icon_with_a_stick()
+
+        for name in ("ak47icon", "gun_paraIcon"):
+            dictionary = build_dictionary([native_texture(name, icon, 1)])
+            self.assertTrue(has_weapon_icon(dictionary), name)
+
+        wall = build_dictionary([native_texture("Heliconcrete", icon, 1)])
+        self.assertFalse(has_weapon_icon(wall))
 
     def test_a_written_picture_reads_back_the_same(self) -> None:
         original = noise(32, 16)

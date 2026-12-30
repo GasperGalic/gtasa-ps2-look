@@ -1,3 +1,4 @@
+import re
 import struct
 import sys
 from collections.abc import Iterator
@@ -5,6 +6,7 @@ from pathlib import Path
 
 SECTOR = 2048
 WEAPON_DICTIONARY_LIMIT = 200 * SECTOR
+WEAPON_ICON_NAME = re.compile(rb"icon\0", re.IGNORECASE)
 
 
 def read_dictionaries(archive_path: str) -> Iterator[tuple[str, bytes]]:
@@ -24,6 +26,11 @@ def read_dictionaries(archive_path: str) -> Iterator[tuple[str, bytes]]:
                 yield name, archive.read((streaming or size) * SECTOR)
 
 
+def has_weapon_icon(dictionary: bytes) -> bool:
+    is_small = len(dictionary) <= WEAPON_DICTIONARY_LIMIT
+    return is_small and WEAPON_ICON_NAME.search(dictionary) is not None
+
+
 def extract(archive_path: str, map_folder: str, weapon_folder: str) -> None:
     for folder in (map_folder, weapon_folder):
         Path(folder).mkdir(parents=True, exist_ok=True)
@@ -31,7 +38,7 @@ def extract(archive_path: str, map_folder: str, weapon_folder: str) -> None:
     for name, data in read_dictionaries(archive_path):
         if name.startswith("radar"):
             Path(map_folder, name).write_bytes(data)
-        elif len(data) <= WEAPON_DICTIONARY_LIMIT and b"icon" in data:
+        elif has_weapon_icon(data):
             Path(weapon_folder, name).write_bytes(data)
 
 
