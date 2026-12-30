@@ -44,3 +44,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
+      - name: Block the merge if this check did not finish
+        if: failure()
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_COMMIT" \
+            -f state=error \
+            -f context="Review and risk" \
+            -f description="The review check did not finish. Run it again."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
