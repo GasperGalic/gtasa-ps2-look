@@ -32,6 +32,15 @@ jobs:
       issues: read
       statuses: write
     steps:
+      - name: Block the merge until this check finishes
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_COMMIT" \
+            -f state=pending \
+            -f context="Review and risk" \
+            -f description="The review check is not finished."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -43,14 +52,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
-      - name: Block the merge if this check did not finish
-        if: failure()
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_COMMIT" \
-            -f state=error \
-            -f context="Review and risk" \
-            -f description="The review check did not finish. Run it again."
-        env:
-          GH_TOKEN: ${{ github.token }}
           HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
