@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from dxt1 import compress
 from picture_types import Pixels
 from PIL import Image, ImageFilter
 from sharpen_hud_icons import (
@@ -44,6 +45,7 @@ DICTIONARIES = {
     "txd/LD_CHAT.txd": SMOOTH_MODEL,
     "txd/LD_BUM.txd": SMOOTH_MODEL,
 }
+PICTURES_WITH_SMALL_FACES = {"title_pc_EU", "title_pc_US"}
 SCRIPT_PICTURES = "LD_"
 DDS_HEADER = 128
 SMALLEST_SIDE = 4
@@ -119,6 +121,26 @@ def enlarge(
         return results
 
 
+def enlarge_pictures(
+    images: dict[str, Image.Image], enlarger: Path, model: str
+) -> dict[str, Image.Image]:
+    layers: dict[str, dict[str, Image.Image]] = {}
+    for name, image in images.items():
+        has_small_faces = name in PICTURES_WITH_SMALL_FACES
+        chosen_model = FAITHFUL_MODEL if has_small_faces else model
+        group = layers.setdefault(chosen_model, {})
+
+        group[f"{name}.colour"] = image.convert("RGB")
+        if image.getchannel("A").histogram()[255] < image.width * image.height:
+            group[f"{name}.opacity"] = image.getchannel("A")
+
+    results = {}
+    for chosen_model, group in layers.items():
+        results.update(enlarge(group, enlarger, chosen_model))
+
+    return results
+
+
 def limited(image: Image.Image) -> Image.Image:
     reduction = max(1, max(image.size) // LARGEST_SIDE)
 
@@ -134,13 +156,21 @@ def compressed(image: Image.Image) -> bytes:
     return stream.getvalue()[DDS_HEADER:]
 
 
+def compressed_picture(name: str, image: Image.Image) -> bytes:
+    if name in PICTURES_WITH_SMALL_FACES:
+        return compress(image)
+
+    return compressed(image)
+
+
 def opaque_texture(name: str, image: Image.Image) -> bytes:
     width, height = image.size
     levels, count = b"", 0
 
     while min(width >> count, height >> count) >= SMALLEST_SIDE:
         size = (width >> count, height >> count)
-        pixels = compressed(image.resize(size, Image.Resampling.BOX))
+        copy = image.resize(size, Image.Resampling.BOX)
+        pixels = compressed_picture(name, copy)
         levels += struct.pack("<I", len(pixels)) + pixels
         count += 1
 
@@ -165,14 +195,7 @@ def opaque_texture(name: str, image: Image.Image) -> bytes:
 
 def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
     images = {t["name"]: picture(t) for t in textures(source)}
-
-    layers = {}
-    for name, image in images.items():
-        layers[f"{name}.colour"] = image.convert("RGB")
-        if image.getchannel("A").histogram()[255] < image.width * image.height:
-            layers[f"{name}.opacity"] = image.getchannel("A")
-
-    results = enlarge(layers, enlarger, model)
+    results = enlarge_pictures(images, enlarger, model)
 
     body = []
     for name, image in images.items():

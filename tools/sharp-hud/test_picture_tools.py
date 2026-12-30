@@ -190,6 +190,44 @@ class PictureToolsTest(unittest.TestCase):
         )
         self.assertIn("LD_RACE.txd", {path.name for path in script_pictures})
 
+    def test_the_title_screen_keeps_its_small_faces(self) -> None:
+        names = ("title_pc_EU", "title_pc_US", "loadsc1")
+        original = noise(16, 16)
+        source = self.dictionary(dict.fromkeys(names, original))
+        smooth_model = sharpen_menu_pictures.SMOOTH_MODEL
+        used_models = {}
+
+        def enlarge_and_record(
+            images: dict[str, Image.Image], enlarger: Path, model: str
+        ) -> dict[str, Image.Image]:
+            used_models.update(dict.fromkeys(images, model))
+            return enlarge_without_model(images, enlarger, model)
+
+        with (
+            patch.object(sharpen_menu_pictures, "enlarge", enlarge_and_record),
+            patch.object(sharpen_menu_pictures, "restore_small_text"),
+        ):
+            sharpen_menu_pictures.sharpen(source, UNUSED, smooth_model)
+
+        faithful_model = sharpen_menu_pictures.FAITHFUL_MODEL
+        self.assertEqual(used_models["title_pc_EU.colour"], faithful_model)
+        self.assertEqual(used_models["title_pc_US.colour"], faithful_model)
+        self.assertEqual(used_models["loadsc1.colour"], smooth_model)
+
+    def test_the_title_screen_loses_less_in_its_file(self) -> None:
+        image = noise(64, 64, "RGB")
+        path = self.folder / "pictures.txd"
+
+        def file_error(name: str) -> float:
+            texture = sharpen_menu_pictures.opaque_texture(name, image)
+            path.write_bytes(build_dictionary([texture]))
+            stored = picture(next(textures(path))).convert("RGB")
+
+            difference = np.asarray(stored, float) - np.asarray(image, float)
+            return float((difference**2).mean())
+
+        self.assertLess(file_error("title_pc_US"), file_error("loadsc1"))
+
     def test_the_check_finds_a_picture_that_the_game_does_not_use(self) -> None:
         archive = self.folder / "gta3.img"
         entry = struct.pack("<IHH24s", 1, 1, 0, b"ak47.txd")
