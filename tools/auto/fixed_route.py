@@ -8,7 +8,7 @@ from typing import NamedTuple
 
 from PIL import Image, ImageGrab
 from tools.auto.game_memory import Game
-from tools.auto.hold_weapon import WEAPON_SLOTS
+from tools.auto.hold_weapon import FIRST_WEAPON, WEAPON_SIZE, WEAPON_SLOTS
 from tools.shared.game_window import focus, is_in_front
 
 Point = tuple[float, float, float]
@@ -166,17 +166,29 @@ def cut_part(
     )
 
 
-def record_icons(game: Game, folder: Path) -> None:
+def filled_slots(game: Game) -> list[int]:
+    first = game.player() + FIRST_WEAPON
+    return [
+        slot
+        for slot in range(WEAPON_SLOTS)
+        if game.number(first + WEAPON_SIZE * slot)
+    ]
+
+
+def record_icons(game: Game, folder: Path) -> int:
     folder.mkdir(parents=True)
     game.write_floats(GAME_SPEED, 1)
 
-    for slot in range(WEAPON_SLOTS):
+    slots = filled_slots(game)
+    for slot in slots:
         game.write(CHOSEN_SLOT, bytes([slot]))
         hold_view(game, ICON_PLACE, ICON_PLACE.start, 1)
 
         picture = take_picture(game)
         for name, part in HUD_PARTS.items():
             cut_part(picture, part).save(folder / f"{name}-{slot:02}.png")
+
+    return len(slots)
 
 
 def go_outdoors(game: Game) -> None:
@@ -202,7 +214,8 @@ def main() -> None:
             count = record_scene(game, scene, folder / name)
             print(f"{name}: {count} pictures")
 
-        record_icons(game, folder / "4 Minimap and weapon icons")
+        count = record_icons(game, folder / "4 Minimap and weapon icons")
+        print(f"4 Weapon icons: {count} of {WEAPON_SLOTS} slots have a weapon")
 
 
 if __name__ == "__main__":
