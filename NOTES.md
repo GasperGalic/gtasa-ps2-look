@@ -48,6 +48,10 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 - The game permits 5 parked cars by day, 10 from 22:00 to 06:59, and 12 cars in total. It permits 25 people. No source gives the numbers of the PS2 game. In Jefferson, only 4 parked cars were there, by day and at night. A higher limit alone does not add cars there.
 - 29 models of Las Venturas are in the files, but no `.ipl` file places them. Seven are for the Four Dragons Casino and The Visage: `vgsEdragon`, `trdflwrbedq`, `triadbush`, `trdpillar01`, `trdlamp01`, `visagesign04` and `lodagesign04`. The PC files do not have their positions.
 
+## Fixed route
+- The first recording is of version 1.0 without mods and of our version on 30 December 2026, both at 3840x2160. The path and the direction of the camera are the same. Our version shows more at the sides, because the game without mods stretches the picture.
+- Compared with the PC game without mods, our version has less haze on the freeway, so far buildings are clearer. At night in the rain, it is brighter and greener. Nobody compared this with the PS2 game.
+
 ## Our plugins
 - QuickSave refuses in a mission, in a vehicle, in the air and indoors. The plugin looks at the mission flag and for an active mission script.
 - RestartMission runs a short script with the commands of the game: mission flag, control off, fade, place, load the scene, start the mission. The marker script of the game also reacts to CJ at the start. Without the mission flag, the mission ran two times at the same time.

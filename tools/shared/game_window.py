@@ -34,6 +34,7 @@ BUTTONS = {"left": (2, 4), "right": (8, 16)}
 MOUSE_MOVE, MOUSE_WHEEL = 0x1, 0x800
 KEY_RELEASE, KEY_SCAN_CODE, KEY_EXTENDED = 2, 8, 1
 ALT_KEY, SHOW_RESTORED = 0x12, 9
+SCREEN_SIDES = (0, 1)
 PICTURE_SIZE = (1280, 720)
 
 user = ctypes.WinDLL("user32")
@@ -108,6 +109,22 @@ def find_window() -> int | None:
 
 def is_in_front() -> bool:
     return bool(user.GetForegroundWindow() == find_window())
+
+
+def fills_main_screen() -> bool:
+    window = find_window()
+    if window is None:
+        return False
+
+    area = wintypes.RECT()
+    user.GetWindowRect(window, ctypes.byref(area))
+
+    screen = [user.GetSystemMetrics(side) for side in SCREEN_SIDES]
+    starts_at_corner = area.left <= 0 and area.top <= 0
+    return starts_at_corner and all(
+        end >= side
+        for end, side in zip((area.right, area.bottom), screen, strict=True)
+    )
 
 
 def focus() -> None:
