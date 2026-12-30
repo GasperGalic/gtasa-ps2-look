@@ -9,13 +9,14 @@ from typing import NamedTuple
 from PIL import Image, ImageGrab
 from tools.auto.game_memory import Game
 from tools.auto.hold_weapon import FIRST_WEAPON, WEAPON_SIZE, WEAPON_SLOTS
-from tools.shared.game_window import focus, is_in_front
+from tools.shared.game_window import fills_main_screen, focus, is_in_front
 
 Point = tuple[float, float, float]
 
 GAME_SPEED = 0xB7CB64
 CHOSEN_SLOT = 0xB7CDBC
 INDOOR_COLOURS = 0xB7C484
+CURRENT_HEADING, WANTED_HEADING = 0x558, 0x55C
 TRAFFIC_AMOUNT, PEOPLE_AMOUNT = 0x8A5B20, 0x8D2530
 CLOUDY, RAINY = 4, 8
 OUTDOORS, FIST_SLOT = 0, 0
@@ -60,6 +61,11 @@ def camera_angle(scene: Scene) -> float:
     return math.atan2(-dy, -dx)
 
 
+def heading(scene: Scene) -> float:
+    dx, dy = scene.end[0] - scene.start[0], scene.end[1] - scene.start[1]
+    return math.atan2(-dx, dy)
+
+
 def path_points(scene: Scene) -> Iterator[Point]:
     seconds = math.dist(scene.start, scene.end) / scene.speed
     count = round(seconds * PICTURES_PER_SECOND)
@@ -77,6 +83,8 @@ def set_view(game: Game, scene: Scene, point: Point) -> None:
     game.set_clock(scene.hour)
     game.set_weather(scene.weather)
     game.place(game.player(), *point)
+    for offset in (CURRENT_HEADING, WANTED_HEADING):
+        game.write_floats(game.player() + offset, heading(scene))
     game.turn_camera(camera_angle(scene), scene.camera_height)
 
 
@@ -96,20 +104,26 @@ def hold_view(game: Game, scene: Scene, point: Point, frames: int) -> None:
             last, last_change = game.frame(), time.monotonic()
 
 
+def can_record(game: Game) -> bool:
+    return game.is_playing() and game.has_control() and game.is_free()
+
+
 def start_problem(game: Game) -> str | None:
     if not game.is_playing():
         return "Load a save and close the menu first."
     if game.vehicle():
         return "Leave the vehicle first."
-    if game.mission_flag() or not game.has_control():
+    if game.mission_flag() or not can_record(game):
         return "Finish the mission or the cutscene first."
 
     return None
 
 
 def take_picture(game: Game) -> Image.Image:
-    if not is_in_front() or not game.is_playing() or not game.has_control():
-        raise RuntimeError("The game is not in front, or a scene started.")
+    if not is_in_front() or not fills_main_screen():
+        raise RuntimeError("The game must fill the main screen.")
+    if not can_record(game):
+        raise RuntimeError("The menu, a scene or an arrest started.")
 
     return ImageGrab.grab()
 
