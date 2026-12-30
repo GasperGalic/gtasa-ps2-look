@@ -133,6 +133,7 @@ def recording_state(game: Game) -> Iterator[None]:
             game.write(address, value)
         game.write(CHOSEN_SLOT, slot)
         game.release_weather()
+        game.place(game.player(), *ICON_PLACE.start)
 
 
 def record_scene(game: Game, scene: Scene, folder: Path) -> int:
@@ -186,6 +187,8 @@ def go_outdoors(game: Game) -> None:
 def main() -> None:
     game, folder = Game(int(sys.argv[1])), Path(sys.argv[2])
     problem = start_problem(game)
+    if folder.exists():
+        problem = "Use a new folder for the recording."
     if problem:
         sys.exit(problem)
 
