@@ -143,6 +143,13 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
           "where": ["plugin-1.0/QuickSave.ini", "plugin-1.0/RoadGuide.ini", "plugin-1.0/CollectibleFinder.ini"],
           "test": "Start the game and press the new key."
         },
+        "install": {
+          "label": "Install or update our plugins",
+          "text": "Close the game first. The tool copies new and changed plugins, keeps your .ini files, and keeps a copy of each replaced plugin. With check in place of install, it only shows what is installed.",
+          "where": ["README.md", "tools/install/plugins.py"],
+          "run": ["python -m tools.install.plugins install \"<game folder>\""],
+          "test": "Start the game and open the save menu with F5."
+        },
         "remove": {
           "label": "Remove one of our parts",
           "text": "Close the game first. Delete the .asi file of the plugin next to gta_sa.exe, or the folder of the pictures in modloader. The original game files do not change. Keep SeparateSaves.asi: without it, version 1.0 uses the saves of the launcher version.",

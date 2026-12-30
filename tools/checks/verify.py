@@ -10,7 +10,13 @@ from tracked_files import tracked_files
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKS = "tools/checks"
-TYPED_FOLDERS = (CHECKS, "tools/auto", "tools/shared", "tools/sharp-hud")
+TYPED_FOLDERS = (
+    CHECKS,
+    "tools/auto",
+    "tools/install",
+    "tools/shared",
+    "tools/sharp-hud",
+)
 INSTALL = f"pip install -r {CHECKS}/requirements.txt"
 
 
@@ -49,6 +55,14 @@ def quick_checks() -> dict[str, list[str]]:
             "discover",
             "-s",
             "tools/sharp-hud",
+        ],
+        "Install tool": [
+            python,
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools/install",
         ],
         "Comments": [python, f"{CHECKS}/find_comments.py"],
         "File limits": [python, f"{CHECKS}/check_files.py"],

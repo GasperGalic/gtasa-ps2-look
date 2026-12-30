@@ -12,9 +12,21 @@ Open `docs/guide.html` in a browser to find the correct folder, command and test
 | `plugin-1.0/` | Plugins for version 1.0 US |
 | `plugin-launcher/` | ClassicWide, for the Rockstar launcher version only |
 | `tools/sharp-hud/` | Makes a sharp minimap, icons, text, menus, cards, race maps, moon and gang tags from your own game files |
+| `tools/install/` | Copies our plugins into the game folder and removes them |
 | `tools/auto/` | Controls and measures version 1.0 during tests |
 | `tools/launcher/` | Tools for the launcher version |
 | `tools/shared/` | Parts that the tools of both versions use |
+
+## Install the plugins
+You need version 1.0 US, a loader for `.asi` files and Python 3.12 or newer. Close the game. Then run one of these commands from the folder of this project:
+
+| Command | Result |
+|---|---|
+| `python -m tools.install.plugins check "<game folder>"` | Shows which of our plugins are installed. It changes nothing. |
+| `python -m tools.install.plugins install "<game folder>"` | Copies new and changed plugins. Your `.ini` files stay as they are. |
+| `python -m tools.install.plugins remove "<game folder>"` | Removes our plugins, but not SeparateSaves. Without it, the game uses the saves of the launcher version. SharpLetters stays until you delete the folders `Sharp moon` and `Sharp plates` in `modloader`. |
+
+If a plugin was different from the one in this repository, its last version is in `_replaced files\our plugins`. To go back, copy it into the game folder.
 
 ## QuickSave
 Press F5 to open the save menu. You must stand on the ground, outdoors, and not be in a mission.
