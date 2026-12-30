@@ -24,7 +24,7 @@ You need version 1.0 US, a loader for `.asi` files and Python 3.12 or newer. Clo
 |---|---|
 | `python -m tools.install.plugins check "<game folder>"` | Shows which of our plugins are installed. It changes nothing. |
 | `python -m tools.install.plugins install "<game folder>"` | Copies new and changed plugins. Your `.ini` files stay as they are. |
-| `python -m tools.install.plugins remove "<game folder>"` | Removes our plugins, but not SeparateSaves. Without it, the game uses the saves of the launcher version. |
+| `python -m tools.install.plugins remove "<game folder>"` | Removes our plugins, but not SeparateSaves. Without it, the game uses the saves of the launcher version. SharpLetters stays until you delete the folders `Sharp moon` and `Sharp plates` in `modloader`. |
 
 The last replaced or removed version of each plugin is in `_replaced files\our plugins`. To go back, copy it into the game folder.
 
