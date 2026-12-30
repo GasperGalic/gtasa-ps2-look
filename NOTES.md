@@ -87,6 +87,7 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 - In the original game, all 48 weapon icons, with the fist, have the same frame: x 2 to 61, y 5 to 59, 4 of 64 pixels thick. `weapon_frame.py` draws it one time for all icons, because a trace of the frame and the weapon together bent the frame.
 - The smooth Real-ESRGAN model damaged the thin text in the Track Player logo. The faithful model keeps it.
 - The smooth model invented lines in the small faces of the title screen (`title_pc_US`), which are about 40 pixels wide. This picture uses the faithful model and the compression of `dxt1.py`. The faces of `loadsc1` to `loadsc14` are larger and stay good with the smooth model.
+- The smooth model changed the logo on the gold bars of the slot machine into loose strokes. The logo has only 10x10 pixels, so `small_text.py` puts the original logo, enlarged without a model, on the sharp bars.
 - The moon is `coronamoon` in `particle.txd`, and `lunar` is its phase shadow. The game day at `0xB70154` sets the phase. The moon is in the south at night.
 - The sharp moon uses half of the new detail, because the full detail looked painted. Three phases are the same as the original at the same place and time.
 - The edge pixels of the original moon are half dark. The moon tool replaces them with an average of the clean pixels near them, because copied edge pixels become dark marks.

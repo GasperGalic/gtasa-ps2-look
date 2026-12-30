@@ -27,6 +27,7 @@ from sharpen_hud_icons import (
     traced_weapon,
 )
 from sign_letters import COLUMNS
+from small_text import SMALL_LOGOS, restore_small_text
 from txd_read import picture, textures
 from weapon_frame import frame
 from weapon_shapes import REDRAWN_WEAPONS
@@ -242,6 +243,22 @@ class PictureToolsTest(unittest.TestCase):
         self.assertEqual(used_models["title_pc_EU.colour"], faithful_model)
         self.assertEqual(used_models["title_pc_US.colour"], faithful_model)
         self.assertEqual(used_models["loadsc1.colour"], smooth_model)
+
+    def test_the_gold_bars_keep_only_their_original_logo(self) -> None:
+        original = Image.new("RGB", (64, 64), "orange")
+        for left, top, right, bottom in SMALL_LOGOS["bar2_o"]:
+            original.paste("black", (left + 3, top + 3, right - 3, bottom - 3))
+
+        enlarged = Image.new("RGB", (256, 256), "orange")
+        restore_small_text("bar2_o", enlarged, original)
+
+        pixels = np.asarray(enlarged)
+        self.assertLess(pixels[52, 124].max(), 60)
+        self.assertEqual(pixels[8, 8].tolist(), [255, 165, 0])
+
+        unchanged = Image.new("RGB", (256, 256), "orange")
+        restore_small_text("grapes", unchanged, original)
+        self.assertEqual(unchanged.getcolors(), [(256 * 256, (255, 165, 0))])
 
     def test_the_title_screen_loses_less_in_its_file(self) -> None:
         image = noise(64, 64, "RGB")
