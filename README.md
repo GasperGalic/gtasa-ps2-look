@@ -12,7 +12,7 @@ Open `docs/guide.html` in a browser to find the correct folder, command and test
 | `plugin-1.0/` | Plugins for version 1.0 US |
 | `plugin-launcher/` | ClassicWide, for the Rockstar launcher version only |
 | `tools/sharp-hud/` | Makes a sharp minimap, icons, text, menus, cards, race maps, moon and gang tags from your own game files |
-| `tools/install/` | Copies our plugins into the game folder and removes them |
+| `tools/install/` | Copies our plugins into the game folder and removes them. Adds the missing parked cars of the PS2 game. |
 | `tools/auto/` | Controls and measures version 1.0 during tests |
 | `tools/launcher/` | Tools for the launcher version |
 | `tools/shared/` | Parts that the tools of both versions use |
@@ -80,6 +80,15 @@ This makes the ground and walls of Los Santos two times larger. The files use 66
 `python tools/sharp-hud/sharpen_city.py "<game folder>" LA "<Real-ESRGAN folder>\realesrgan-ncnn-vulkan.exe" "<game folder>\modloader\Sharp Los Santos"`
 
 To go back to the original textures, delete the folder `Sharp Los Santos`.
+
+## Parked cars of the PS2 game
+In most of Red County, the PC game has no parked cars. A mod pack has the places from the PS2 game. The tool `tools/install/parked_cars.py` adds 65 places for parked cars there and 2 in Los Santos. You need version 1.0 US, Mod Loader and a mod pack.
+
+1. Download the mod pack [PS2 Features to PC](https://steamcommunity.com/sharedfiles/filedetails/?id=1349985839) of 2021. The zip file has 3.4 GB. Do not extract it and do not install it.
+2. Close the game.
+3. Make the folder: `python tools/install/parked_cars.py "<game folder>" "<zip file of the mod pack>"`
+
+The tool reads only 14 small map files from the zip file. It adds the places to copies of your own map files, in `modloader\PS2 parked cars`. The original files do not change. Then you can delete the zip file. To remove the cars, close the game and delete the folder.
 
 ## Sharper picture: 4K on a 1440p monitor
 The game can draw at 3840x2160, and the graphics card then makes the picture smaller for the monitor. Leaves, fences and wires flicker less, and the original textures do not change. Use it together with the 8x anti-aliasing of the game.

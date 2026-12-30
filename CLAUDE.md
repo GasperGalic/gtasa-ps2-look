@@ -38,7 +38,7 @@ In this repository:
 - `tools/sharp-hud/`: makes the sharp minimap, icons, text, moon, gang tags, menu and loading pictures from the game's own files
 - `game-tests/`: the situations to test in the game and their results. A release needs all of them.
 - `tools/checks/`: `verify.py` and its checks. The git hooks and the workflows use them.
-- `tools/install/`: copies our plugins into the game folder and removes them
+- `tools/install/`: copies our plugins into the game folder and removes them. `parked_cars.py` adds the parked cars of the PS2 game.
 - `tools/auto/`: scripts that drive and measure the running 1.0 game. `tools/launcher/` is for the launcher version. `tools/shared/` is for both.
 - `README.md`: setup and settings for users
 - `docs/guide.html`: interactive decision tree for the user. Update it when a part moves or a new part comes.
@@ -63,6 +63,7 @@ In this repository:
 | Sharp minimap, Sharp weapon icons, Sharp text, Sharp menus, Sharp moon, Sharp gang tags, Sharp plates | Ours. Seven folders in `modloader`, made by `tools/sharp-hud/build.py`. |
 | SharpLetters | Ours. Lets the freeway signs and the license plates use the larger letters of Sharp moon and Sharp plates. |
 | Sharp Los Santos | Ours. Optional trial, made by `tools/sharp-hud/sharpen_city.py`. The user can delete it. |
+| PS2 parked cars | Ours. Folder in `modloader`, made by `tools/install/parked_cars.py` from the user's map files and a mod pack. |
 | 4 GB flag on `gta_sa.exe` | Keep a copy of the original exe. Map cache limit: 1024 MB. |
 
 ## Building and running

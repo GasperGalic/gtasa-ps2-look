@@ -283,6 +283,15 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
               "risk": "medium",
               "reason": "Colours are a large part of the PS2 look."
             },
+            "parked": {
+              "label": "Parked cars",
+              "text": "The tool adds the missing places for parked cars to copies of the player's own map files. The places come from a mod pack that the player downloads.",
+              "where": ["tools/install/parked_cars.py"],
+              "run": ["python tools/install/parked_cars.py \"<game folder>\" \"<zip file of the mod pack>\""],
+              "test": "Come to a place from far away. The car stands upright on the ground. Load a save with and without the folder.",
+              "risk": "medium",
+              "reason": "The folder replaces 14 map files. Delete the folder PS2 parked cars to undo it."
+            },
             "world": {
               "label": "Walls and streets",
               "text": "World textures stay original. A sharper Los Santos is only an optional trial in its own folder.",

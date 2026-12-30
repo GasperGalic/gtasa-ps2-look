@@ -3,10 +3,25 @@
     "tools/install/parked_cars.py"
   ],
   "situations": {
-    "The parked cars of Red County stand upright on the ground": {},
-    "The two added cars in Los Santos stand on their car park": {},
-    "A long drive through Red County stays at 30 fps with stable memory": {},
-    "Saves work with and without the folder": {},
-    "The added cars are gone after the folder is deleted": {}
+    "The parked cars of Red County stand upright on the ground": {
+      "passed_version": "de5a3f8c71e963e4",
+      "proof": 79
+    },
+    "The two added cars in Los Santos stand on their car park": {
+      "passed_version": "de5a3f8c71e963e4",
+      "proof": 79
+    },
+    "A long drive through Red County stays at 30 fps with stable memory": {
+      "passed_version": "de5a3f8c71e963e4",
+      "proof": 79
+    },
+    "Saves work with and without the folder": {
+      "passed_version": "de5a3f8c71e963e4",
+      "proof": 79
+    },
+    "The added cars are gone after the folder is deleted": {
+      "passed_version": "de5a3f8c71e963e4",
+      "proof": 79
+    }
   }
 }
