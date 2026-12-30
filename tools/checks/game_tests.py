@@ -12,7 +12,11 @@ LISTS = "game-tests"
 WHOLE_GAME = "whole-game"
 SECTION_MARK = "#"
 RELEASED_PLUGIN_FILES = ("plugin-1.0/*.asi", "plugin-1.0/*.ini")
-RELEASED_TOOLS = ("tools/sharp-hud/*.py", "tools/install/parked_cars.py")
+RELEASED_TOOLS = (
+    "tools/sharp-hud/*.py",
+    "tools/install/parked_cars.py",
+    "tools/install/car_decals.py",
+)
 DEVELOPMENT_TOOLS = {
     "tools/sharp-hud/check_map.py",
     "tools/sharp-hud/compare_map.py",

@@ -12,7 +12,7 @@ Open `docs/guide.html` in a browser to find the correct folder, command and test
 | `plugin-1.0/` | Plugins for version 1.0 US |
 | `plugin-launcher/` | ClassicWide, for the Rockstar launcher version only |
 | `tools/sharp-hud/` | Makes a sharp minimap, icons, text, menus, cards, race maps, moon and gang tags from your own game files |
-| `tools/install/` | Copies our plugins into the game folder and removes them. Adds the missing parked cars of the PS2 game. |
+| `tools/install/` | Copies our plugins into the game folder and removes them. Adds the missing parked cars and car decals of the PS2 game. |
 | `tools/auto/` | Controls and measures version 1.0 during tests |
 | `tools/launcher/` | Tools for the launcher version |
 | `tools/shared/` | Parts that the tools of both versions use |
@@ -94,6 +94,14 @@ In most of Red County, the PC game has no parked cars. A mod pack has the places
 3. Make the folder: `python tools/install/parked_cars.py "<game folder>" "<zip file of the mod pack>"`
 
 The tool reads only 14 small map files from the zip file. It adds the places to copies of your own map files, in `modloader\PS2 parked cars`. The original files do not change. Then you can delete the zip file. To remove the cars, close the game and delete the folder.
+
+## Decals of the Sandking
+In the PC game, the Sandking has white areas on the bonnet, the boot and the sides. The names of its sponsors are not there, because the picture lost its transparency. Another car of the game has the same picture without this fault. You need version 1.0 US and Mod Loader.
+
+1. Close the game.
+2. Make the folder: `python tools/install/car_decals.py "<game folder>"`
+
+The tool makes a corrected copy of the file in `modloader\PS2 car decals`. The original files do not change. To go back, close the game and delete the folder.
 
 ## Sharper picture: 4K on a 1440p monitor
 The game can draw at 3840x2160, and the graphics card then makes the picture smaller for the monitor. Leaves, fences and wires flicker less, and the original textures do not change. Use it together with the 8x anti-aliasing of the game.
