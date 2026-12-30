@@ -21,6 +21,7 @@ MAP_CACHE_USED, MAP_CACHE_LIMIT = 0x8E4CB4, 0x8A5A80
 MENU_OPEN, MENU_PAGE, MENU_ITEM = 0xBA67A4, 0xBA68A5, 0xBA679C
 MATRIX, POSITION, SPEED, MODEL = 0x14, 0x30, 0x44, 0x22
 PLAYER_STATE = 0xB7CE74
+PLAYER_WANTED, WANTED_STARS = 0xB7CD9C, 0x2C
 MONEY, HEALTH, ENTITY_AREA = 0xB7CE50, 0x540, 0x2F
 MISSION_START_OFFSET, MISSION_START_CODE = 0xF3D6, b"\x17\x04\x04"
 SCRIPT_LIMIT = 200
@@ -92,6 +93,9 @@ class Game(ProcessMemory):
 
     def set_health(self, health: float) -> None:
         self.write_floats(self.player() + HEALTH, health)
+
+    def stars(self) -> int:
+        return self.number(self.number(PLAYER_WANTED) + WANTED_STARS)
 
     def is_free(self) -> bool:
         return self.number(PLAYER_STATE, 1) == 0
