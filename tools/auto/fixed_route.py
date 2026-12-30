@@ -8,7 +8,12 @@ from typing import NamedTuple
 
 from PIL import Image, ImageGrab
 from tools.auto.game_memory import Game
-from tools.auto.hold_weapon import FIRST_WEAPON, WEAPON_SIZE, WEAPON_SLOTS
+from tools.auto.hold_weapon import (
+    CURRENT_SLOT,
+    FIRST_WEAPON,
+    WEAPON_SIZE,
+    WEAPON_SLOTS,
+)
 from tools.shared.game_window import fills_main_screen, focus, is_in_front
 
 Point = tuple[float, float, float]
@@ -213,16 +218,20 @@ def record_icons(game: Game, folder: Path) -> int:
     folder.mkdir(parents=True)
     game.write_floats(GAME_SPEED, 1)
 
-    slots = shown_slots(game)
-    for slot in slots:
+    count = 0
+    for slot in shown_slots(game):
         game.write(CHOSEN_SLOT, bytes([slot]))
         hold_view(game, ICON_PLACE, ICON_PLACE.start, FRAMES_TO_SHOW_ICON)
+        if game.number(game.player() + CURRENT_SLOT, 1) != slot:
+            print(f"The game does not show weapon slot {slot}.")
+            continue
 
         picture = take_picture(game)
         for name, part in HUD_PARTS.items():
             cut_part(picture, part).save(folder / f"{name}-{slot:02}.png")
+        count += 1
 
-    return len(slots)
+    return count
 
 
 def go_outdoors(game: Game) -> None:
