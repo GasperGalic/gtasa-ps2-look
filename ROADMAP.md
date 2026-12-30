@@ -35,7 +35,7 @@ Make one recording of version 1.0 without mods. This is the baseline for all ver
 - Use one save for all recordings. Keep a copy of it outside the repository, and do not delete it after a test.
 - The baseline shows sharpness and faults. For colours, sky and light, compare with the PS2 game.
 
-Start a game, then run `python -m tools.auto.fixed_route <process id> <new folder>`. CJ glides along the route at a slow game speed, without cars and people, so that the pictures of two versions show the same places. The script has the exact places.
+Load a save that is after the first mission, with CJ on foot and not in a mission. Then run `python -m tools.auto.fixed_route <process id> <new folder>`. CJ glides along the route at a slow game speed, without traffic and people, so that the pictures of two versions show the same places. The script has the exact places.
 
 | Scene | Hour | Weather |
 |---|---|---|

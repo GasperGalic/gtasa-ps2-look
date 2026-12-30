@@ -47,6 +47,9 @@ SCENES = {
         (1529.5, -1725, 13.4), (1529.5, -1600, 13.4), 10, 23, RAINY, -0.1
     ),
 }
+EMPTY_PLACE = Scene(
+    (-2300, -1650, 600), (-2300, -1600, 600), 10, 12, CLOUDY, -0.1
+)
 ICON_PLACE = Scene(
     (1529.5, -1668, 13.4), (1529.5, -1600, 13.4), 10, 12, CLOUDY, -0.1
 )
@@ -82,6 +85,24 @@ def hold_view(game: Game, scene: Scene, point: Point, seconds: float) -> None:
     while time.monotonic() < end:
         set_view(game, scene, point)
         time.sleep(0.003)
+
+
+def start_problem(game: Game) -> str | None:
+    if not game.is_playing():
+        return "Load a save and close the menu first."
+    if game.vehicle():
+        return "Leave the vehicle first."
+    if game.mission_flag() or not game.has_control():
+        return "Finish the mission or the cutscene first."
+
+    return None
+
+
+def take_picture(game: Game) -> Image.Image:
+    if not is_in_front() or not game.is_playing() or not game.has_control():
+        raise RuntimeError("The game is not in front, or a scene started.")
+
+    return ImageGrab.grab()
 
 
 def show_view(game: Game, scene: Scene, point: Point) -> None:
@@ -123,7 +144,7 @@ def record_scene(game: Game, scene: Scene, folder: Path) -> int:
     count = 0
     for point in path_points(scene):
         show_view(game, scene, point)
-        ImageGrab.grab().save(folder / f"{count:04}.jpg", quality=95)
+        take_picture(game).save(folder / f"{count:04}.jpg", quality=95)
         count += 1
 
     return count
@@ -152,7 +173,7 @@ def record_icons(game: Game, folder: Path) -> None:
         game.write(CHOSEN_SLOT, bytes([slot]))
         hold_view(game, ICON_PLACE, ICON_PLACE.start, 1)
 
-        picture = ImageGrab.grab()
+        picture = take_picture(game)
         for name, part in HUD_PARTS.items():
             cut_part(picture, part).save(folder / f"{name}-{slot:02}.png")
 
@@ -164,10 +185,16 @@ def go_outdoors(game: Game) -> None:
 
 def main() -> None:
     game, folder = Game(int(sys.argv[1])), Path(sys.argv[2])
+    problem = start_problem(game)
+    if problem:
+        sys.exit(problem)
+
     focus()
     go_outdoors(game)
 
     with recording_state(game):
+        hold_view(game, EMPTY_PLACE, EMPTY_PLACE.start, SECONDS_TO_LOAD)
+
         for name, scene in SCENES.items():
             count = record_scene(game, scene, folder / name)
             print(f"{name}: {count} pictures")
