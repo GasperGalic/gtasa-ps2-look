@@ -116,10 +116,15 @@ class PluginsTest(unittest.TestCase):
         self.run_command(install)
         self.assertEqual(second_copies(self.plugins, self.game), [])
 
-        copy = self.game / "scripts" / "roadguide.asi"
-        copy.parent.mkdir()
-        copy.write_bytes(b"old")
-        self.assertEqual(second_copies(self.plugins, self.game), [copy])
+        copies = [
+            self.game / folder / "roadguide.asi"
+            for folder in ("scripts", "plugins", "modloader")
+        ]
+        for copy in copies:
+            copy.parent.mkdir()
+            copy.write_bytes(b"old")
+
+        self.assertEqual(second_copies(self.plugins, self.game), copies)
 
     def test_a_failed_copy_leaves_no_unfinished_file(self) -> None:
         target = self.game / "RoadGuide.asi"

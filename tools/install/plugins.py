@@ -13,7 +13,7 @@ REPLACED = Path("_replaced files") / "our plugins"
 KEPT_FOR_SAVES = "SeparateSaves.asi"
 KEPT_FOR_LETTERS = "SharpLetters.asi"
 LARGER_LETTERS = ("Sharp moon", "Sharp plates")
-OTHER_PLUGIN_FOLDERS = ("scripts", "modloader")
+OTHER_PLUGIN_FOLDERS = ("scripts", "plugins", "modloader")
 
 
 class State(Enum):
