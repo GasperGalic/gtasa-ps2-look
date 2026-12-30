@@ -34,6 +34,8 @@ This file has only facts that are true now. The Git history has the earlier vers
 - `zwriteThreshold` in `skygfx1.ini` stays at 128. The blue lines between leaves come from the depth of the edge pixels. With 176, the lines are a little weaker, but fence wires in front of palms get small gaps. From 224, parts of fences and tree trunks disappear.
 - Alpha to coverage does not make leaves and wires better. With blending on, the outlines are double. With blending off and the second pass of SkyGfx hidden, most blue lines between leaves go away, but leaves and wires become thinner. For all draws, it makes the clock transparent and removes smoke.
 - The game turns alpha test on and off together with blending. SkyGfx draws trees, fences and people in two passes: alpha of 128 or more with depth write, then the other pixels without it.
+- CleanLeaves changes the two passes of SkyGfx for trees only. The first pass draws pixels with an alpha of 200 or more without blending. The second pass draws all pixels with 255 / 200 times the alpha, with its own copy of the SkyGfx shader. It does not change SkyGfx. The limit 200 is the nearest to the original: trees are 7 to 18% darker and cover 3 to 12% more of the sky. With 128, they are 11 to 30% darker and cover 5 to 24% more. A higher limit shows more small light patches where leaves are in front of other leaves.
+- The game draws a tree that fades in through a different function, so CleanLeaves does not change it. At the end of the fade, the brightness changes by approximately 3%.
 
 ## Differences to the PS2 game
 Nobody compared our game with the PS2 files. The list of the differences is at https://new.tcrf.net/Grand_Theft_Auto:_San_Andreas/Version_and_Platform_Differences.

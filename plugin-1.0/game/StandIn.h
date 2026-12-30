@@ -1,8 +1,10 @@
 #pragma once
+#include "DrawStates.h"
 #include "LargeMap.h"
 #include "Letters.h"
 #include "Minimap.h"
 #include "Mission.h"
+#include "Models.h"
 #include "SaveFolder.h"
 #include "ScriptUpdate.h"
 #include "Text.h"
@@ -24,9 +26,10 @@ inline void PlaceCall(DWORD call, DWORD function) {
 
 inline bool PlaceGameCode() {
   const DWORD places[] = {
-      ScriptUpdateCall,  TopRightCopyCall,    BottomLeftCopyCall,
-      MissionLoadCall,   MinimapCall,         SaveFolderNameReference,
-      LargeMapIconsCall, SignTextureFunction, PlateTextureFunction};
+      ScriptUpdateCall,     TopRightCopyCall,    BottomLeftCopyCall,
+      MissionLoadCall,      MinimapCall,         SaveFolderNameReference,
+      LargeMapIconsCall,    SignTextureFunction, PlateTextureFunction,
+      RenderEntityFunction, FlushStatesFunction};
 
   for (DWORD place : places) {
     if (!IsInGameMemory(place)) return false;
@@ -40,6 +43,8 @@ inline bool PlaceGameCode() {
   PlaceCall(LargeMapIconsCall, SuspendTimer);
   memcpy((void*)SignTextureFunction, SignTextureStart, JumpLength);
   memcpy((void*)PlateTextureFunction, PlateTextureStart, JumpLength);
+  memcpy((void*)RenderEntityFunction, RenderEntityStart, JumpLength);
+  memcpy((void*)FlushStatesFunction, FlushStatesStart, JumpLength);
   At<DWORD>(SaveFolderNameReference) = (DWORD)StandInSaveFolder;
 
   return true;
