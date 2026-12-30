@@ -21,7 +21,8 @@
       "proof": 71
     },
     "F5 does nothing in a mission": {
-      "untested_issue": 58
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 58
     },
     "F5 does nothing in a taxi job": {
       "passed_version": "1e2a0ca881ef7515",
