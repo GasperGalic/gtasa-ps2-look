@@ -13,6 +13,10 @@ REPLACED = Path("_replaced files") / "our plugins"
 KEPT_FOR_SAVES = "SeparateSaves.asi"
 KEPT_FOR_LETTERS = "SharpLetters.asi"
 LARGER_LETTERS = ("Sharp moon", "Sharp plates")
+ONE_COPY_ONLY = (
+    f"Keep only one copy of each of our files, next to {GAME}. "
+    "Keep the .ini file that has your settings. These files are elsewhere:"
+)
 OTHER_PLUGIN_FOLDERS = ("scripts", "plugins", "update", "modloader")
 
 
@@ -87,20 +91,13 @@ def second_copies(plugins: Path, game: Path) -> list[Path]:
     ]
 
 
-def step_for(copy: Path, game: Path) -> str:
-    if (game / copy.name).is_file():
-        return f"Delete the second copy: {copy}"
-
-    return f"Move this file next to {GAME}: {copy}"
-
-
 def copies_problem(plugins: Path, game: Path) -> str | None:
     copies = second_copies(plugins, game)
     if not copies:
         return None
 
-    places = "\n".join(step_for(copy, game) for copy in copies)
-    return f"First do this:\n{places}"
+    places = "\n".join(map(str, copies))
+    return f"{ONE_COPY_ONLY}\n{places}"
 
 
 def install(plugins: Path, game: Path) -> Iterator[str]:

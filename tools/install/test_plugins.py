@@ -128,25 +128,13 @@ class PluginsTest(unittest.TestCase):
 
         self.assertEqual(second_copies(self.plugins, self.game), copies)
 
-    def test_the_only_copy_moves_and_is_not_deleted(self) -> None:
-        copy = self.game / "scripts" / KEPT_FOR_SAVES
-        copy.parent.mkdir()
-        copy.write_bytes(b"saves")
-
-        problem = copies_problem(self.plugins, self.game) or ""
-        self.assertIn(f"Move this file next to {GAME}: {copy}", problem)
-
-        self.run_command(install)
-        problem = copies_problem(self.plugins, self.game) or ""
-        self.assertIn(f"Delete the second copy: {copy}", problem)
-
-    def test_the_settings_move_with_their_plugin(self) -> None:
+    def test_settings_in_another_folder_stop_the_install(self) -> None:
         settings = self.game / "scripts" / "RoadGuide.ini"
         settings.parent.mkdir()
         settings.write_text("Key=120")
-
-        problem = copies_problem(self.plugins, self.game) or ""
-        self.assertIn(f"Move this file next to {GAME}: {settings}", problem)
+        self.assertIn(
+            str(settings), copies_problem(self.plugins, self.game) or ""
+        )
 
         settings.replace(self.game / settings.name)
         self.assertIsNone(copies_problem(self.plugins, self.game))
