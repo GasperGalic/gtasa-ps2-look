@@ -227,7 +227,7 @@ def main() -> None:
     if problem:
         sys.exit(problem)
 
-    focus()
+    wake_game(game)
     go_outdoors(game)
 
     with recording_state(game):
