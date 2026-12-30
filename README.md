@@ -59,6 +59,8 @@ If a story mission fails, the plugin shows "Press F6 to start the mission again.
 ## SeparateSaves
 Version 1.0 uses its own folder: `Documents\GTA San Andreas 1.0 User Files`. It cannot change the saves of the launcher version.
 
+Did you use SeparateSaves without SilentPatch before this correction? Then your saves are in `Documents\GTA San Andreas 1.0 User Fi`. Close the game and rename this folder to `GTA San Andreas 1.0 User Files`. If a folder with this name is already there, do not replace it: copy only the saves (`GTASAsf*.b`) that it does not have.
+
 ## SmoothTextOutline
 The game draws the black outline of its text with 8 copies of the text. At 1440p this shows small steps. The plugin adds copies between them and keeps the same width.
 

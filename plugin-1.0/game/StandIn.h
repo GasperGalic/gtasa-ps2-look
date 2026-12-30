@@ -26,10 +26,11 @@ inline void PlaceCall(DWORD call, DWORD function) {
 
 inline bool PlaceGameCode() {
   const DWORD places[] = {
-      ScriptUpdateCall,     TopRightCopyCall,    BottomLeftCopyCall,
-      MissionLoadCall,      MinimapCall,         SaveFolderNameReference,
-      LargeMapIconsCall,    SignTextureFunction, PlateTextureFunction,
-      RenderEntityFunction, FlushStatesFunction};
+      ScriptUpdateCall,       TopRightCopyCall,    BottomLeftCopyCall,
+      MissionLoadCall,        MinimapCall,         SaveFolderNameReference,
+      LargeMapIconsCall,      SignTextureFunction, PlateTextureFunction,
+      MakeSaveFolderFunction, SaveFolderNameCopy,  RenderEntityFunction,
+      FlushStatesFunction};
 
   for (DWORD place : places) {
     if (!IsInGameMemory(place)) return false;
@@ -45,6 +46,7 @@ inline bool PlaceGameCode() {
   memcpy((void*)PlateTextureFunction, PlateTextureStart, JumpLength);
   memcpy((void*)RenderEntityFunction, RenderEntityStart, JumpLength);
   memcpy((void*)FlushStatesFunction, FlushStatesStart, JumpLength);
+  memcpy((void*)SaveFolderNameCopy, OriginalNameCopy, sizeof OriginalNameCopy);
   At<DWORD>(SaveFolderNameReference) = (DWORD)StandInSaveFolder;
 
   return true;
