@@ -270,7 +270,7 @@ def main() -> None:
 
     try:
         record_route(game, folder)
-    except RuntimeError as reason:
+    except (RuntimeError, OSError) as reason:
         sys.exit(f"The recording stopped. {reason}")
 
 
