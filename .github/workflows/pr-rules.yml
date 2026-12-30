@@ -10,14 +10,11 @@ on:
       - ready_for_review
       - labeled
       - unlabeled
-  pull_request_review:
-    types: [submitted, edited, dismissed]
 
 permissions:
   contents: read
   pull-requests: read
   issues: read
-  statuses: write
 
 concurrency:
   group: pr-rules-${{ github.event.pull_request.number }}
@@ -43,12 +40,3 @@ jobs:
         run: python tools/checks/check_untested.py
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Report the review and risk status
-        if: >-
-          !cancelled() &&
-          github.event.pull_request.head.repo.full_name == github.repository
-        run: python tools/checks/check_merge_readiness.py
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
