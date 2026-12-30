@@ -119,6 +119,9 @@ def start_problem(game: Game) -> str | None:
         return "Load a save and close the menu first."
     if game.vehicle():
         return "Leave the vehicle first."
+    if game.stars():
+        return "Lose the police stars first."
+
     has_mission_script = any(script.is_mission for script in game.scripts())
     if has_mission_script or game.mission_flag() or not can_record(game):
         return "Finish the mission or the cutscene first."
@@ -129,18 +132,18 @@ def start_problem(game: Game) -> str | None:
 def take_picture(game: Game) -> Image.Image:
     if not is_in_front() or not fills_main_screen():
         raise RuntimeError("The game must fill the main screen.")
-    if not can_record(game):
-        raise RuntimeError("The menu, a scene or an arrest started.")
+    if game.stars() or not can_record(game):
+        raise RuntimeError("The menu, a scene or a police chase started.")
 
     return ImageGrab.grab()
 
 
-def wake_game(game: Game) -> bool:
+def wake_game(game: Game, place: Point) -> bool:
     for _ in range(WAKE_ATTEMPTS):
         focus()
 
         before = game.frame()
-        time.sleep(1)
+        game.hold_player(*place, 1)
         if is_in_front() and game.frame() - before >= FRAMES_WHEN_AWAKE:
             return game.is_playing()
 
@@ -148,9 +151,7 @@ def wake_game(game: Game) -> bool:
 
 
 def return_to_street(game: Game) -> None:
-    game.place(game.player(), *ICON_PLACE.start)
-
-    if wake_game(game):
+    if wake_game(game, ICON_PLACE.start):
         game.hold_player(*ICON_PLACE.start, SECONDS_TO_LOAD)
     else:
         print("The game did not continue. Load your save again.")
@@ -248,7 +249,8 @@ def main() -> None:
     if problem:
         sys.exit(problem)
 
-    if not wake_game(game):
+    x, y, z = game.position(game.player())
+    if not wake_game(game, (x, y, z)):
         sys.exit("The game does not come to the front.")
     go_outdoors(game)
 
