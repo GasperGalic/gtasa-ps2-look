@@ -101,6 +101,17 @@ def small_plate_letters() -> Image.Image:
     return Image.composite(ink, paper, coverage)
 
 
+def plain_moon_with_a_soft_edge(brightness: int) -> Image.Image:
+    centre_x, centre_y, radius = (
+        value / sharpen_moon.MOON_SIDE for value in sharpen_moon.MOON_CIRCLE
+    )
+    coverage = sharpen_moon.circle(centre_x, centre_y, radius) * brightness
+    large = Image.fromarray(coverage.astype(np.uint8))
+
+    side = sharpen_moon.MOON_SIDE
+    return large.resize((side, side), Image.Resampling.BOX).convert("RGB")
+
+
 class PictureToolsTest(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
@@ -165,6 +176,13 @@ class PictureToolsTest(unittest.TestCase):
         same = [a == b for a, b in zip(before, after, strict=True)]
         self.assertEqual([t["name"] for t in textures(target)], names)
         self.assertEqual(same, [True, False, False, True])
+
+    def test_the_edge_of_the_moon_has_no_dark_marks(self) -> None:
+        moon = plain_moon_with_a_soft_edge(brightness=200)
+        surface = np.asarray(sharpen_moon.without_dark_rim(moon))
+
+        self.assertLess(np.asarray(moon).min(), 10)
+        self.assertGreaterEqual(surface.min(), 199)
 
     def test_sharp_plates_keep_the_shapes_and_colours(self) -> None:
         letters = small_plate_letters()
