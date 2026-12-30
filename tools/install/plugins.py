@@ -73,13 +73,17 @@ def replace_file(source: Path, target: Path) -> None:
 
 
 def second_copies(plugins: Path, game: Path) -> list[Path]:
-    ours = {plugin.name.lower() for plugin in plugins.glob("*.asi")}
+    ours = {
+        file.name.lower()
+        for pattern in ("*.asi", "*.ini")
+        for file in plugins.glob(pattern)
+    }
 
     return [
         path
         for folder in OTHER_PLUGIN_FOLDERS
         for path in sorted((game / folder).rglob("*"))
-        if path.name.lower() in ours
+        if path.is_file() and path.name.lower() in ours
     ]
 
 

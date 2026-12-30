@@ -140,6 +140,21 @@ class PluginsTest(unittest.TestCase):
         problem = copies_problem(self.plugins, self.game) or ""
         self.assertIn(f"Delete the second copy: {copy}", problem)
 
+    def test_the_settings_move_with_their_plugin(self) -> None:
+        settings = self.game / "scripts" / "RoadGuide.ini"
+        settings.parent.mkdir()
+        settings.write_text("Key=120")
+
+        problem = copies_problem(self.plugins, self.game) or ""
+        self.assertIn(f"Move this file next to {GAME}: {settings}", problem)
+
+        settings.replace(self.game / settings.name)
+        self.assertIsNone(copies_problem(self.plugins, self.game))
+
+        self.run_command(install)
+        text = (self.game / settings.name).read_text()
+        self.assertEqual(text, "Key=120")
+
     def test_check_shows_states_and_second_copies(self) -> None:
         copy = self.game / "scripts" / "RoadGuide.asi"
         copy.parent.mkdir()
