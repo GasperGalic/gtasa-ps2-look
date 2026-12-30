@@ -1,10 +1,11 @@
 import ast
 import io
 import re
-import subprocess
 import sys
 import tokenize
 from pathlib import Path
+
+from tracked_files import tracked_files
 
 C_STYLE = {".c", ".cpp", ".h", ".hpp", ".cs"}
 HASH_STYLE = {".ps1", ".sh", ".yml", ".yaml", ".toml"}
@@ -102,14 +103,9 @@ def comment_lines(path: Path, text: str) -> list[int]:
     return sorted({text.count("\n", 0, start) + 1 for start in rejected})
 
 
-def tracked_files() -> list[Path]:
-    listing = subprocess.check_output(["git", "ls-files", "-z"], text=True)
-    return [Path(name) for name in listing.split("\0") if name]
-
-
 def main() -> int:
     found = 0
-    for path in tracked_files():
+    for path in tracked_files(Path()):
         if path.suffix != ".py" and pattern_for(path) is None:
             continue
 
