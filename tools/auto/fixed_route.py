@@ -21,8 +21,8 @@ CLOUDY, RAINY = 4, 8
 OUTDOORS, FIST_SLOT = 0, 0
 PICTURES_PER_SECOND = 10
 SLOW_SPEED = 0.25
+FRAMES_TO_LOAD, FRAMES_TO_SHOW_ICON, NEW_FRAMES = 240, 30, 3
 SECONDS_TO_LOAD = 8
-NEW_FRAMES = 3
 FRAME_WAIT_LIMIT = 5
 HUD_PARTS = {"weapon": (0.72, 0.0, 1.0, 0.3), "minimap": (0.0, 0.7, 0.28, 1.0)}
 
@@ -80,11 +80,20 @@ def set_view(game: Game, scene: Scene, point: Point) -> None:
     game.turn_camera(camera_angle(scene), scene.camera_height)
 
 
-def hold_view(game: Game, scene: Scene, point: Point, seconds: float) -> None:
-    end = time.monotonic() + seconds
-    while time.monotonic() < end:
+def hold_view(game: Game, scene: Scene, point: Point, frames: int) -> None:
+    first = last = game.frame()
+    last_change = time.monotonic()
+
+    while last - first < frames:
+        is_stuck = time.monotonic() - last_change > FRAME_WAIT_LIMIT
+        if is_stuck or not is_in_front():
+            raise RuntimeError("The game stopped or is not in front.")
+
         set_view(game, scene, point)
         time.sleep(0.003)
+
+        if game.frame() != last:
+            last, last_change = game.frame(), time.monotonic()
 
 
 def start_problem(game: Game) -> str | None:
@@ -105,18 +114,6 @@ def take_picture(game: Game) -> Image.Image:
     return ImageGrab.grab()
 
 
-def show_view(game: Game, scene: Scene, point: Point) -> None:
-    first = game.frame()
-    end = time.monotonic() + FRAME_WAIT_LIMIT
-
-    while game.frame() - first < NEW_FRAMES:
-        if time.monotonic() > end or not is_in_front():
-            raise RuntimeError("The game stopped or is not in front.")
-
-        set_view(game, scene, point)
-        time.sleep(0.003)
-
-
 @contextmanager
 def recording_state(game: Game) -> Iterator[None]:
     values = (GAME_SPEED, TRAFFIC_AMOUNT, PEOPLE_AMOUNT)
@@ -133,18 +130,19 @@ def recording_state(game: Game) -> Iterator[None]:
             game.write(address, value)
         game.write(CHOSEN_SLOT, slot)
         game.release_weather()
+        focus()
         game.hold_player(*ICON_PLACE.start, SECONDS_TO_LOAD)
 
 
 def record_scene(game: Game, scene: Scene, folder: Path) -> int:
     folder.mkdir(parents=True)
     game.write_floats(GAME_SPEED, 1)
-    hold_view(game, scene, scene.start, SECONDS_TO_LOAD)
+    hold_view(game, scene, scene.start, FRAMES_TO_LOAD)
     game.write_floats(GAME_SPEED, SLOW_SPEED)
 
     count = 0
     for point in path_points(scene):
-        show_view(game, scene, point)
+        hold_view(game, scene, point, NEW_FRAMES)
         take_picture(game).save(folder / f"{count:04}.jpg", quality=95)
         count += 1
 
@@ -182,7 +180,7 @@ def record_icons(game: Game, folder: Path) -> int:
     slots = shown_slots(game)
     for slot in slots:
         game.write(CHOSEN_SLOT, bytes([slot]))
-        hold_view(game, ICON_PLACE, ICON_PLACE.start, 1)
+        hold_view(game, ICON_PLACE, ICON_PLACE.start, FRAMES_TO_SHOW_ICON)
 
         picture = take_picture(game)
         for name, part in HUD_PARTS.items():
@@ -208,7 +206,7 @@ def main() -> None:
     go_outdoors(game)
 
     with recording_state(game):
-        hold_view(game, EMPTY_PLACE, EMPTY_PLACE.start, SECONDS_TO_LOAD)
+        hold_view(game, EMPTY_PLACE, EMPTY_PLACE.start, FRAMES_TO_LOAD)
 
         for name, scene in SCENES.items():
             count = record_scene(game, scene, folder / name)
