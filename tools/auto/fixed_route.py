@@ -15,6 +15,7 @@ Point = tuple[float, float, float]
 
 GAME_SPEED = 0xB7CB64
 CHOSEN_SLOT = 0xB7CDBC
+INDOOR_COLOURS = 0xB7C484
 TRAFFIC_AMOUNT, PEOPLE_AMOUNT = 0x8A5B20, 0x8D2530
 CLOUDY, RAINY = 4, 8
 OUTDOORS = 0
@@ -156,10 +157,15 @@ def record_icons(game: Game, folder: Path) -> None:
             cut_part(picture, part).save(folder / f"{name}-{slot:02}.png")
 
 
+def go_outdoors(game: Game) -> None:
+    game.enter_area(OUTDOORS)
+    game.write(INDOOR_COLOURS, bytes(4))
+
+
 def main() -> None:
     game, folder = Game(int(sys.argv[1])), Path(sys.argv[2])
     focus()
-    game.enter_area(OUTDOORS)
+    go_outdoors(game)
 
     with recording_state(game):
         for name, scene in SCENES.items():
