@@ -52,6 +52,7 @@ DDS_HEADER = 128
 RGB565_WITH_MIPS = 0x8200
 RGB1555_WITH_MIPS = 0x8100
 DXT1_BITS = 16
+SMALL_COPY = 32
 TEXTURE_RASTER = 4
 COMPRESSED = 8
 CAN_FADE = 1
@@ -159,7 +160,7 @@ def compressed(image: Image.Image) -> bytes:
 
 
 def compressed_picture(name: str, image: Image.Image) -> bytes:
-    if name in PICTURES_WITH_SMALL_FACES:
+    if name in PICTURES_WITH_SMALL_FACES or max(image.size) <= SMALL_COPY:
         return compress(image)
 
     return compressed(image)

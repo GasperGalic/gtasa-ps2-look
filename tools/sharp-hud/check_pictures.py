@@ -40,6 +40,7 @@ CAN_FADE = 1
 SIZE_FIELD = 4
 BACKGROUNDS = (0, 255)
 LARGEST_COLOUR_CHANGE = 25
+LARGEST_CHANGE_IN_SMALL_SIZE = 15
 NEW_DRAWINGS = {
     *(name.lower() for name in REDRAWN),
     *REDRAWN_WEAPONS,
@@ -78,6 +79,44 @@ def on_background(pixels: Pixels, background: int) -> Pixels:
     opacity = pixels[..., 3:] / 255
     shown: Pixels = pixels[..., :3] * opacity + background * (1 - opacity)
     return shown
+
+
+def pictures_of_all_sizes(texture: Texture) -> Iterator[Pixels]:
+    start = 0
+
+    for level in range(texture["levels"]):
+        length = struct.unpack_from("<I", texture["raw"], start)[0]
+        end = start + SIZE_FIELD + length
+
+        size = texture.copy()
+        size["width"] = max(1, texture["width"] >> level)
+        size["height"] = max(1, texture["height"] >> level)
+        size["raw"] = texture["raw"][start:end]
+
+        yield np.asarray(picture(size)).astype(np.float32)
+        start = end
+
+
+def small_size_problems(texture: Texture) -> Iterator[str]:
+    first, *smaller = pictures_of_all_sizes(texture)
+
+    for small in smaller:
+        change = max(
+            float(
+                np.abs(
+                    on_background(small, background).mean((0, 1))
+                    - on_background(first, background).mean((0, 1))
+                ).max()
+            )
+            for background in BACKGROUNDS
+        )
+
+        if change > LARGEST_CHANGE_IN_SMALL_SIZE:
+            height, width = small.shape[:2]
+            yield (
+                f"the size {width}x{height} has a wrong colour "
+                f"(change {change:.0f}, limit {LARGEST_CHANGE_IN_SMALL_SIZE})"
+            )
 
 
 def largest_colour_change(
@@ -128,6 +167,7 @@ def look_problems(new: Texture, original: Texture) -> Iterator[str]:
 
 def texture_problems(new: Texture, original: Texture) -> Iterator[str]:
     yield from size_problems(new)
+    yield from small_size_problems(new)
     yield from transparency_problems(new, original)
     yield from look_problems(new, original)
 

@@ -44,7 +44,7 @@ def detail_agreement(
 
     faint = FAINT_DETAIL**2
     strength = np.sqrt((first_change + faint) * (second_change + faint))
-    is_clear = second_change > CLEAR_DETAIL**2
+    is_clear = np.maximum(first_change, second_change) > CLEAR_DETAIL**2
 
     agreement: Pixels = np.where(is_clear, shared / strength, 1)
     return agreement

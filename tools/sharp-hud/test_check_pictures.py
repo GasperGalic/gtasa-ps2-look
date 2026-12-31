@@ -18,9 +18,12 @@ from sharpen_hud_icons import (
 )
 from sharpen_menu_pictures import opaque_texture
 from small_text import restore_small_text
+from txd_read import textures
 
 SCALE = 4
 OLD_LEVELS = 5
+EMPTY_CHUNK = 12
+DXT1_BLOCK = 8
 LEVEL_FIELD = 24 + 85
 
 
@@ -78,6 +81,39 @@ class PictureCheckTest(unittest.TestCase):
         incomplete = with_smaller_field(new, LEVEL_FIELD, OLD_LEVELS)
         [problem] = self.problems(incomplete, original)
         self.assertIn("4 of its 9 sizes are missing", problem)
+
+    def test_the_check_finds_a_small_size_that_is_black(self) -> None:
+        original = opaque_texture("sign", lettering(), False)
+        new = opaque_texture("sign", four_times_larger(lettering()), False)
+
+        one_pixel = len(new) - EMPTY_CHUNK - DXT1_BLOCK
+        black = new[:one_pixel] + bytes(DXT1_BLOCK) + new[-EMPTY_CHUNK:]
+        [problem] = self.problems(black, original)
+        self.assertIn("the size 1x1 has a wrong colour", problem)
+
+    def test_each_small_size_shows_the_colours_of_the_picture(self) -> None:
+        halves = Image.new("RGB", (64, 64), "red")
+        halves.paste("blue", (32, 0, 64, 64))
+
+        texture = opaque_texture("sign", halves, False)
+        self.assertEqual(self.problems(texture, texture), [])
+
+        path = self.folder / "halves.txd"
+        path.write_bytes(build_dictionary([texture]))
+        [stored] = textures(path)
+        *_, two_pixels, _ = check_pictures.pictures_of_all_sizes(stored)
+        self.assertGreater(two_pixels[0, 0, 0], 200)
+        self.assertGreater(two_pixels[0, 1, 2], 200)
+
+    def test_the_check_finds_false_detail_in_a_flat_area(self) -> None:
+        flat = Image.new("RGB", (64, 64), "grey")
+        invented = four_times_larger(flat)
+        ImageDraw.Draw(invented).line((0, 128, 255, 128), "white", 6)
+
+        original = opaque_texture("wall", flat, False)
+        new = opaque_texture("wall", invented, False)
+        problems = self.problems(new, original)
+        self.assertTrue(any("detail is damaged" in p for p in problems))
 
     def test_the_check_finds_a_lost_mark_for_transparency(self) -> None:
         original = opaque_texture("radio", lettering(), True)
