@@ -1,3 +1,4 @@
+import io
 import struct
 import tempfile
 import unittest
@@ -12,13 +13,14 @@ import sharpen_plates
 import sign_letters
 from build_map_tiles import texture_dictionary
 from check_used_pictures import names_in_archive, unused_pictures
+from dxt1 import dds_file
 from extract_from_archive import has_weapon_icon
 from false_lines import permitted_contrasts, remove_false_lines
 from join_map import decode
 from picture_types import Pixels
 from PIL import Image, ImageDraw
 from plate_letters import LETTERS, SCALE, drawn
-from sharpen_city import rebuild, with_original_colours
+from sharpen_city import finish_picture, rebuild, with_original_colours
 from sharpen_hud_icons import (
     build_dictionary,
     native_texture,
@@ -111,6 +113,11 @@ def plain_moon_with_a_soft_edge(brightness: int) -> Image.Image:
 
     side = sharpen_moon.MOON_SIDE
     return large.resize((side, side), Image.Resampling.BOX).convert("RGB")
+
+
+def decoded_block(block: bytes) -> Pixels:
+    image = Image.open(io.BytesIO(dds_file((4, 4), block)))
+    return np.asarray(image.convert("RGB")).astype(int)
 
 
 class PictureToolsTest(unittest.TestCase):
@@ -311,6 +318,21 @@ class PictureToolsTest(unittest.TestCase):
     def test_the_city_tool_keeps_see_through_pictures(self) -> None:
         source = self.dictionary({"fence": noise(64, 64)})
         self.assertEqual(rebuild(source, UNUSED), source.read_bytes())
+
+    def test_a_city_picture_is_not_black_when_it_is_very_far(self) -> None:
+        small, large = self.folder / "small.png", self.folder / "large.png"
+        Image.new("RGB", (64, 48), "olive").save(small)
+        Image.new("RGB", (256, 192), "olive").save(large)
+
+        finish_picture((small, large, self.folder / "road"))
+        data = (self.folder / "road").read_bytes()
+        width, height, count = struct.unpack_from("<HHB", data)
+
+        self.assertEqual((width, height), (64, 32))
+        self.assertEqual(count, 7)
+
+        one_pixel = decoded_block(data[-8:])
+        self.assertLess(np.abs(one_pixel - (128, 128, 0)).max(), 9)
 
     def test_the_city_tool_keeps_the_colours(self) -> None:
         original = noise(64, 64, "RGB")

@@ -25,7 +25,7 @@ This file has only facts that are true now. The Git history has the earlier vers
 - Saves 1 and 2 of the launcher version crash version 1.0.
 - A save that is forced during a mission crashes on load, also without mods.
 - Long run of 16 minutes over the full map: 30.0 fps, longest pause 55 ms, 1.29 GB from minute 6, map cache 412 MB, 2.4 GB free.
-- Long run of 16 minutes over Los Santos with the sharper textures: 30.0 fps, longest pause 63 ms, 1.74 GB, map cache 776 of 1024 MB, 2 GB free.
+- Long run of 16 minutes over Los Santos with the sharper textures, at 3840x2160: 30.0 fps, one pause of 131 ms and all others below 67 ms, 1.69 GB, map cache 753 of 1024 MB, 2 GB free. Another program worked on the PC during the run.
 - Flight of 2.5 hours over the full map at 3840x2160: 30 fps, longest pause 186 ms, 986 MB, map cache 333 MB, 2.6 GB free, no hang. CJ died one time, so the flight had two parts.
 - CJ dies sometimes in a long flight, because the police and the army attack the jet. `long_run` then stops.
 - Without mods, the game closed in 1 of 10 starts, in the part of Windows that plays the intro film (`quartz.dll`, `apphelp.dll`). A new copy with only our plugins and Mod Loader closed in 2 of 7 starts, at the same place. The full installation had no such fault in 6 starts.
@@ -55,6 +55,7 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 - Sandking: the picture `sultan92stickers128` in `sandking.txd` is fully white and has no transparency. `sultan.txd` and `stratum.txd` have the same picture with the transparency. The tool keeps the smooth filter of the Sandking, because the Sultan uses a rough one.
 - Bloodring Banger (`bloodra.txd`): the picture `bloodra92numbers` has no transparency. The doors get a white plate, and the number on the roof is a black area. The lost shape is not in the PC files. The tool takes this picture from the mod "SA Bloodring&Sandking TXD fixes", which has the transparency of the PS2 game. All six numbers then agree, on the doors and as handwriting near the roof. The second car `bloodrb` is only in the archive: `vehicles.ide` does not have it, so the game cannot show it.
 - 29 models of Las Venturas are in the files, but no `.ipl` file places them. Seven are for the Four Dragons Casino and The Visage: `vgsEdragon`, `trdflwrbedq`, `triadbush`, `trdpillar01`, `trdlamp01`, `visagesign04` and `lodagesign04`. The PC files do not have their positions.
+- A sharper world texture must have all its small sizes, down to 1x1 pixel. If a small size is not in the file, the game shows black there. The model `roads14_lan` at Pershing Square shows this: an error in the original model repeats the texture `easykerb` so often that the game always uses the 1x1 size.
 
 ## Sun and colours
 - The sun has the same size in memory as in the game without mods, at 07:00, 12:00, 17:00 and 19:00. At 07:00 and 19:00, its height on the screen is the same within 3%. At 12:00 the white disc is 10% smaller and the glow 8% larger, and at 17:00 the sun is 3 to 9% larger. The reason is not known. The limit for this test is 10%, because the size in memory is the same and one pixel is up to 5% of the white disc in the game without mods.
@@ -65,7 +66,7 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 
 ## Fixed route
 - The first recording is of version 1.0 without mods and of our version on 30 December 2026, both at 3840x2160. The path and the direction of the camera are the same. Our version shows more at the sides, because the game without mods stretches the picture.
-- Compared with the PC game without mods, our version has less haze on the freeway in this recording. The recording is from before `ViewDistance` became 0. At night in the rain, it is brighter and greener. Nobody compared this with the PS2 game.
+- The second recording is of our version on 31 December 2026. It has 30.0 fps in all three scenes, and the slowest frame took 35 ms. The haze on the freeway is the same as in the game without mods. At night in the rain, our version is brighter and greener because of the PS2 colour filter. Nobody compared this with the PS2 game.
 
 ## Our plugins
 - The game copies exactly 28 bytes of the save folder name (`0x745039`). The name of SeparateSaves needs 32, so the plugin also changes the length. SilentPatch replaces this function and copies the full name.
