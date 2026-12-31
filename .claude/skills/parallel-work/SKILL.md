@@ -1,13 +1,13 @@
 ---
 name: parallel-work
-description: Rules for two or more workers at the same time in this project. Use before you start the game, a long build or a release while other work is open, and before you split work into packages.
+description: Rules for two or more workers at the same time in this project. Use before you start the game, before you merge, before a release, and before you split work into packages.
 ---
 # Parallel work
 
 A worker is one Claude session, or one person, that works on one package. Each package has an issue.
 
 ## The board
-[Issue 137](https://github.com/GasperGalic/gtasa-ps2-look/issues/137) shows who uses the game and if `main` is frozen. It always stays open. Write one of these comments there: `game: used for #<issue>`, `game: free`, `main: frozen for <version>`, `main: open`.
+[Issue 137](https://github.com/GasperGalic/gtasa-ps2-look/issues/137) shows who uses the game and if `main` is frozen. It always stays open, and it is locked, so only collaborators can write there. Write one of these comments there: `game: used for #<issue>`, `game: free`, `main: frozen for <version>`, `main: open`.
 
 ## The game
 Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.
@@ -18,7 +18,7 @@ Only one worker at a time uses the game. The game stops when it is not in front,
 4. If you need more than four hours, write your claim again before they end.
 5. When you close the game, write `game: free`.
 
-If a claim is older than four hours and the game does not run, its worker stopped. Write `game: free`.
+If a claim is older than four hours and the game does not run, its worker stopped. Then write `game: used for #<your issue>, replaces #<old issue>` in place of step 3, and read the comments again. The first comment that replaces the old claim is valid.
 
 Do not measure the frame rate while Real-ESRGAN or a build runs.
 
@@ -31,7 +31,9 @@ Do not measure the frame rate while Real-ESRGAN or a build runs.
 1. Write `main: frozen for <version>` on the board.
 2. Run the list `whole-game` last, and record the results. During the freeze, merge only the PR with these results.
 3. If a test fails, merge also the correction. Test the changed lists again, and then the list `whole-game`.
-4. When the release exists, write `main: open`.
+4. When the release exists, or when you stop it, write `main: open`.
+
+If the last comment of a freeze is older than one day, ask the user if `main` can open again.
 
 ## When work stops
 - If the same step fails two times, write the facts in the issue and take a different package.

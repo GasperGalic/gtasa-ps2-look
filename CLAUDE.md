@@ -18,7 +18,7 @@ What the user has decided:
 ## Writing and code rules
 - Use Simplified Technical English for messages to the user, commits, PRs and documents: `.claude/skills/simple-english`.
 - Before each issue, branch, commit or PR, use `.claude/skills/commit-and-pr`. Do not add Claude attribution.
-- If other work is open at the same time, use `.claude/skills/parallel-work`: one worker for the game, a maximum of three open PRs, and a frozen `main` for a release.
+- Before you start the game or merge a PR, use `.claude/skills/parallel-work`. Another worker can use the game, or `main` can be frozen for a release.
 - Run the `code-review` skill after each push to a PR, also after a small correction, and submit each result on the PR. Do not merge a commit without a clean review.
 - Each graphical change shows before and after pictures in its PR, in the section `## Before and after`. Look at them near and far, and judge the result yourself. If you are not sure, ask the user. The skill `commit-and-pr` has the steps, and a check finds a missing section.
 - Code obeys the Google style guide of its language (Python, C++, Shell). Run `python tools/checks/verify.py` before you finish. Add `--build` if a plugin changed. The tools are in `.venv`: `pip install -r tools/checks/requirements.txt`.

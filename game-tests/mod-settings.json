@@ -15,8 +15,9 @@
       "passed_version": "468976feb5d40b86",
       "proof": 111
     },
-    "The colours agree with the PS2 game by day and at night": {
-      "untested_issue": 61
+    "The colours agree with the PS2 colour table of the game by day and at night": {
+      "passed_version": "468976feb5d40b86",
+      "proof": 122
     },
     "Buildings and lights come out of the haze softly in fast flight": {
       "passed_version": "468976feb5d40b86",
