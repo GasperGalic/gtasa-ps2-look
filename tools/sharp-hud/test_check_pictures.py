@@ -105,6 +105,14 @@ class PictureCheckTest(unittest.TestCase):
         self.assertGreater(two_pixels[0, 0, 0], 200)
         self.assertGreater(two_pixels[0, 1, 2], 200)
 
+    def test_the_check_finds_a_picture_with_a_wrong_size(self) -> None:
+        original = opaque_texture("sign", lettering(), False)
+
+        for size in ((32, 32), (256, 128), (96, 96)):
+            new = opaque_texture("sign", lettering().resize(size), False)
+            [problem] = self.problems(new, original)
+            self.assertIn("do not fit the original", problem)
+
     def test_the_check_finds_false_detail_in_a_flat_area(self) -> None:
         flat = Image.new("RGB", (64, 64), "grey")
         invented = four_times_larger(flat)

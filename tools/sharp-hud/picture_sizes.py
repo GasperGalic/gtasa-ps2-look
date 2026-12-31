@@ -10,7 +10,7 @@ def sizes_down_to_one_pixel(width: int, height: int) -> list[tuple[int, int]]:
 
 
 def filled_to_blocks(image: Image.Image) -> Image.Image:
-    missing = [max(0, BLOCK - side) for side in (image.height, image.width)]
+    missing = [-side % BLOCK for side in (image.height, image.width)]
     if not any(missing):
         return image
 

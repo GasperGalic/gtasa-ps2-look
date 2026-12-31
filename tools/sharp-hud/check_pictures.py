@@ -165,11 +165,22 @@ def look_problems(new: Texture, original: Texture) -> Iterator[str]:
         )
 
 
+def is_whole_enlargement(new: Texture, original: Texture) -> bool:
+    across, right_rest = divmod(new["width"], original["width"])
+    down, lower_rest = divmod(new["height"], original["height"])
+
+    return across == down > 0 and right_rest == lower_rest == 0
+
+
 def texture_problems(new: Texture, original: Texture) -> Iterator[str]:
     yield from size_problems(new)
     yield from small_size_problems(new)
     yield from transparency_problems(new, original)
-    yield from look_problems(new, original)
+
+    if is_whole_enlargement(new, original):
+        yield from look_problems(new, original)
+    else:
+        yield "its width and height do not fit the original"
 
 
 def is_unchanged(new: Texture, original: Texture) -> bool:
