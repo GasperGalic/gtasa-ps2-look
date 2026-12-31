@@ -39,9 +39,7 @@ def version_problems(
             yield f"Not the committed version: {name}"
 
 
-def installed_only(
-    game_folder: Path, record: dict[str, str]
-) -> dict[str, str]:
+def installed_only(game_folder: Path, record: dict[str, str]) -> dict[str, str]:
     return {
         name: expected
         for name, expected in record.items()
