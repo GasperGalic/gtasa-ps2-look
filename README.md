@@ -95,13 +95,18 @@ In most of Red County, the PC game has no parked cars. A mod pack has the places
 
 The tool reads only 14 small map files from the zip file. It adds the places to copies of your own map files, in `modloader\PS2 parked cars`. The original files do not change. Then you can delete the zip file. To remove the cars, close the game and delete the folder.
 
-## Decals of the Sandking
-In the PC game, the Sandking has white areas on the bonnet, the boot and the sides. The names of its sponsors are not there, because the picture lost its transparency. Another car of the game has the same picture without this fault. You need version 1.0 US and Mod Loader.
+## Decals of two cars
+In the PC game, two cars have wrong decals, because their pictures lost the transparency. You need version 1.0 US and Mod Loader.
+
+- **Sandking:** it has white areas in the places of its sponsor names. Another car of the game has the same picture without this fault, so your game files are sufficient.
+- **Bloodring Banger:** its numbers are on white plates, and there are black areas near the roof. The lost part is not in the PC game. An old mod has it from the PS2 game.
 
 1. Close the game.
-2. Make the folder: `python tools/install/car_decals.py "<game folder>"`
+2. For the Bloodring Banger, download [SA Bloodring&Sandking TXD fixes](https://www.gtagarage.com/mods/show.php?id=516). Extract the file with WinRAR or 7-Zip, because the `tar` command of Windows makes damaged files. Do not install the mod.
+3. If the folder `modloader\PS2 car decals` is already there from an earlier version, delete it.
+4. For the two cars: `python tools/install/car_decals.py "<game folder>" "<bloodra.txd of the mod>"`. For the Sandking only: `python tools/install/car_decals.py "<game folder>"`
 
-The tool makes a corrected copy of the file in `modloader\PS2 car decals`. The original files do not change. To go back, close the game and delete the folder.
+The tool writes corrected copies to `modloader\PS2 car decals`. The original files do not change. To go back, close the game and delete the folder.
 
 ## Sharper picture: 4K on a 1440p monitor
 The game can draw at 3840x2160, and the graphics card then makes the picture smaller for the monitor. Leaves, fences and wires flicker less, and the original textures do not change. Use it together with the 8x anti-aliasing of the game.

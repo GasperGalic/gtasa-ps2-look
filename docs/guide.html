@@ -303,12 +303,12 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
             },
             "decals": {
               "label": "Car decals",
-              "text": "The tool gives the Sandking its sponsor names again. The picture comes from the player's own game files.",
+              "text": "The tool corrects the decals of the Sandking and the Bloodring Banger. The Sandking needs only the player's own game files. The Bloodring Banger needs one file of a mod that the player downloads.",
               "where": ["tools/install/car_decals.py"],
-              "run": ["python tools/install/car_decals.py \"<game folder>\""],
-              "test": "Look at the bonnet, the boot and the sides of the Sandking, by day and at night.",
+              "run": ["python tools/install/car_decals.py \"<game folder>\" \"<bloodra.txd of the mod>\""],
+              "test": "Look at all sides of the two cars, by day and at night.",
               "risk": "low",
-              "reason": "One picture changes. Delete the folder PS2 car decals to undo it."
+              "reason": "One picture of each car changes. Delete the folder PS2 car decals to undo it."
             },
             "world": {
               "label": "Walls and streets",

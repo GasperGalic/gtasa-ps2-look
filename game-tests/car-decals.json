@@ -4,19 +4,31 @@
   ],
   "situations": {
     "The Sandking shows its sponsor names without white areas, near and far": {
-      "passed_version": "a87b8df6b2a2a1ad",
+      "passed_version": "06453c65b8107bee",
       "proof": 117
     },
     "The Sandking is correct in each colour, by day and at night": {
-      "passed_version": "a87b8df6b2a2a1ad",
+      "passed_version": "06453c65b8107bee",
       "proof": 117
     },
     "The Sandking looks correct with damage and dirt": {
-      "passed_version": "a87b8df6b2a2a1ad",
+      "passed_version": "06453c65b8107bee",
       "proof": 117
     },
     "The white areas are back after the folder is deleted": {
-      "passed_version": "a87b8df6b2a2a1ad",
+      "passed_version": "06453c65b8107bee",
+      "proof": 117
+    },
+    "The Bloodring Banger shows its numbers without white plates and black areas, near and far": {
+      "passed_version": "06453c65b8107bee",
+      "proof": 117
+    },
+    "The Bloodring Banger is correct in dark and light colours, by day and at night": {
+      "passed_version": "06453c65b8107bee",
+      "proof": 117
+    },
+    "The Bloodring Banger looks correct with damage and dirt": {
+      "passed_version": "06453c65b8107bee",
       "proof": 117
     }
   }
