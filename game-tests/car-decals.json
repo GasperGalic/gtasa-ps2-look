@@ -4,16 +4,20 @@
   ],
   "situations": {
     "The Sandking shows its sponsor names without white areas, near and far": {
-      "untested_issue": 117
+      "passed_version": "a87b8df6b2a2a1ad",
+      "proof": 117
     },
     "The Sandking is correct in each colour, by day and at night": {
-      "untested_issue": 117
+      "passed_version": "a87b8df6b2a2a1ad",
+      "proof": 117
     },
     "The Sandking looks correct with damage and dirt": {
-      "untested_issue": 117
+      "passed_version": "a87b8df6b2a2a1ad",
+      "proof": 117
     },
     "The white areas are back after the folder is deleted": {
-      "untested_issue": 117
+      "passed_version": "a87b8df6b2a2a1ad",
+      "proof": 117
     }
   }
 }
