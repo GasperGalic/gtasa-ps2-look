@@ -37,8 +37,8 @@ CALL, RETURN = b"\xe8", b"\xc3"
 RUNWAY = (1500.0, -2493.0, 14.3)
 FACING_EAST = (0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0)
 SUNNY, NOON = 1, 12
-PAIRS_TO_LOAD, PAIRS_TO_HOLD, STEPS_TO_SETTLE = 120, 15, 90
-FORWARD, ACCEPTED_MOVE = 0x10, 1.0
+SECONDS_TO_LOAD, PAIRS_TO_HOLD, STEPS_TO_SETTLE = 8, 15, 90
+FORWARD, ACCEPTED_MOVE = 0x10, 2.0
 LOWEST_START = 12.0
 STOPPED_SPEED, STOPPED_STEPS, LONGEST_STOP = 0.001, 30, 600
 STEP_WAIT, CHECK_WAIT, STEP_LIMIT = 0.01, 0.002, 2.0
@@ -170,13 +170,23 @@ def place_car(game: Game, vehicle: int, height: float) -> None:
     game.write_floats(vehicle + TURN_SPEED, 0, 0, 0)
 
 
-def hold_at_start(game: Game, vehicle: int, pairs_of_steps: int) -> int:
+def load_airport(game: Game, vehicle: int) -> None:
+    press(game, STOP)
+
+    start = time.monotonic()
+    while time.monotonic() - start < SECONDS_TO_LOAD:
+        for height in (ACCEPTED_MOVE, 0):
+            place_car(game, vehicle, height)
+            time.sleep(0.05)
+
+
+def hold_at_start(game: Game, vehicle: int) -> int:
     game.set_clock(NOON)
     game.set_weather(SUNNY)
     press(game, STOP)
 
     last = steady_frame(game)
-    for _ in range(pairs_of_steps):
+    for _ in range(PAIRS_TO_HOLD):
         for height in (ACCEPTED_MOVE, 0):
             place_car(game, vehicle, height)
             last = wait_for_step(game, last)
@@ -203,7 +213,7 @@ def drive_until_stop(game: Game, vehicle: int, last: int) -> int:
 
 
 def drive(game: Game, vehicle: int) -> Run:
-    last = hold_at_start(game, vehicle, PAIRS_TO_HOLD)
+    last = hold_at_start(game, vehicle)
     last = play(game, Input(STEPS_TO_SETTLE, handbrake=255), last)
     start, start_heading = game.position(vehicle), heading(game, vehicle)
     if start[2] < LOWEST_START:
@@ -236,7 +246,7 @@ def record(game: Game, target: Path, count: int) -> None:
         focus()
 
         with own_controls(game):
-            hold_at_start(game, vehicle, PAIRS_TO_LOAD)
+            load_airport(game, vehicle)
             for number in range(1, count + 1):
                 runs.append(drive(game, vehicle))
                 write_runs(target, runs)
