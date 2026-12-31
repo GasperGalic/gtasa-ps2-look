@@ -1,3 +1,4 @@
+import hashlib
 import struct
 import tempfile
 import unittest
@@ -6,11 +7,13 @@ from unittest.mock import patch
 
 import car_decals
 from car_decals import (
-    DECALS,
+    BANGER,
     FOLDER,
+    NAMES,
+    NUMBERS,
+    SANDKING,
     SECTION,
-    SOURCE,
-    TARGET,
+    SULTAN,
     TEXTURE_KIND,
     add_car_decals,
     read_dictionaries,
@@ -40,9 +43,13 @@ def dictionary(*textures: bytes) -> bytes:
 
 
 OTHER = texture(b"sandking92stickers128", SMOOTH, b"other picture")
-WHITE = texture(DECALS, SMOOTH, b"white")
-CORRECT = texture(DECALS, ROUGH, b"names with transparency")
-CORRECT_AND_SMOOTH = texture(DECALS, SMOOTH, b"names with transparency")
+WHITE = texture(NAMES, SMOOTH, b"white")
+CORRECT = texture(NAMES, ROUGH, b"names with transparency")
+CORRECT_AND_SMOOTH = texture(NAMES, SMOOTH, b"names with transparency")
+
+PLATES = texture(NUMBERS, SMOOTH, b"numbers on plates")
+FREE = texture(NUMBERS, ROUGH, b"numbers without plates")
+FREE_AND_SMOOTH = texture(NUMBERS, SMOOTH, b"numbers without plates")
 
 
 class CarDecalsTest(unittest.TestCase):
@@ -52,44 +59,71 @@ class CarDecalsTest(unittest.TestCase):
 
         self.game = Path(folder.name)
         self.archive = self.game / "models" / "gta3.img"
-        self.result = self.game / "modloader" / FOLDER / TARGET
+        self.result = self.game / "modloader" / FOLDER
         for name in ("models", "modloader"):
             (self.game / name).mkdir()
 
         (self.game / GAME).write_bytes(exe_with(VERSION_1_0_US))
         self.write_archive(dictionary(OTHER, WHITE))
 
-        files = read_dictionaries(self.archive)
-        change = patch.object(car_decals, "GAME_DIGEST", digest(files))
-        change.start()
-        self.addCleanup(change.stop)
+        self.mod_file = self.game / "file of the mod"
+        self.mod_file.write_bytes(dictionary(FREE, OTHER))
+        self.accept_these_files()
+
+    def accept_these_files(self) -> None:
+        mod = hashlib.sha256(self.mod_file.read_bytes()).hexdigest()
+        game = digest(read_dictionaries(self.archive))
+
+        for name, value in {"GAME_DIGEST": game, "MOD_DIGEST": mod}.items():
+            change = patch.object(car_decals, name, value)
+            change.start()
+            self.addCleanup(change.stop)
 
     def write_archive(self, sandking: bytes) -> None:
         files = {
             "other.txd": b"other",
-            SOURCE: dictionary(CORRECT, OTHER),
-            TARGET: sandking,
+            SULTAN: dictionary(CORRECT, OTHER),
+            SANDKING: sandking,
+            BANGER: dictionary(PLATES, OTHER),
         }
         self.archive.write_bytes(archive_of(files))
 
+    def written(self) -> dict[str, bytes]:
+        return {path.name: path.read_bytes() for path in self.result.iterdir()}
+
     def assert_refused(self) -> None:
         with self.assertRaises(RefusedError):
-            add_car_decals(self.game)
+            add_car_decals(self.game, self.mod_file)
 
         self.assertFalse(self.result.exists())
 
-    def test_only_the_white_picture_changes(self) -> None:
+    def test_the_sandking_needs_no_mod(self) -> None:
         add_car_decals(self.game)
 
         self.assertEqual(
-            self.result.read_bytes(), dictionary(OTHER, CORRECT_AND_SMOOTH)
+            self.written(), {SANDKING: dictionary(OTHER, CORRECT_AND_SMOOTH)}
         )
 
-    def test_the_new_file_has_no_bytes_after_its_end(self) -> None:
-        add_car_decals(self.game)
-        content = self.result.read_bytes()
+    def test_only_the_wrong_pictures_change(self) -> None:
+        add_car_decals(self.game, self.mod_file)
 
-        self.assertEqual(next(sections(content)), content)
+        self.assertEqual(
+            self.written(),
+            {
+                SANDKING: dictionary(OTHER, CORRECT_AND_SMOOTH),
+                BANGER: dictionary(FREE_AND_SMOOTH, OTHER),
+            },
+        )
+
+    def test_the_new_files_have_no_bytes_after_their_end(self) -> None:
+        add_car_decals(self.game, self.mod_file)
+
+        for content in self.written().values():
+            self.assertEqual(next(sections(content)), content)
+
+    def test_another_file_of_a_mod_is_refused(self) -> None:
+        self.mod_file.write_bytes(dictionary(PLATES, OTHER))
+        self.assert_refused()
 
     def test_changed_game_files_are_refused(self) -> None:
         self.write_archive(dictionary(OTHER, CORRECT))
