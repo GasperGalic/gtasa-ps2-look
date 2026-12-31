@@ -19,7 +19,7 @@ from join_map import join
 from map_faults import map_faults
 from picture_sizes import sizes_down_to_one_pixel
 from picture_types import Pixels, Texture
-from sharpen_hud_icons import REDRAWN
+from sharpen_hud_icons import KEEP_ORIGINAL, REDRAWN
 from txd_read import picture, textures
 from weapon_shapes import REDRAWN_WEAPONS
 
@@ -32,6 +32,8 @@ FOLDERS = (
     "Sharp gang tags",
     "Sharp plates",
 )
+FOLDERS_WITH_COPIES = {"Sharp weapon icons", "Sharp moon", "Sharp plates"}
+WEAPON_ICON = "icon"
 NUMBER_OF_FILES = 222
 MAP_TILES = "radar[0-9]*.txd"
 NUMBER_OF_MAP_TILES = 144
@@ -169,7 +171,7 @@ def is_whole_enlargement(new: Texture, original: Texture) -> bool:
     across, right_rest = divmod(new["width"], original["width"])
     down, lower_rest = divmod(new["height"], original["height"])
 
-    return across == down > 0 and right_rest == lower_rest == 0
+    return across == down > 1 and right_rest == lower_rest == 0
 
 
 def texture_problems(new: Texture, original: Texture) -> Iterator[str]:
@@ -180,7 +182,7 @@ def texture_problems(new: Texture, original: Texture) -> Iterator[str]:
     if is_whole_enlargement(new, original):
         yield from look_problems(new, original)
     else:
-        yield "its width and height do not fit the original"
+        yield "it is not a larger copy of the original"
 
 
 def is_unchanged(new: Texture, original: Texture) -> bool:
@@ -194,6 +196,16 @@ def is_unchanged(new: Texture, original: Texture) -> bool:
     )
 
 
+def is_copy(folder: str, new: Texture, original: Texture) -> bool:
+    name = original["name"].lower()
+    is_ours = name in NEW_DRAWINGS or name.endswith(WEAPON_ICON)
+
+    may_be_copy = original["name"] in KEEP_ORIGINAL or (
+        folder in FOLDERS_WITH_COPIES and not is_ours
+    )
+    return may_be_copy and is_unchanged(new, original)
+
+
 def dictionary_problems(paths: tuple[Path, Path]) -> list[str]:
     new_path, original_path = paths
     new = {texture["name"]: texture for texture in textures(new_path)}
@@ -205,7 +217,7 @@ def dictionary_problems(paths: tuple[Path, Path]) -> list[str]:
 
         if texture is None:
             problems.append(f"{new_path.name}: {name} is missing")
-        elif not is_unchanged(texture, original):
+        elif not is_copy(new_path.parent.name, texture, original):
             problems += [
                 f"{new_path.name}: {name}: {problem}"
                 for problem in texture_problems(texture, original)

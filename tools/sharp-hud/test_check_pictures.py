@@ -96,7 +96,8 @@ class PictureCheckTest(unittest.TestCase):
         halves.paste("blue", (32, 0, 64, 64))
 
         texture = opaque_texture("sign", halves, False)
-        self.assertEqual(self.problems(texture, texture), [])
+        original = opaque_texture("sign", halves.resize((16, 16)), False)
+        self.assertEqual(self.problems(texture, original), [])
 
         path = self.folder / "halves.txd"
         path.write_bytes(build_dictionary([texture]))
@@ -111,7 +112,23 @@ class PictureCheckTest(unittest.TestCase):
         for size in ((32, 32), (256, 128), (96, 96)):
             new = opaque_texture("sign", lettering().resize(size), False)
             [problem] = self.problems(new, original)
-            self.assertIn("do not fit the original", problem)
+            self.assertIn("not a larger copy", problem)
+
+    def test_the_check_finds_a_picture_that_is_still_original(self) -> None:
+        radio = opaque_texture("radio", lettering(), False)
+        [problem] = self.problems(radio, radio)
+        self.assertIn("not a larger copy", problem)
+
+        kept = opaque_texture("skipicon", lettering(), False)
+        self.assertEqual(self.problems(kept, kept), [])
+
+    def test_other_textures_in_a_weapon_file_stay_original(self) -> None:
+        self.folder = self.folder / "Sharp weapon icons"
+        self.folder.mkdir()
+
+        for name, count in (("ak47", 0), ("ak47icon", 1)):
+            texture = opaque_texture(name, lettering(), False)
+            self.assertEqual(len(self.problems(texture, texture)), count)
 
     def test_the_check_finds_false_detail_in_a_flat_area(self) -> None:
         flat = Image.new("RGB", (64, 64), "grey")
