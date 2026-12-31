@@ -18,6 +18,7 @@ from false_lines import (
 )
 from picture_types import Pixels
 from PIL import Image, ImageFilter
+from repair_lines import repair_lines
 
 SCALE = 4
 SMOOTH_MODEL = "realesrgan-x4plus-anime"
@@ -270,6 +271,9 @@ def sharpen(source: str, enlarger: Path) -> Image.Image:
     result = correct(result, original, darkest, brightest)
 
     result = correct_lines(result, original, darkest, brightest)
+    smooth = enlarge(original, Image.Resampling.BICUBIC).clip(0, 255)
+    result = repair_lines(result.clip(0, 255), smooth, original)
+
     result = keep_helipad_letters(result, original)
     return Image.fromarray(result.clip(0, 255).round().astype(np.uint8))
 

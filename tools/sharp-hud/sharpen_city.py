@@ -8,6 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from picture_sizes import sizes_down_to_one_pixel
 from picture_types import Pixels, Texture
 from PIL import Image, ImageFilter
 from sharpen_hud_icons import build_dictionary, chunk, original_chunks
@@ -150,11 +151,6 @@ def with_original_colours(
     )
 
     return Image.fromarray(limited.clip(0, 255).astype(np.uint8))
-
-
-def sizes_down_to_one_pixel(width: int, height: int) -> list[tuple[int, int]]:
-    steps = max(width, height).bit_length()
-    return [(max(1, width >> n), max(1, height >> n)) for n in range(steps)]
 
 
 def finish_picture(paths: tuple[Path, Path, Path]) -> None:

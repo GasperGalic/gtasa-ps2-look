@@ -36,8 +36,14 @@ def sharpen_dictionary(path: Path) -> bytes:
     return build_dictionary(result)
 
 
-source, target = map(Path, sys.argv[1:3])
-target.mkdir(parents=True, exist_ok=True)
-for path in source.glob("*.txd"):
-    if any(is_weapon_icon(texture) for texture in textures(path)):
-        (target / path.name).write_bytes(sharpen_dictionary(path))
+def main() -> None:
+    source, target = map(Path, sys.argv[1:3])
+    target.mkdir(parents=True, exist_ok=True)
+
+    for path in source.glob("*.txd"):
+        if any(is_weapon_icon(texture) for texture in textures(path)):
+            (target / path.name).write_bytes(sharpen_dictionary(path))
+
+
+if __name__ == "__main__":
+    main()

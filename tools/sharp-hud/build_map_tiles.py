@@ -3,11 +3,11 @@ import sys
 from pathlib import Path
 
 from dxt1 import compress
+from picture_sizes import filled_to_blocks, sizes_down_to_one_pixel
 from PIL import Image
 
 TILES_PER_SIDE = 12
 SIZE = 512
-MIP_LEVELS = 8
 LIBRARY_VERSION = 0x1803FFFF
 LINEAR_MIP_LINEAR = 0x1106
 RGB565_WITH_MIPS = 0x8200
@@ -18,6 +18,7 @@ def chunk(kind: int, body: bytes) -> bytes:
 
 
 def texture_dictionary(name: str, image: Image.Image) -> bytes:
+    sizes = sizes_down_to_one_pixel(SIZE, SIZE)
     header = struct.pack(
         "<II32s32sI4sHHBBBB",
         9,
@@ -29,16 +30,15 @@ def texture_dictionary(name: str, image: Image.Image) -> bytes:
         SIZE,
         SIZE,
         16,
-        MIP_LEVELS,
+        len(sizes),
         4,
         8,
     )
 
     levels = b""
-    for level in range(MIP_LEVELS):
-        blocks = compress(
-            image.resize((SIZE >> level,) * 2, Image.Resampling.BOX)
-        )
+    for size in sizes:
+        copy = image.resize(size, Image.Resampling.BOX)
+        blocks = compress(filled_to_blocks(copy))
         levels += struct.pack("<I", len(blocks)) + blocks
 
     texture = chunk(0x15, chunk(1, header + levels) + chunk(3, b""))

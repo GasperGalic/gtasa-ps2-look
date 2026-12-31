@@ -7,28 +7,22 @@
   ],
   "situations": {
     "The loading pictures and the main menu are correct": {
-      "passed_version": "a9e2d7414f834e60",
-      "proof": 123
+      "untested_issue": 132
     },
     "The cards are sharp in a card game": {
-      "passed_version": "a9e2d7414f834e60",
-      "proof": 123
+      "untested_issue": 132
     },
     "The race map is correct before a race": {
-      "passed_version": "a9e2d7414f834e60",
-      "proof": 123
+      "untested_issue": 132
     },
     "The slot machine and the roulette are correct": {
-      "passed_version": "a9e2d7414f834e60",
-      "proof": 123
+      "untested_issue": 132
     },
     "The dance and lowrider symbols are correct": {
-      "passed_version": "a9e2d7414f834e60",
-      "proof": 123
+      "untested_issue": 132
     },
     "The audio menu shows only the selected radio station in full colour": {
-      "passed_version": "a9e2d7414f834e60",
-      "proof": 123
+      "untested_issue": 132
     }
   }
 }

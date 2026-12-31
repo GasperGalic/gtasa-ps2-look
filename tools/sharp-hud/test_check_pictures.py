@@ -1,0 +1,189 @@
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import check_pictures
+import numpy as np
+from map_faults import AreaFaults, map_faults
+from picture_types import Pixels
+from PIL import Image, ImageDraw
+from repair_lines import repair_lines
+from sharpen_hud_icons import (
+    build_dictionary,
+    native_texture,
+    texture_with_copies,
+    traced_drawing,
+)
+from sharpen_menu_pictures import opaque_texture
+from small_text import restore_small_text
+
+UNUSED = Path("unused")
+SCALE = 4
+OLD_LEVELS = 5
+LEVEL_FIELD = 24 + 85
+
+
+def lettering() -> Image.Image:
+    sign = Image.new("RGB", (64, 64), "navy")
+    ImageDraw.Draw(sign).text((4, 10), "SAN\nFIERRO", "white", font_size=16)
+
+    return sign
+
+
+def four_times_larger(image: Image.Image) -> Image.Image:
+    size = (image.width * SCALE, image.height * SCALE)
+    return image.resize(size, Image.Resampling.BICUBIC)
+
+
+def with_smaller_field(texture: bytes, place: int, value: int) -> bytes:
+    changed = bytearray(texture)
+    changed[place] = value
+
+    return bytes(changed)
+
+
+def grey_map() -> Pixels:
+    return np.full((128, 128, 3), 160, np.float32)
+
+
+def total(faults: list[AreaFaults], name: str) -> int:
+    return sum(getattr(area, name) for area in faults)
+
+
+class PictureCheckTest(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    def problems(self, new: bytes, original: bytes) -> list[str]:
+        paths = self.folder / "new.txd", self.folder / "original.txd"
+        for path, texture in zip(paths, (new, original), strict=True):
+            path.write_bytes(build_dictionary([texture]))
+
+        return check_pictures.dictionary_problems(paths)
+
+    def test_a_faithful_picture_has_no_problem(self) -> None:
+        original = opaque_texture("sign", lettering(), True)
+        new = opaque_texture("sign", four_times_larger(lettering()), True)
+
+        self.assertEqual(self.problems(new, original), [])
+
+    def test_the_check_finds_a_missing_small_size(self) -> None:
+        original = opaque_texture("sign", lettering(), False)
+        new = opaque_texture("sign", four_times_larger(lettering()), False)
+        self.assertEqual(struct.unpack_from("<B", new, LEVEL_FIELD)[0], 9)
+
+        incomplete = with_smaller_field(new, LEVEL_FIELD, OLD_LEVELS)
+        [problem] = self.problems(incomplete, original)
+        self.assertIn("4 of its 9 sizes are missing", problem)
+
+    def test_the_check_finds_a_lost_mark_for_transparency(self) -> None:
+        original = opaque_texture("radio", lettering(), True)
+        new = opaque_texture("radio", four_times_larger(lettering()), False)
+
+        [problem] = self.problems(new, original)
+        self.assertIn("transparency", problem)
+
+    def test_the_check_finds_damaged_small_text(self) -> None:
+        damaged = lettering()
+        pixels = np.asarray(damaged).copy()
+        pixels[12:24, 6:30] = pixels[12:24, 6:30][:, ::-1]
+        large = four_times_larger(Image.fromarray(pixels))
+
+        original = opaque_texture("sign", lettering(), False)
+        problems = self.problems(opaque_texture("sign", large, False), original)
+        self.assertTrue(any("detail is damaged" in p for p in problems))
+
+    def test_the_check_finds_a_wrong_colour(self) -> None:
+        grey, green = (
+            Image.new("RGB", (64, 64), colour)
+            for colour in ((90, 90, 90), (90, 130, 90))
+        )
+        original = opaque_texture("wall", grey, False)
+        new = opaque_texture("wall", four_times_larger(green), False)
+
+        [problem] = self.problems(new, original)
+        self.assertIn("a colour is wrong", problem)
+
+    def test_the_check_finds_a_picture_that_is_not_in_the_file(self) -> None:
+        original = opaque_texture("sign", lettering(), False)
+        new = opaque_texture("other", four_times_larger(lettering()), False)
+
+        self.assertEqual(
+            self.problems(new, original), ["new.txd: sign is missing"]
+        )
+
+    def test_the_check_finds_a_false_line_and_a_wrong_pixel(self) -> None:
+        original = grey_map()
+        large = original.repeat(SCALE, 0).repeat(SCALE, 1)
+        self.assertEqual(total(map_faults(original, large), "false_lines"), 0)
+
+        large[200:202, 100:160] = 0
+        faults = map_faults(original, large)
+        self.assertEqual(total(faults, "false_lines"), 1)
+        self.assertEqual(total(faults, "wrong_pixels"), 15)
+
+    def test_a_map_with_too_many_false_lines_is_a_problem(self) -> None:
+        for lines, wrong, expected in ((99, 0, 0), (100, 0, 1), (0, 1, 1)):
+            faults = [AreaFaults(lines, 0, wrong, 0, 0)]
+            with (
+                patch.object(check_pictures, "join"),
+                patch.object(check_pictures, "map_faults", return_value=faults),
+            ):
+                problems = list(check_pictures.map_problems(UNUSED, UNUSED))
+            self.assertEqual(len(problems), expected)
+
+
+class RepairTest(unittest.TestCase):
+    def test_a_clear_false_line_goes_away(self) -> None:
+        original = grey_map()
+        clean = original.repeat(SCALE, 0).repeat(SCALE, 1)
+        with_line = clean.copy()
+        with_line[200:202, 100:160] = 0
+
+        result = repair_lines(with_line, clean, original)
+        self.assertLess(np.abs(result - clean).max(), 20)
+        self.assertEqual(result[:180].tobytes(), clean[:180].tobytes())
+
+    def test_a_road_on_the_map_stays(self) -> None:
+        original = grey_map()
+        original[60:63] = 0
+        large = original.repeat(SCALE, 0).repeat(SCALE, 1)
+
+        result = repair_lines(large, large, original)
+        self.assertEqual(result.tobytes(), large.tobytes())
+
+    def test_a_broken_line_in_a_menu_picture_is_complete_again(self) -> None:
+        original = Image.new("RGB", (64, 64), "white")
+        ImageDraw.Draw(original).line((0, 30, 63, 30), "red", 2)
+        enlarged = four_times_larger(original)
+        enlarged.paste("white", (100, 100, 180, 140))
+
+        restore_small_text("cdback", enlarged, original)
+        middle_of_the_gap = enlarged.getpixel((140, 122))
+        assert isinstance(middle_of_the_gap, tuple)
+        self.assertLess(middle_of_the_gap[1], 90)
+
+    def test_an_icon_keeps_its_faint_line(self) -> None:
+        icon = Image.new("RGBA", (64, 64), "black")
+        canvas = ImageDraw.Draw(icon)
+        canvas.rectangle((40, 40, 58, 58), "white")
+        canvas.line((6, 20, 40, 20), (110, 110, 110), 2)
+
+        faint_line = np.asarray(traced_drawing(icon))[76:84, 40:140, 0]
+        self.assertGreater(faint_line.max(axis=0).min(), 60)
+
+    def test_letters_have_all_sizes_after_the_original_one(self) -> None:
+        copies = [Image.new("RGBA", (32 >> n, 512 >> n)) for n in range(3)]
+        texture = texture_with_copies("roadsignfont", copies)
+        self.assertEqual(texture[LEVEL_FIELD], 10)
+
+        single = native_texture("roadsignfont", copies[0])
+        self.assertEqual(single[LEVEL_FIELD], 10)
+
+
+if __name__ == "__main__":
+    unittest.main()

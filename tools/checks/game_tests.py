@@ -19,7 +19,10 @@ RELEASED_TOOLS = (
 )
 DEVELOPMENT_TOOLS = {
     "tools/sharp-hud/check_map.py",
+    "tools/sharp-hud/check_pictures.py",
     "tools/sharp-hud/compare_map.py",
+    "tools/sharp-hud/map_faults.py",
+    "tools/sharp-hud/test_check_pictures.py",
     "tools/sharp-hud/test_picture_tools.py",
 }
 USAGE = """Use one of these commands:

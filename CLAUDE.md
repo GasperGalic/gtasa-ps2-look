@@ -73,6 +73,7 @@ In this repository:
 - In a new clone, run `git config core.hooksPath .githooks` and set `user.email` to the GitHub noreply address. The hooks find the usual private data, but not all of it, so also look at your changes.
 - Build: run `plugin-1.0\build.bat` from PowerShell or cmd (Visual Studio 2022, x86). A "vswhere.exe" message is harmless. Commit the new `.asi` files and `build-record.json` with the source.
 - Sharp HUD: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<realesrgan-ncnn-vulkan.exe>"` (packages in `requirements.txt`). Shapes that do not enlarge well are drawn as geometry in `icon_shapes.py`.
+- After each build, check all pictures: `python tools/sharp-hud/check_pictures.py "<game folder>" "<game folder>\modloader"`
 - Install: `python -m tools.install.plugins install "<game folder>"`. The game must be closed. It keeps the `.ini` files of the user.
 - Our plugins must check the exe (PE timestamp `0x427101CA`) and do nothing on any other version.
 - Run the scripts from the repository folder as modules: `python -m tools.auto.inspect_game <process id> fps`.

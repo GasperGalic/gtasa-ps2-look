@@ -6,12 +6,10 @@
   ],
   "situations": {
     "The text in the menus, the HUD and the subtitles is sharp": {
-      "passed_version": "8b40b050f84b53e8",
-      "proof": 60
+      "untested_issue": 132
     },
     "Letters with accents and symbols are correct": {
-      "passed_version": "8b40b050f84b53e8",
-      "proof": 60
+      "untested_issue": 132
     }
   }
 }

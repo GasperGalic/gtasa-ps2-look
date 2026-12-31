@@ -35,7 +35,6 @@ from weapon_frame import frame
 from weapon_shapes import REDRAWN_WEAPONS
 
 UNUSED = Path("unused")
-GAME_LEVELS = 1
 LARGEST_MAP_ERROR = 30
 FOUND = 'Found file [0x1] "{}" with handler "gta3.std.{}"\n'
 
@@ -129,8 +128,7 @@ class PictureToolsTest(unittest.TestCase):
     def dictionary(self, pictures: dict[str, Image.Image]) -> Path:
         path = self.folder / "pictures.txd"
         chunks = [
-            native_texture(name, image, GAME_LEVELS)
-            for name, image in pictures.items()
+            native_texture(name, image) for name, image in pictures.items()
         ]
         path.write_bytes(build_dictionary(chunks))
         return path
@@ -139,10 +137,10 @@ class PictureToolsTest(unittest.TestCase):
         icon = small_icon_with_a_stick()
 
         for name in ("ak47icon", "gun_paraIcon"):
-            dictionary = build_dictionary([native_texture(name, icon, 1)])
+            dictionary = build_dictionary([native_texture(name, icon)])
             self.assertTrue(has_weapon_icon(dictionary), name)
 
-        wall = build_dictionary([native_texture("Heliconcrete", icon, 1)])
+        wall = build_dictionary([native_texture("Heliconcrete", icon)])
         self.assertFalse(has_weapon_icon(wall))
 
     def test_a_written_picture_reads_back_the_same(self) -> None:
@@ -282,9 +280,10 @@ class PictureToolsTest(unittest.TestCase):
         self.assertLess(pixels[52, 124].max(), 60)
         self.assertEqual(pixels[8, 8].tolist(), [255, 165, 0])
 
-        unchanged = Image.new("RGB", (256, 256), "orange")
+        faithful = original.resize((256, 256), Image.Resampling.NEAREST)
+        unchanged = faithful.copy()
         restore_small_text("grapes", unchanged, original)
-        self.assertEqual(unchanged.getcolors(), [(256 * 256, (255, 165, 0))])
+        self.assertEqual(unchanged.tobytes(), faithful.tobytes())
 
     def test_the_title_screen_loses_less_in_its_file(self) -> None:
         image = noise(64, 64, "RGB")

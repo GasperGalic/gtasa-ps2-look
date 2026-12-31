@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from dxt1 import compress
+from picture_sizes import filled_to_blocks, sizes_down_to_one_pixel
 from picture_types import Pixels
 from PIL import Image, ImageFilter
 from sharpen_hud_icons import (
@@ -48,7 +49,6 @@ DICTIONARIES = {
 PICTURES_WITH_SMALL_FACES = {"title_pc_EU", "title_pc_US"}
 SCRIPT_PICTURES = "LD_"
 DDS_HEADER = 128
-SMALLEST_SIDE = 4
 RGB565_WITH_MIPS = 0x8200
 RGB1555_WITH_MIPS = 0x8100
 DXT1_BITS = 16
@@ -167,14 +167,13 @@ def compressed_picture(name: str, image: Image.Image) -> bytes:
 
 def opaque_texture(name: str, image: Image.Image, can_fade: bool) -> bytes:
     width, height = image.size
-    levels, count = b"", 0
+    sizes = sizes_down_to_one_pixel(width, height)
+    levels = b""
 
-    while min(width >> count, height >> count) >= SMALLEST_SIDE:
-        size = (width >> count, height >> count)
+    for size in sizes:
         copy = image.resize(size, Image.Resampling.BOX)
-        pixels = compressed_picture(name, copy)
+        pixels = compressed_picture(name, filled_to_blocks(copy))
         levels += struct.pack("<I", len(pixels)) + pixels
-        count += 1
 
     header = struct.pack(
         "<II32s32sI4sHHBBBB",
@@ -187,7 +186,7 @@ def opaque_texture(name: str, image: Image.Image, can_fade: bool) -> bytes:
         width,
         height,
         DXT1_BITS,
-        count,
+        len(sizes),
         TEXTURE_RASTER,
         COMPRESSED | CAN_FADE if can_fade else COMPRESSED,
     )

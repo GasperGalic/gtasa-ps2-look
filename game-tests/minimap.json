@@ -12,24 +12,19 @@
   ],
   "situations": {
     "The minimap is sharp and has the original colours in all three cities and the country": {
-      "passed_version": "10b0f3377d7ea91a",
-      "proof": 60
+      "untested_issue": 132
     },
     "Buildings and roads on the minimap have no lines that the original does not have": {
-      "passed_version": "10b0f3377d7ea91a",
-      "proof": 60
+      "untested_issue": 132
     },
     "The map in the pause menu is complete": {
-      "passed_version": "10b0f3377d7ea91a",
-      "proof": 60
+      "untested_issue": 132
     },
     "The ring, the player arrow and the north mark have the original shape": {
-      "passed_version": "10b0f3377d7ea91a",
-      "proof": 60
+      "untested_issue": 132
     },
     "The mission and shop icons have the original shape": {
-      "passed_version": "10b0f3377d7ea91a",
-      "proof": 60
+      "untested_issue": 132
     }
   }
 }

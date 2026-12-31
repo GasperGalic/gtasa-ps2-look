@@ -8,7 +8,6 @@ from sharpen_hud_icons import build_dictionary, native_texture, steepen
 from txd_read import picture, textures
 
 FONT_SCALE = 4
-FONT_MIP_LEVELS = 3
 SOLID_SHARE = 0.95
 
 
@@ -36,9 +35,7 @@ def enlarge_lettering(image: Image.Image) -> Image.Image:
 
 source, target = sys.argv[1:3]
 sheets = [
-    native_texture(
-        font["name"], enlarge_lettering(picture(font)), FONT_MIP_LEVELS
-    )
+    native_texture(font["name"], enlarge_lettering(picture(font)))
     for font in textures(source)
 ]
 Path(target).write_bytes(build_dictionary(sheets))
