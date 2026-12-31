@@ -139,3 +139,8 @@ Windows also uses 3840x2160 while the game runs. If the frame rate goes below 30
 
 ## Build the plugins
 Run `plugin-1.0\build.bat` or `plugin-launcher\build.bat`. You need Visual Studio 2022 with C++.
+
+## Licence
+Our plugins and tools are free software with the licence [GPL-3.0](LICENSE). You can use, change and distribute them. If you distribute a changed version, you must also publish its source code with the same licence.
+
+The game and the mods of other people are not part of this repository. They have their own licences.
