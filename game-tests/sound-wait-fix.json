@@ -4,28 +4,36 @@
   ],
   "situations": {
     "The answer -8 during a load does not stop the load": {
-      "untested_issue": 102
+      "passed_version": "33cac7c61050eb4b",
+      "proof": 102
     },
     "The background value 0 during a load does not stop the load, and the sound works after it": {
-      "untested_issue": 102
+      "passed_version": "33cac7c61050eb4b",
+      "proof": 102
     },
     "The answer -8 at a cutscene start does not stop the cutscene, and later sounds work": {
-      "untested_issue": 102
+      "passed_version": "33cac7c61050eb4b",
+      "proof": 102
     },
     "The background value 0 at a cutscene start does not stop the cutscene, and later sounds work": {
-      "untested_issue": 102
+      "passed_version": "33cac7c61050eb4b",
+      "proof": 102
     },
     "Many normal loads work and take the same time as before": {
-      "untested_issue": 102
+      "passed_version": "33cac7c61050eb4b",
+      "proof": 102
     },
     "Normal cutscenes play with their sound": {
-      "untested_issue": 102
+      "passed_version": "33cac7c61050eb4b",
+      "proof": 102
     },
     "The radio, the menu sound and a mission work as before": {
-      "untested_issue": 102
+      "passed_version": "33cac7c61050eb4b",
+      "proof": 102
     },
     "A change to another window during a load does not stop or skip anything": {
-      "untested_issue": 102
+      "passed_version": "33cac7c61050eb4b",
+      "proof": 102
     }
   }
 }
