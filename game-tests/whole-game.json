@@ -5,7 +5,8 @@
   ],
   "situations": {
     "A new installation with README.md works": {
-      "untested_issue": 61
+      "passed_version": "a30f94841be257a3",
+      "proof": 142
     },
     "The game starts with all plugins and mods": {
       "passed_version": "a30f94841be257a3",
@@ -35,7 +36,8 @@
       "proof": 139
     },
     "The fixed route looks like the same game as the baseline": {
-      "untested_issue": 61
+      "passed_version": "a30f94841be257a3",
+      "proof": 142
     }
   }
 }
