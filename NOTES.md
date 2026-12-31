@@ -105,10 +105,14 @@ Not installed. We test it only in a copy of the game folder ([issue 131](https:/
 
 Results of 31 December 2026 with Renewed120 1.0.2 at 2560x1440 and 143 Hz:
 - With its normal settings, the copy crashed in 3 of 3 starts, inside Fusion Fix (`GTASA.FusionFix.asi+0x5C15C`). The setting `EffectTiming=1` causes this. With only `EffectTiming=0`, the game works.
-- `EffectTiming` gives the right speed to rain, hot air, clouds, mission timers and other effects. We did not compare these effects at 120 fps with the setting off.
+- `EffectTiming` gives the right speed to rain, hot air, clouds, mission timers and other effects. With the setting off, rain grain, the fade-in of models and the flash of a new mission timer are 4 times too fast at 120 fps, and the clouds are 4 to 5 times too fast. The timer itself counts correctly, and the heat haze has approximately the same speed. Rain streaks, plane trails, lens flares, runway lights and the marks on a target were not measured.
 - Car test, 10 runs with and 10 without Renewed120: the stop places are 0.40 m apart at most. The 10 runs at 30 fps alone are also 0.40 m apart at most.
 - In three scenes and a drive in Los Santos, the slowest second had 119.5 pictures and the longest pause was 17 ms. After a jump to another place, one second had 118.7.
-- Save and load, F5, F6 with mission 11 and F7: pass. The save folder is correct.
+- A run of 16 minutes over the full map had 119.9 pictures per second on average and no crash. 29 of 962 seconds were below 119, the slowest had 110.4, and the longest pause was 103 ms. The memory was 1875 MB at the end, the map cache 745 of 1024 MB, and 1.8 GB stayed free. There is no such run without Renewed120 to compare.
+- Save and load, F5, F7 and F8: pass. The save folder is correct.
+- F6: pass after a death with `hoods5`, `scrash2` and `casino1`, and after an arrest with `scrash2`. After a load of an earlier save, F6 does nothing.
+- After five changes to another program, the picture rate, the resolution and the sound came back.
+- Trees, fences, water, distant city lights, HUD and minimap look the same. Not explained: dark weeds near a house on Grove Street are mostly absent at dusk, and the bright mist in the rain comes at a different time. There is only one recording of each, so this can be random.
 - All 16 plugins of the copy load. The log of Renewed120 shows no conflict with another mod.
 
 These facts come from the source code of [Renewed120 1.0.2](https://github.com/rxmii6z/Renewed120):
