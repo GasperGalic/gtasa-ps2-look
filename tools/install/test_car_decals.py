@@ -19,7 +19,7 @@ from car_decals import (
     read_dictionaries,
     sections,
 )
-from parked_cars import RefusedError, digest
+from parked_cars import RefusedError
 from plugins import GAME, VERSION_1_0_US
 from test_parked_cars import archive_of
 from test_plugins import exe_with
@@ -35,6 +35,10 @@ def section(kind: int, body: bytes) -> bytes:
 def texture(name: bytes, filtering: int, pixels: bytes) -> bytes:
     head = struct.pack("<II32s32s", 9, filtering, name, b"")
     return section(TEXTURE_KIND, section(1, head + pixels) + section(3, b""))
+
+
+def digest_of(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
 
 
 def dictionary(*textures: bytes) -> bytes:
@@ -71,20 +75,23 @@ class CarDecalsTest(unittest.TestCase):
         self.accept_these_files()
 
     def accept_these_files(self) -> None:
-        mod = hashlib.sha256(self.mod_file.read_bytes()).hexdigest()
-        game = digest(read_dictionaries(self.archive))
+        files = read_dictionaries(self.archive)
+        known = {
+            "MOD_DIGEST": digest_of(self.mod_file.read_bytes()),
+            "ORIGINAL_FILES": {n: digest_of(c) for n, c in files.items()},
+        }
 
-        for name, value in {"GAME_DIGEST": game, "MOD_DIGEST": mod}.items():
+        for name, value in known.items():
             change = patch.object(car_decals, name, value)
             change.start()
             self.addCleanup(change.stop)
 
-    def write_archive(self, sandking: bytes) -> None:
+    def write_archive(self, sandking: bytes, numbers: bytes = PLATES) -> None:
         files = {
             "other.txd": b"other",
             SULTAN: dictionary(CORRECT, OTHER),
             SANDKING: sandking,
-            BANGER: dictionary(PLATES, OTHER),
+            BANGER: dictionary(numbers, OTHER),
         }
         self.archive.write_bytes(archive_of(files))
 
@@ -103,6 +110,13 @@ class CarDecalsTest(unittest.TestCase):
         self.assertEqual(
             self.written(), {SANDKING: dictionary(OTHER, CORRECT_AND_SMOOTH)}
         )
+
+    def test_a_changed_banger_does_not_stop_the_sandking(self) -> None:
+        self.write_archive(dictionary(OTHER, WHITE), FREE)
+        self.assert_refused()
+
+        add_car_decals(self.game)
+        self.assertEqual(set(self.written()), {SANDKING})
 
     def test_only_the_wrong_pictures_change(self) -> None:
         add_car_decals(self.game, self.mod_file)
