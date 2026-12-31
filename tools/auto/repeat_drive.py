@@ -7,7 +7,7 @@ import sys
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 from typing import NamedTuple
 
 from tools.auto.check_keys import enter_new_car
@@ -30,6 +30,7 @@ from tools.auto.game_memory import (
     UPDATE_PADS,
     Game,
 )
+from tools.auto.picture_rate import read_seconds
 from tools.shared.game_window import focus, is_in_front
 
 STEER, HANDBRAKE, BRAKE, GAS = 0, 6, 14, 16
@@ -45,6 +46,8 @@ STEP_WAIT, CHECK_WAIT, STEP_LIMIT = 0.01, 0.002, 2.0
 FRAME_READS = 5
 RUNS, MAXIMUM_DISTANCE, MAXIMUM_START_DISTANCE = 10, 1.0, 0.05
 MAXIMUM_START_TURN = 0.002
+LOWEST_PICTURE_RATE = 119.0
+STEP_MILLISECONDS, STEP_TOLERANCE = 1000 / 30, 0.5
 
 Place = tuple[float, ...]
 
@@ -63,7 +66,7 @@ class Run(NamedTuple):
     stop: Place
     steps: int
     milliseconds_per_step: float
-    has_renewed120: bool
+    slowest_picture_rate: float | None
 
 
 DRIVE = (
@@ -213,9 +216,22 @@ def drive_until_stop(game: Game, vehicle: int, last: int) -> int:
     raise RuntimeError("The car did not stop.")
 
 
-def has_renewed120(game: Game) -> bool:
-    names = (PureWindowsPath(name).name.lower() for name in game.loaded_files())
-    return "renewed120.asi" in names
+def find_telemetry(game: Game) -> Path | None:
+    for name in game.loaded_files():
+        plugin = Path(name)
+        if plugin.name.lower() == "renewed120.asi":
+            return plugin.with_name(f"{plugin.stem}.telemetry.csv")
+
+    return None
+
+
+def slowest_picture_rate(telemetry: Path | None, start: int) -> float | None:
+    if telemetry is None:
+        return None
+
+    lines = telemetry.read_text()[start:].splitlines()
+    rates = [second.pictures for second in read_seconds(lines)]
+    return min(rates[1:-1], default=0)
 
 
 def drive(game: Game, vehicle: int) -> Run:
@@ -225,6 +241,8 @@ def drive(game: Game, vehicle: int) -> Run:
     if start[2] < LOWEST_START:
         raise RuntimeError("The car fell through the ground.")
 
+    telemetry = find_telemetry(game)
+    log_start = len(telemetry.read_text()) if telemetry else 0
     first, clock = last, game.number(GAME_CLOCK)
     for pressed in DRIVE:
         last = play(game, pressed, last)
@@ -239,7 +257,7 @@ def drive(game: Game, vehicle: int) -> Run:
         stop,
         steps,
         milliseconds,
-        has_renewed120(game),
+        slowest_picture_rate(telemetry, log_start),
     )
 
 
@@ -308,19 +326,29 @@ def compare(first: list[Run], second: list[Run]) -> bool:
         print(f"Time per step: {min(times):.2f} to {max(times):.2f} ms")
     print(f"Stop places between the files: {stop_distance:.3f} m at most")
 
-    is_one_of_each = not any(run.has_renewed120 for run in first) and all(
-        run.has_renewed120 for run in second
+    has_wanted_rates = all(
+        run.slowest_picture_rate is None for run in first
+    ) and all(
+        (run.slowest_picture_rate or 0) >= LOWEST_PICTURE_RATE for run in second
     )
-    if not is_one_of_each:
-        print("Give first the file without Renewed120, then the file with it.")
+    has_same_steps = all(
+        abs(run.milliseconds_per_step - STEP_MILLISECONDS) <= STEP_TOLERANCE
+        for run in first + second
+    )
+    if not has_wanted_rates:
+        print(
+            "The first file must be without Renewed120, the second at 120 fps."
+        )
+    if not has_same_steps:
+        print("The physics steps do not have the correct time.")
 
     is_complete = min(len(first), len(second)) >= RUNS
     has_same_start = (
         start_distance <= MAXIMUM_START_DISTANCE
         and start_turn <= MAXIMUM_START_TURN
     )
-    is_valid = is_one_of_each and is_complete and has_same_start
-    return is_valid and stop_distance <= MAXIMUM_DISTANCE
+    is_valid = has_wanted_rates and has_same_steps and is_complete
+    return is_valid and has_same_start and stop_distance <= MAXIMUM_DISTANCE
 
 
 def main() -> int:
