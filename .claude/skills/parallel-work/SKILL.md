@@ -9,7 +9,7 @@ A worker is one Claude session, or one person, that works on one package. Each p
 ## The board
 [Issue 137](https://github.com/GasperGalic/gtasa-ps2-look/issues/137) shows who uses the game and if `main` is frozen. It always stays open, and it is locked, so only collaborators can write there. Write one of these comments there: `game: used for #<issue>`, `game: free`, `main: frozen for <version>`, `main: open`.
 
-Read the board immediately before each game start, merge, freeze and release. Write `game: free` or `main: open` only if the last claim or freeze is yours.
+Read the board immediately before each game start, merge, freeze and release. Write `game: free` or `main: open` only if the valid claim or freeze is yours. If another worker was first, delete your comment.
 
 ## The game
 Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.
