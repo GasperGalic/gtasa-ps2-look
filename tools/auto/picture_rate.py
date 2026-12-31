@@ -18,14 +18,15 @@ class Second(NamedTuple):
 
 
 def read_seconds(lines: list[str]) -> Iterator[Second]:
-    pictures = longest = 0.0
+    pictures: list[str] = []
 
     for line in lines:
         if line.startswith("S,"):
-            fields = line.split(",")
-            pictures, longest = float(fields[3]), float(fields[5])
-        elif found := STEPS.match(line):
-            yield Second(float(found[1]), pictures, longest, int(found[2]))
+            pictures = line.split(",")
+        elif pictures and (found := STEPS.match(line)):
+            rate, longest = float(pictures[3]), float(pictures[5])
+            yield Second(float(found[1]), rate, longest, int(found[2]))
+            pictures = []
 
 
 def main() -> int:

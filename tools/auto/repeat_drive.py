@@ -1,4 +1,5 @@
 import argparse
+import contextlib
 import itertools
 import json
 import math
@@ -6,7 +7,6 @@ import struct
 import sys
 import time
 from collections.abc import Iterator
-from contextlib import contextmanager
 from pathlib import Path
 from typing import NamedTuple
 
@@ -42,8 +42,8 @@ SECONDS_TO_LOAD, PAIRS_TO_HOLD, STEPS_TO_SETTLE = 8, 15, 90
 FORWARD, ACCEPTED_MOVE = 0x10, 2.0
 LOWEST_START = 12.0
 STOPPED_SPEED, STOPPED_STEPS, LONGEST_STOP = 0.001, 30, 600
-STEP_WAIT, CHECK_WAIT, STEP_LIMIT = 0.01, 0.002, 2.0
-FRAME_READS = 5
+STEP_WAIT, CHECK_WAIT, STEP_LIMIT = 0.018, 0.002, 2.0
+FRAME_READS, LOG_READS = 5, 20
 RUNS, MAXIMUM_DISTANCE, MAXIMUM_START_DISTANCE = 10, 1.0, 0.05
 MAXIMUM_START_TURN = 0.002
 LOWEST_PICTURE_RATE = 119.0
@@ -60,13 +60,17 @@ class Input(NamedTuple):
     steer: int = 0
 
 
+class Recording(NamedTuple):
+    slowest_picture_rate: float | None
+    runs: list["Run"]
+
+
 class Run(NamedTuple):
     start: Place
     start_heading: float
     stop: Place
     steps: int
     milliseconds_per_step: float
-    slowest_picture_rate: float | None
 
 
 DRIVE = (
@@ -90,7 +94,7 @@ def pad_state(pressed: Input) -> bytes:
     return struct.pack(f"<{PAD_VALUES}h", *values)
 
 
-@contextmanager
+@contextlib.contextmanager
 def own_controls(game: Game) -> Iterator[None]:
     before = game.read(UPDATE_PADS, 1)
     if game.read(UPDATE_MOUSE_CALL, 1) != CALL or before == RETURN:
@@ -104,7 +108,7 @@ def own_controls(game: Game) -> Iterator[None]:
         game.write(UPDATE_PADS, before)
 
 
-@contextmanager
+@contextlib.contextmanager
 def empty_roads(game: Game) -> Iterator[None]:
     amounts = (TRAFFIC_AMOUNT, PEOPLE_AMOUNT)
     before = {address: game.read(address, 4) for address in amounts}
@@ -216,22 +220,38 @@ def drive_until_stop(game: Game, vehicle: int, last: int) -> int:
     raise RuntimeError("The car did not stop.")
 
 
-def find_telemetry(game: Game) -> Path | None:
-    for name in game.loaded_files():
-        plugin = Path(name)
-        if plugin.name.lower() == "renewed120.asi":
-            return plugin.with_name(f"{plugin.stem}.telemetry.csv")
+class PictureLog:
+    def __init__(self, game: Game) -> None:
+        plugins = (Path(name) for name in game.loaded_files())
+        self.path = next(
+            (
+                plugin.with_name(f"{plugin.stem}.telemetry.csv")
+                for plugin in plugins
+                if plugin.name.lower() == "renewed120.asi"
+            ),
+            None,
+        )
+        if self.path and not self.path.is_file():
+            raise RuntimeError("Set Telemetry=1 in Renewed120.ini.")
 
-    return None
+        self.start = self.path.stat().st_size if self.path else 0
 
+    def new_lines(self, path: Path) -> list[str]:
+        for _ in range(LOG_READS):
+            with contextlib.suppress(PermissionError):
+                return path.read_bytes()[self.start :].decode().splitlines()
+            time.sleep(CHECK_WAIT)
 
-def slowest_picture_rate(telemetry: Path | None, start: int) -> float | None:
-    if telemetry is None:
-        return None
+        raise RuntimeError("The tool cannot read the file of Renewed120.")
 
-    lines = telemetry.read_text()[start:].splitlines()
-    rates = [second.pictures for second in read_seconds(lines)]
-    return min(rates[1:-1], default=0)
+    def slowest_rate(self) -> float | None:
+        if self.path is None:
+            return None
+
+        seconds = list(read_seconds(self.new_lines(self.path)))[1:-1]
+        if not seconds:
+            raise RuntimeError("Renewed120 does not write its measurements.")
+        return min(second.pictures for second in seconds)
 
 
 def drive(game: Game, vehicle: int) -> Run:
@@ -241,8 +261,6 @@ def drive(game: Game, vehicle: int) -> Run:
     if start[2] < LOWEST_START:
         raise RuntimeError("The car fell through the ground.")
 
-    telemetry = find_telemetry(game)
-    log_start = len(telemetry.read_text()) if telemetry else 0
     first, clock = last, game.number(GAME_CLOCK)
     for pressed in DRIVE:
         last = play(game, pressed, last)
@@ -257,12 +275,15 @@ def drive(game: Game, vehicle: int) -> Run:
         stop,
         steps,
         milliseconds,
-        slowest_picture_rate(telemetry, log_start),
     )
 
 
-def write_runs(path: Path, runs: list[Run]) -> None:
-    path.write_text(json.dumps([run._asdict() for run in runs], indent=2))
+def write_recording(path: Path, recording: Recording) -> None:
+    content = {
+        "slowest_picture_rate": recording.slowest_picture_rate,
+        "runs": [run._asdict() for run in recording.runs],
+    }
+    path.write_text(json.dumps(content, indent=2))
 
 
 def record(game: Game, target: Path, count: int) -> None:
@@ -278,9 +299,10 @@ def record(game: Game, target: Path, count: int) -> None:
 
         with own_controls(game):
             load_airport(game, vehicle)
+            log = PictureLog(game)
             for number in range(1, count + 1):
                 runs.append(drive(game, vehicle))
-                write_runs(target, runs)
+                write_recording(target, Recording(log.slowest_rate(), runs))
                 print(number, runs[-1], flush=True)
 
 
@@ -298,8 +320,10 @@ def start_recording(process: int, target: Path, count: int) -> None:
         sys.exit(f"The recording stopped. {reason}")
 
 
-def read_runs(path: Path) -> list[Run]:
-    return [Run(**run) for run in json.loads(path.read_text())]
+def read_recording(path: Path) -> Recording:
+    content = json.loads(path.read_text())
+    runs = [Run(**run) for run in content["runs"]]
+    return Recording(content["slowest_picture_rate"], runs)
 
 
 def largest_distance(first: list[Place], second: list[Place]) -> float:
@@ -307,7 +331,8 @@ def largest_distance(first: list[Place], second: list[Place]) -> float:
     return max(math.dist(one, other) for one, other in pairs)
 
 
-def compare(first: list[Run], second: list[Run]) -> bool:
+def compare(normal: Recording, fast: Recording) -> bool:
+    first, second = normal.runs, fast.runs
     starts = [[run.start for run in runs] for runs in (first, second)]
     stops = [[run.stop for run in runs] for runs in (first, second)]
 
@@ -326,10 +351,9 @@ def compare(first: list[Run], second: list[Run]) -> bool:
         print(f"Time per step: {min(times):.2f} to {max(times):.2f} ms")
     print(f"Stop places between the files: {stop_distance:.3f} m at most")
 
-    has_wanted_rates = all(
-        run.slowest_picture_rate is None for run in first
-    ) and all(
-        (run.slowest_picture_rate or 0) >= LOWEST_PICTURE_RATE for run in second
+    has_wanted_rates = (
+        normal.slowest_picture_rate is None
+        and (fast.slowest_picture_rate or 0) >= LOWEST_PICTURE_RATE
     )
     has_same_steps = all(
         abs(run.milliseconds_per_step - STEP_MILLISECONDS) <= STEP_TOLERANCE
@@ -369,7 +393,7 @@ def main() -> int:
         start_recording(arguments.process, arguments.target, arguments.runs)
         return 0
 
-    runs = read_runs(arguments.first), read_runs(arguments.second)
+    runs = read_recording(arguments.first), read_recording(arguments.second)
     passed = compare(*runs)
     print("pass" if passed else "FAIL")
     return 0 if passed else 1
