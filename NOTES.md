@@ -105,6 +105,7 @@ Not installed. We test it only in a copy of the game folder ([issue 131](https:/
 
 Results of 31 December 2026 with Renewed120 1.0.2 at 2560x1440 and 143 Hz:
 - With its normal settings, the copy crashed in 3 of 3 starts, inside Fusion Fix (`GTASA.FusionFix.asi+0x5C15C`). The setting `EffectTiming=1` causes this. With only `EffectTiming=0`, the game works.
+- The cause: Renewed120 replaces the bytes `40 25 FF FF 00 00` at `0x45C223` in the function for the word "REPLAY". When the game first reaches its message loop, Fusion Fix searches for these bytes and uses the empty result. The version of 27 December 2026 still searches for them. FusionFixStart puts the original bytes there before the game starts its graphics, and gives the change back at the first script update.
 - `EffectTiming` gives the right speed to rain, hot air, clouds, mission timers and other effects. With the setting off, rain grain, the fade-in of models and the flash of a new mission timer are 4 times too fast at 120 fps, and the clouds are 4 to 5 times too fast. The timer itself counts correctly, and the heat haze has approximately the same speed. Rain streaks, plane trails, lens flares, runway lights and the marks on a target were not measured.
 - Car test, 10 runs with and 10 without Renewed120: the stop places are 0.40 m apart at most. The 10 runs at 30 fps alone are also 0.40 m apart at most.
 - In three scenes and a drive in Los Santos, the slowest second had 119.5 pictures and the longest pause was 17 ms. After a jump to another place, one second had 118.7.

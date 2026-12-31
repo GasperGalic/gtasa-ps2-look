@@ -1,0 +1,16 @@
+{
+  "files": [
+    "plugin-1.0/FusionFixStart.asi"
+  ],
+  "situations": {
+    "The game starts with Fusion Fix and Renewed120, with EffectTiming on": {
+      "untested_issue": 145
+    },
+    "The effects have the same speed at 120 fps as at 30 fps": {
+      "untested_issue": 145
+    },
+    "The game starts and loads a save without Renewed120": {
+      "untested_issue": 145
+    }
+  }
+}

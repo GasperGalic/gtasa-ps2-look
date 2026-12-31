@@ -83,6 +83,9 @@ The game draws the black outline of its text with 8 copies of the text. At 1440p
 ## CleanLeaves
 SkyGfx draws the edges of leaves after the leaves. Thus the sky shows as blue lines between them. The plugin removes these lines from normal trees and pines. These trees become a little fuller and darker. Palms and bushes stay as they are, because they become too dark or get light patches. It has no settings, and it works only with SkyGfx 4.2b. With another version or without SkyGfx, it does nothing.
 
+## FusionFixStart
+The plugin is only for tests with Renewed120, which draws 120 pictures per second. With its normal settings, Renewed120 changes a part of the game that Fusion Fix looks for at the start, and the game then crashes. The plugin gives Fusion Fix the original part, and puts the change back when the game runs. Without Renewed120, it does nothing.
+
 ## SoundWaitFix
 When a save loads or a cutscene starts, the original game waits for its sound without a time limit. If the sound does not answer, the game hangs. The plugin continues in these cases:
 

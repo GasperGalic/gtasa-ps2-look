@@ -228,6 +228,15 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
               "risk": "medium",
               "reason": "It changes how the game waits for each sound track."
             },
+            "fusionfixstart": {
+              "label": "The start with Renewed120 and Fusion Fix",
+              "text": "FusionFixStart lets the game start with Renewed120 and Fusion Fix. It gives Fusion Fix the original code for the word REPLAY, and then puts the change of Renewed120 back. BorrowedCode decides when. It is only for tests at 120 fps.",
+              "where": ["plugin-1.0/FusionFixStart.cpp", "plugin-1.0/BorrowedCode.logic.h", "plugin-1.0/game/ReplayText.h", "plugin-1.0/game/GraphicsStart.h", "plugin-1.0/tests/BorrowedCodeTest.cpp"],
+              "run": ["plugin-1.0\\build.bat"],
+              "test": "The build runs the tests. In a copy of the game, start with EffectTiming=1 in Renewed120.ini, and load a save. Then start without Renewed120.",
+              "risk": "medium",
+              "reason": "It changes game code for a short time at the start."
+            },
             "new": {
               "label": "A new function",
               "text": "Put the decisions in a .logic.h file and the game addresses in the game folder. Add the plugin and its test to build.bat. The plugin must do nothing in another version of the game. Keep the new function off by default, as ROADMAP.md tells.",
