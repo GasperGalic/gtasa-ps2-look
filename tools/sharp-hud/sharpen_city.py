@@ -23,7 +23,6 @@ NEW_DETAIL_SHARE = 0.75
 COLOUR_RANGE_MARGIN = 3
 INVENTED_PATTERN_RATIO = 2.0
 FAINTEST_PATTERN = 0.5
-SMALLEST_SIDE = 4
 DXT1_OPAQUE_WITH_MIPS = 0x8200
 RASTER_FORMAT_MASK = 0x0F00
 OPAQUE_RASTER = 0x0200
@@ -153,6 +152,11 @@ def with_original_colours(
     return Image.fromarray(limited.clip(0, 255).astype(np.uint8))
 
 
+def sizes_down_to_one_pixel(width: int, height: int) -> list[tuple[int, int]]:
+    steps = max(width, height).bit_length()
+    return [(max(1, width >> n), max(1, height >> n)) for n in range(steps)]
+
+
 def finish_picture(paths: tuple[Path, Path, Path]) -> None:
     original_path, enlarged_path, target = paths
     original = Image.open(original_path)
@@ -168,14 +172,13 @@ def finish_picture(paths: tuple[Path, Path, Path]) -> None:
     width, height = result.width // reduction, result.height // reduction
     result = result.resize((width, height), Image.Resampling.LANCZOS)
 
-    levels, count = b"", 0
-    while count == 0 or min(width >> count, height >> count) >= SMALLEST_SIDE:
-        size = (width >> count, height >> count)
+    sizes = sizes_down_to_one_pixel(width, height)
+    levels = b""
+    for size in sizes:
         pixels = compressed(result.resize(size, Image.Resampling.BOX))
         levels += struct.pack("<I", len(pixels)) + pixels
-        count += 1
 
-    target.write_bytes(struct.pack("<HHB", width, height, count) + levels)
+    target.write_bytes(struct.pack("<HHB", width, height, len(sizes)) + levels)
 
 
 def finish_pictures(originals: Path, enlarged: Path, finished: Path) -> None:
