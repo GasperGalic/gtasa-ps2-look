@@ -271,8 +271,7 @@ def sharpen(source: str, enlarger: Path) -> Image.Image:
     result = correct(result, original, darkest, brightest)
 
     result = correct_lines(result, original, darkest, brightest)
-    smooth = enlarge(original, Image.Resampling.BICUBIC).clip(0, 255)
-    result = repair_lines(result.clip(0, 255), smooth, original)
+    result = repair_lines(result.clip(0, 255), original)
 
     result = keep_helipad_letters(result, original)
     return Image.fromarray(result.clip(0, 255).round().astype(np.uint8))

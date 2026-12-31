@@ -19,7 +19,6 @@ from sharpen_hud_icons import (
 from sharpen_menu_pictures import opaque_texture
 from small_text import restore_small_text
 
-UNUSED = Path("unused")
 SCALE = 4
 OLD_LEVELS = 5
 LEVEL_FIELD = 24 + 85
@@ -127,14 +126,25 @@ class PictureCheckTest(unittest.TestCase):
         self.assertEqual(total(faults, "wrong_pixels"), 15)
 
     def test_a_map_with_too_many_false_lines_is_a_problem(self) -> None:
+        for index in range(check_pictures.NUMBER_OF_MAP_TILES):
+            (self.folder / f"radar{index:02d}.txd").touch()
+
         for lines, wrong, expected in ((99, 0, 0), (100, 0, 1), (0, 1, 1)):
             faults = [AreaFaults(lines, 0, wrong, 0, 0)]
             with (
                 patch.object(check_pictures, "join"),
                 patch.object(check_pictures, "map_faults", return_value=faults),
             ):
-                problems = list(check_pictures.map_problems(UNUSED, UNUSED))
+                problems = list(
+                    check_pictures.map_problems(self.folder, self.folder)
+                )
             self.assertEqual(len(problems), expected)
+
+    def test_the_check_reports_a_map_that_is_not_complete(self) -> None:
+        (self.folder / "radar00.txd").touch()
+
+        [problem] = check_pictures.map_problems(self.folder, self.folder)
+        self.assertIn("not complete", problem)
 
 
 class RepairTest(unittest.TestCase):
@@ -144,7 +154,7 @@ class RepairTest(unittest.TestCase):
         with_line = clean.copy()
         with_line[200:202, 100:160] = 0
 
-        result = repair_lines(with_line, clean, original)
+        result = repair_lines(with_line, original)
         self.assertLess(np.abs(result - clean).max(), 20)
         self.assertEqual(result[:180].tobytes(), clean[:180].tobytes())
 
@@ -153,7 +163,7 @@ class RepairTest(unittest.TestCase):
         original[60:63] = 0
         large = original.repeat(SCALE, 0).repeat(SCALE, 1)
 
-        result = repair_lines(large, large, original)
+        result = repair_lines(large, original)
         self.assertEqual(result.tobytes(), large.tobytes())
 
     def test_a_broken_line_in_a_menu_picture_is_complete_again(self) -> None:

@@ -20,10 +20,9 @@ SURROUNDINGS = 10
 REPAIR_ROUNDS = 3
 REPAIR_REACHES = (1, 3)
 SOFT_BORDER = 0.8
-LARGEST_COLOUR_CHANGE = 55
+LARGEST_COLOUR_CHANGE = 64
 COST_OF_A_LINE = 1000
-COST_OF_A_WRONG_COLOUR = 500
-COST_OF_A_BLUR = 200
+COST_OF_A_WRONG_COLOUR = 5000
 
 type View = tuple[slice, slice]
 
@@ -78,19 +77,18 @@ def soft_share(mask: Pixels, reach: int) -> Pixels:
 
 
 def possible_repairs(
-    picture: Pixels, smooth: Pixels, mask: Pixels
+    picture: Pixels, mask: Pixels
 ) -> Iterator[tuple[float, Pixels]]:
     replacements = (
-        (0, without_dark_lines(without_light_lines(picture))),
-        (0, without_light_lines(without_dark_lines(picture))),
-        (COST_OF_A_BLUR, smooth),
+        without_dark_lines(without_light_lines(picture)),
+        without_light_lines(without_dark_lines(picture)),
     )
 
     for reach in REPAIR_REACHES:
         share = soft_share(mask, reach)
-        for cost, replacement in replacements:
+        for replacement in replacements:
             repaired = picture + (replacement - picture) * share
-            yield cost + reach, repaired
+            yield reach, repaired
 
 
 def remaining_cost(repaired: Pixels, original: Pixels, scale: int) -> float:
@@ -107,9 +105,7 @@ def remaining_cost(repaired: Pixels, original: Pixels, scale: int) -> float:
     )
 
 
-def repair_line(
-    result: Pixels, smooth: Pixels, original: Pixels, line: list[Place]
-) -> None:
+def repair_line(result: Pixels, original: Pixels, line: list[Place]) -> None:
     scale = result.shape[0] // original.shape[0]
     view = view_around(line, original.shape)
     large = larger(view, scale)
@@ -124,7 +120,7 @@ def repair_line(
 
     repairs = [
         (cost + remaining_cost(repaired, wanted, scale), repaired)
-        for cost, repaired in possible_repairs(picture, smooth[large], mask)
+        for cost, repaired in possible_repairs(picture, mask)
     ]
     best_cost, best = min(repairs, key=lambda repair: repair[0])
 
@@ -132,7 +128,7 @@ def repair_line(
         result[large] = best
 
 
-def repair_lines(result: Pixels, smooth: Pixels, original: Pixels) -> Pixels:
+def repair_lines(result: Pixels, original: Pixels) -> Pixels:
     scale = result.shape[0] // original.shape[0]
     repaired = result.copy()
 
@@ -142,6 +138,6 @@ def repair_lines(result: Pixels, smooth: Pixels, original: Pixels) -> Pixels:
             break
 
         for line in lines:
-            repair_line(repaired, smooth, original, line)
+            repair_line(repaired, original, line)
 
     return repaired

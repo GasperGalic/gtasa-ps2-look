@@ -34,6 +34,7 @@ FOLDERS = (
 )
 NUMBER_OF_FILES = 222
 MAP_TILES = "radar[0-9]*.txd"
+NUMBER_OF_MAP_TILES = 144
 MOST_FALSE_LINES = 99
 CAN_FADE = 1
 SIZE_FIELD = 4
@@ -163,6 +164,11 @@ def dictionary_problems(paths: tuple[Path, Path]) -> list[str]:
 
 
 def map_problems(original: Path, new: Path) -> Iterator[str]:
+    for folder in (original, new):
+        if len(list(folder.glob(MAP_TILES))) != NUMBER_OF_MAP_TILES:
+            yield "The map is not complete, so its lines were not checked"
+            return
+
     before, after = (np.asarray(join(folder)) for folder in (original, new))
     faults = map_faults(before, after)
 
@@ -225,13 +231,14 @@ def problems_in(game: Path, mods: Path) -> Iterator[str]:
 
 def main() -> int:
     game, mods = map(Path, sys.argv[1:3])
-    problems = list(problems_in(game, mods))
+    count = 0
 
-    for problem in problems:
+    for problem in problems_in(game, mods):
         print(problem)
+        count += 1
 
-    print(f"Problems: {len(problems)}")
-    return 1 if problems else 0
+    print(f"Problems: {count}")
+    return 1 if count else 0
 
 
 if __name__ == "__main__":
