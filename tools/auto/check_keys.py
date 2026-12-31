@@ -31,7 +31,7 @@ def save_on_foot(game: Game) -> bool:
     return press_save_key(game)
 
 
-def save_in_vehicle(game: Game) -> bool:
+def enter_new_car(game: Game) -> int:
     game.hold_player(*STREET_PLACE, 3)
     time.sleep(3)
 
@@ -50,6 +50,11 @@ def save_in_vehicle(game: Game) -> bool:
     if game.vehicle() != vehicle:
         sys.exit("CJ is not in the vehicle.")
 
+    return vehicle
+
+
+def save_in_vehicle(game: Game) -> bool:
+    enter_new_car(game)
     opened = press_save_key(game)
 
     run_steps("k:enter:0.2", "w:3")
