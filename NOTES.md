@@ -56,6 +56,13 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 - Bloodring Banger (`bloodra.txd`): the picture `bloodra92numbers` has no transparency. The doors get a white plate, and the number on the roof is a black area. The lost shape is not in the PC files. The tool takes this picture from the mod "SA Bloodring&Sandking TXD fixes", which has the transparency of the PS2 game. All six numbers then agree, on the doors and as handwriting near the roof. The second car `bloodrb` is only in the archive: `vehicles.ide` does not have it, so the game cannot show it.
 - 29 models of Las Venturas are in the files, but no `.ipl` file places them. Seven are for the Four Dragons Casino and The Visage: `vgsEdragon`, `trdflwrbedq`, `triadbush`, `trdpillar01`, `trdlamp01`, `visagesign04` and `lodagesign04`. The PC files do not have their positions.
 
+## Sun and colours
+- The sun has the same size in memory as in the game without mods, at 07:00, 12:00, 17:00 and 19:00. Its height on the screen is also the same. Only at 17:00, it is 3 to 9% larger, and the reason is not known.
+- The game without mods at 640x480 stretches the sun to an oval, 1.33 times wider than high. Our sun is almost round. Nobody compared the shape with the PS2 game.
+- The colours in memory agree with `timecycp.dat` in four types of weather, by day and at night. Some values are 1 or 2 of 255 lower, also in the game without mods. The column `Dir` was not compared.
+- In clouds in San Fierro, the view distance is 1000 and not the 1150 of the table. This is the same in the game without mods.
+- The colour filter of SkyGfx agrees with the calculation for the PS2 game (filter colour x alpha / 128²) and not with the one for PC. The measured values are up to 8% higher, with the glow on. The filter makes noon warmer, and rain at night greener. The two calculations do not come from the source code of SkyGfx.
+
 ## Fixed route
 - The first recording is of version 1.0 without mods and of our version on 30 December 2026, both at 3840x2160. The path and the direction of the camera are the same. Our version shows more at the sides, because the game without mods stretches the picture.
 - Compared with the PC game without mods, our version has less haze on the freeway in this recording. The recording is from before `ViewDistance` became 0. At night in the rain, it is brighter and greener. Nobody compared this with the PS2 game.
