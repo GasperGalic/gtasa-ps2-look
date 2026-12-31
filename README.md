@@ -17,8 +17,24 @@ Open `docs/guide.html` in a browser to find the correct folder, command and test
 | `tools/launcher/` | Tools for the launcher version |
 | `tools/shared/` | Parts that the tools of both versions use |
 
+## Before you install
+You need version 1.0 US of the game and Python 3.12 or newer. Keep a copy of the game folder. If you also play the launcher version, keep a copy of its saves and settings: `Documents\GTA San Andreas User Files`. Then install these parts of other people:
+
+1. **Loader for `.asi` files:** without it, the game does not load our plugins, and you see no error. The game then uses the saves of the launcher version, so do not load or save a game before the loader works. Use [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader). Its release `Win32-latest` has the file `vorbisFile-Win32.zip`, which contains `vorbisFile.dll`. In the game folder, rename the original `vorbisFile.dll` to `vorbisHooked.dll`. Then copy the new `vorbisFile.dll` there. If `vorbisHooked.dll` is already there, do not rename a file: replace only `vorbisFile.dll`. Fusion Fix brings this loader, so with Fusion Fix you can skip this step.
+2. **Mod Loader:** you need it for the sharp pictures, the parked cars and the car decals. Download `modloader.zip` of version 0.3.10 from [Mod Loader](https://github.com/thelink2012/modloader). Copy `modloader.asi` and the full folder `modloader`, with its folder `.data`, into the game folder. If files are missing, the game closes at once.
+3. **4 GB flag:** with it, the game can use 4 GB of memory and not only 2 GB. You need it for 4K and for the sharper textures of Los Santos. Start [4GB Patch](https://ntcore.com/4gb-patch) and select `gta_sa.exe`.
+
+After you install our plugins, examine the loader:
+
+1. Is the folder `Documents\GTA San Andreas 1.0 User Files` already there from an earlier installation? Then rename it to `My 1.0 saves`.
+2. Start the game to its main menu. Do not change an option. Then close the game.
+3. If the folder `GTA San Andreas 1.0 User Files` is there now, the loader works. If not, do the step for the loader again.
+4. If you renamed your folder, rename the new folder to `Test`, and rename `My 1.0 saves` back to `GTA San Andreas 1.0 User Files`.
+
+Sometimes the game closes during the intro film. This also occurs without mods. Start the game again.
+
 ## Install the plugins
-You need version 1.0 US, a loader for `.asi` files and Python 3.12 or newer. Close the game. Then run one of these commands from the folder of this project:
+Close the game. Then run one of these commands from the folder of this project:
 
 | Command | Result |
 |---|---|
@@ -120,7 +136,7 @@ The tool writes corrected copies to `modloader\PS2 car decals`. The original fil
 ## Sharper picture: 4K on a 1440p monitor
 The game can draw at 3840x2160, and the graphics card then makes the picture smaller for the monitor. Leaves, fences and wires flicker less, and the original textures do not change. Use it together with the 8x anti-aliasing of the game.
 
-First make sure that your `gta_sa.exe` has the 4 GB flag (large address aware). At 4K, the game used almost 2 GB of memory, and without the flag it can close when its memory is full.
+First make sure that your `gta_sa.exe` has the 4 GB flag, as in "Before you install". At 4K, the game used almost 2 GB of memory, and without the flag it can close when its memory is full.
 
 1. In the NVIDIA Control Panel, open "Manage 3D settings" and set "DSR - Factors" to 2.25x. Windows then offers 3840x2160 on a 2560x1440 monitor.
 2. In the game, open Options, Display Setup, Advanced, and select the resolution 3840x2160.
