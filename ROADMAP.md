@@ -15,7 +15,7 @@ Test for each version: compare the new recording with the last one and with the 
 ## When a release is ready
 1. The batch is closed. All its issues are done or moved to a later release.
 2. All checks pass on `main`.
-3. Each situation in `game-tests/` has passed with the version of the release, and no issue has the label `not tested`. The PS2 look and feel stays.
+3. `main` is frozen, as the skill `parallel-work` tells. Each situation in `game-tests/` has passed with the version of the release, and no issue has the label `not tested`. The PS2 look and feel stays.
 4. If the picture changed, the fixed route is recorded with the same save, time of day and weather as before.
 5. The workflow "Release" makes the release. It stops if a part is not tested. It contains only the plugins for version 1.0, not ClassicWide. Do not make a release or a version tag by hand.
 6. The release has a version tag and short change notes. If there is a new recording, it also has the comparison video.
@@ -74,7 +74,7 @@ Each goal has a number, and a program measures it. The limits are proposals. Cha
 | Version | Goal | Done when |
 |---|---|---|
 | 2 | [Short haze of the PS2 game](https://github.com/GasperGalic/gtasa-ps2-look/issues/129), as an option that is off by default | Los Santos ends at 450 m with the option. A new issue then has the exact values of all eight zones, which need a disc. |
-| 2 | [A score for the PS2 look](https://github.com/GasperGalic/gtasa-ps2-look/issues/130) | 12 fixed views have a colour difference to the PS2 game that repeats within 0.5. Later: 100 views with an average of 3 or less (ΔE 2000). |
+| 2 | [A score for the PS2 look](https://github.com/GasperGalic/gtasa-ps2-look/issues/130) | 12 fixed views have a colour difference to the PS2 game that repeats within 0.5 (ΔE 2000). This proves the measurement, not the look. After the first scores, set a maximum for version 2 in the issue. The proposal is an average of 3 or less, later for 100 views. |
 | 3 to 5 | [Sharp pictures at each size](https://github.com/GasperGalic/gtasa-ps2-look/issues/132), at 1440p and 4K | One program passes all 222 picture files. The minimap has less than 100 false lines and 0 wrong pixels. After that, do the streets of one city. |
 | 7 | [120 fps with Renewed120](https://github.com/GasperGalic/gtasa-ps2-look/issues/131) | The game has 120 fps at 1440p, and all test lists pass. With the same inputs, a car stops within 1 m of its place at 30 fps, in 10 of 10 runs. |
 | 9 | [Our parts in other games](https://github.com/GasperGalic/gtasa-ps2-look/issues/134), first the GPS line | A release of another project contains one of our parts. |
