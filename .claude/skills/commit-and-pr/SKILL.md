@@ -97,7 +97,7 @@ Before you merge a PR that changes a plugin or a picture tool, merge the newest 
 6. Resolve each review comment after its correction is pushed.
 7. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
 8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. If a check fails, remove the risk label first. Then correct the failure and repeat steps 2 to 7 for the new code. The ruleset "Protect main" blocks a merge if a check fails, a review comment is open, or the last commit has no review without problems.
-9. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
+9. Read in the skill `parallel-work` if `main` is frozen, and which PRs you can then merge. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
 10. If the risk is medium or high, keep the PR open until the user approves it.
 11. For each open PR, tell the user if they must look at it, and why.
 

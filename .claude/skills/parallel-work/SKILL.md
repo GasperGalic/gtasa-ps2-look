@@ -1,0 +1,45 @@
+---
+name: parallel-work
+description: Rules for two or more workers at the same time in this project. Use before you start the game, before you merge, before a release, and before you split work into packages.
+---
+# Parallel work
+
+A worker is one Claude session, or one person, that works on one package. Each package has an issue.
+
+## The board
+[Issue 137](https://github.com/GasperGalic/gtasa-ps2-look/issues/137) shows who uses the game and if `main` is frozen. It always stays open, and it is locked, so only collaborators can write there. Write one of these comments there: `game: used for #<issue>`, `game: free`, `main: frozen for <version>`, `main: open`.
+
+Read the board immediately before each game start, merge, freeze and release. Write `game: free` or `main: open` only if the valid claim or freeze is yours. If another worker was first, delete your comment.
+
+## The game
+Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.
+
+1. Read the last `game:` comment. If it is `used`, wait.
+2. Write your claim, and read the comments again. If another claim came before yours after the last `game: free`, wait. The first claim is valid.
+3. Immediately before you start the game, make sure that the user does not play. If the user plays, write `game: free` and try again later.
+4. If you need more than four hours, write your claim again before they end.
+5. When you close the game, write `game: free`.
+
+If a claim is older than four hours and the game does not run, its worker stopped. Then write `game: used for #<your issue>, replaces #<old issue>` in place of step 2, and read the comments again. The first comment that replaces the old claim is valid, and the old claim ends. Its worker must claim the game again. If the game still runs, ask the user to close it.
+
+Do not measure the frame rate while Real-ESRGAN or a build runs.
+
+## Pull requests
+- Keep a maximum of three open PRs. A merge can make the test results of another PR old. The PRs of a release do not count.
+- Before you change a file that another worker also changes, agree with that worker on the parts and on the order of the merges.
+- Before each merge, read the last `main:` comment. If it is `frozen`, merge only the PRs that the section "Release" permits.
+
+## Release
+1. If `main` is open, write `main: frozen for <version>` on the board. Read the comments again. If another freeze came before yours, wait.
+2. Run the list `whole-game` last, and record the results. During the freeze, merge only PRs that record test results.
+3. If a test fails, merge also the correction. Test the changed lists again, and then the list `whole-game`.
+4. When the release exists, or when you stop it, write `main: open`.
+
+If the last comment of a freeze is older than one day, ask the user if `main` can open again. If the user agrees, write `main: open`, also if the freeze is not yours.
+
+## When work stops
+- If the same step fails two times, write the facts in the issue and take a different package.
+- If a package needs a decision, ask the user one time. Continue with the parts that do not need the answer.
+
+## Report
+After each package, send the user one short message: the result, the numbers, what is not tested, and the decision that you need.

@@ -15,7 +15,7 @@ Test for each version: compare the new recording with the last one and with the 
 ## When a release is ready
 1. The batch is closed. All its issues are done or moved to a later release.
 2. All checks pass on `main`.
-3. Each situation in `game-tests/` has passed with the version of the release, and no issue has the label `not tested`. The PS2 look and feel stays.
+3. `main` is frozen, as the skill `parallel-work` tells. Each situation in `game-tests/` has passed with the version of the release, and no issue has the label `not tested`. The PS2 look and feel stays.
 4. If the picture changed, the fixed route is recorded with the same save, time of day and weather as before.
 5. The workflow "Release" makes the release. It stops if a part is not tested. It contains only the plugins for version 1.0, not ClassicWide. Do not make a release or a version tag by hand.
 6. The release has a version tag and short change notes. If there is a new recording, it also has the comparison video.
@@ -65,6 +65,31 @@ Versions 1 to 5 are the plan. Versions 6 to 10 are an ambition and can change.
 | 8 | Easy for everyone | One simple installer sets up everything. It contains no game files. |
 | 9 | Built with fans | Other people add work, and our checks protect the look. |
 | 10 | The game as you remember it | The full story is sharp from start to end, with no visible fault. |
+
+### Goals with numbers
+Sharpness and quality of life are the main goals. For the PS2 look and for 120 fps, use the results of other projects.
+
+Each goal has a number, and a program measures it. The limits are proposals. Change a limit only with a reason in its issue.
+
+| Version | Goal | Done when |
+|---|---|---|
+| 2 | [Short haze of the PS2 game](https://github.com/GasperGalic/gtasa-ps2-look/issues/129), as an option that is off by default | Los Santos ends at 450 m with the option. A new issue then has the exact values of all eight zones, which need a disc. |
+| 2 | [A score for the PS2 look](https://github.com/GasperGalic/gtasa-ps2-look/issues/130) | 12 fixed views have a colour difference to the PS2 game that repeats within 0.5 (ΔE 2000). This proves the measurement, not the look. After the first scores, set a maximum for version 2 in the issue. The proposal is an average of 3 or less, later for 100 views. |
+| 3 to 5 | [Sharp pictures at each size](https://github.com/GasperGalic/gtasa-ps2-look/issues/132), at 1440p and 4K | One program passes all 222 picture files. The minimap has less than 100 false lines and 0 wrong pixels. After that, do the streets of one city. |
+| 7 | [120 fps with Renewed120](https://github.com/GasperGalic/gtasa-ps2-look/issues/131) | The game has 120 fps at 1440p, and all test lists pass. Situations that name 30 fps then use 120 fps. With the same inputs, a car stops within 1 m of its place at 30 fps, in 10 of 10 runs. |
+| 9 | [Our parts in other games](https://github.com/GasperGalic/gtasa-ps2-look/issues/134), first the GPS line | A release of another project contains one of our parts. |
+| 10 | [F6 in each story mission](https://github.com/GasperGalic/gtasa-ps2-look/issues/133), from 11 to 112 | A program starts each mission, lets it fail and presses F6. It finds no fault in three nights. Quick load and autosave come after that. |
+
+- **Order:** First release version 1.0. Then do the haze and 120 fps, because other projects already did most of this work. Then do the score. A release of version 2 does not wait for 120 fps. The check program for the pictures can start at once, but merge it after the release.
+- **30 fps:** The limit of 30 fps in `CLAUDE.md` stays for the installed game. Test Renewed120 only in a copy of the game folder. The copy uses the same saves and settings. Obey the rules for saves in "Fixed route", and first make sure that SeparateSaves works with Renewed120. If all tests pass, the user decides if the rule becomes "30 physics steps stay".
+- **Blocked:** The exact haze zones, the comparison of the map files and the PS2 pictures need a PS2 disc. We have none. The code of sa_modern has the zones, but we do not copy its code or lines from disc files. The test with 450 m needs no disc. If the score is the only open goal of version 2, the user decides if it moves to a later version.
+- **After the score, the user decides:** Does version 1.0 of the PC game stay the base? Is the short haze on by default?
+
+### Work with other projects
+- Use only published facts, measurements of the running game and data from the player's own disc.
+- Do not decompile the PS2 game. Do not copy code from sa_modern, `gtasa-ps2-matching` or `gtasa-windows-matching`, because it comes from decompiled code.
+- Our licence is GPL-3.0. Thus we can use code from [Renewed120](https://github.com/rxmii6z/Renewed120) and from the [PS2 recompilation](https://github.com/batinium/gta-sa-ps2-recompiled), which have the same licence. Use only code that their authors wrote, not code that a tool made from the program of the game.
+- Do not write in other projects without the approval of the user.
 
 ### Limits and decisions
 - **Versions 4 and 5:** The original world textures stay the default. Sharper textures are optional, in their own Mod Loader folder.
