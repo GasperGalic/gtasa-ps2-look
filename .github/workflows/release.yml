@@ -54,7 +54,7 @@ jobs:
             exit 1
           fi
 
-          gh release create "v$VERSION" plugin-1.0/*.asi plugin-1.0/*.ini \
+          gh release create "v$VERSION" plugin-1.0/*.asi plugin-1.0/*.ini LICENSE \
             --target "$GITHUB_SHA" --title "Version $VERSION" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
