@@ -4,34 +4,44 @@
   ],
   "situations": {
     "The windows and walls of the gym in Ganton are dark at 23:00": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     },
     "The gym looks as in the game without mods at 12:00": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     },
     "The shooting range, Sub Urban, ProLaps, Didier Sachs and the hair salon have the brightness of the game without mods": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     },
     "The hotel roof and the street decoration in Las Venturas have the brightness of the game without mods": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     },
     "The other placed models with a material effect have the brightness of the game without mods": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     },
     "The kitchen in Ryder's house has the brightness of the game without mods": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     },
     "Buildings and rooms without a material effect look the same as before": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     },
     "The parachute opens and moves as before": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     },
     "Without SkyGfx, the game runs and looks as before": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     },
     "A long session with all three cities stays at 30 fps with stable memory": {
-      "untested_issue": 138
+      "passed_version": "9643c4f5896ea2c5",
+      "proof": 143
     }
   }
 }
