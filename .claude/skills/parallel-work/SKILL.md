@@ -18,14 +18,14 @@ Only one worker at a time uses the game. The game stops when it is not in front,
 4. If you need more than four hours, write your claim again before they end.
 5. When you close the game, write `game: free`.
 
-If a claim is older than four hours and the game does not run, its worker stopped. Then write `game: used for #<your issue>, replaces #<old issue>` in place of step 3, and read the comments again. The first comment that replaces the old claim is valid.
+If a claim is older than four hours and the game does not run, its worker stopped. Then write `game: used for #<your issue>, replaces #<old issue>` in place of step 3, and read the comments again. The first comment that replaces the old claim is valid. If the game still runs, ask the user to close it.
 
 Do not measure the frame rate while Real-ESRGAN or a build runs.
 
 ## Pull requests
 - Keep a maximum of three open PRs. A merge can make the test results of another PR old. The PRs of a release do not count.
 - Before you change a file that another worker also changes, agree with that worker on the parts and on the order of the merges.
-- Before each merge, read the last `main:` comment. If it is `frozen`, do not merge.
+- Before each merge, read the last `main:` comment. If it is `frozen`, merge only the PRs that the section "Release" permits.
 
 ## Release
 1. Write `main: frozen for <version>` on the board.
