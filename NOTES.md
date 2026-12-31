@@ -45,7 +45,7 @@ This file has only facts that are true now. The Git history has the earlier vers
 ## Differences to the PS2 game
 Nobody compared our game with the PS2 files. The list of the differences is at https://new.tcrf.net/Grand_Theft_Auto:_San_Andreas/Version_and_Platform_Differences.
 - SilentPatch already corrects the phases of the moon, the parachute, the double rear wheels of trucks and the blur of rotors.
-- Radio icons in the audio menu: all icons have full brightness in the running game, as the list tells. The code at `0x5746F0` seems to draw the others with an opacity of 30, but the game does not show this.
+- Radio icons in the audio menu: the game draws the stations that are not selected with an opacity of 30 of 255. It switches blending on only if the picture has the mark for transparency (the lowest bit of the flags in the `.txd` file), also when each pixel is opaque. A changed picture must keep this mark, or it cannot fade.
 - Keep `explicitBuildingPipe=0` in SkyGfx. With 1, only 46 model parts with night colours get the PS2 look, and 12858 do not.
 - The original `.ipl` files have 1045 places for parked cars, but none in the 13 files `countrye_stream*.ipl` of Red County. The mod pack "PS2 Features to PC" has 65 places there. Nobody compared them with a PS2 disc.
 - The part "PS2 Map + Fix" of the pack has 2 more places on a car park in Los Santos, at (2065, -1920) and (2059, -1904). It also has a truck at (-31, 1076), but in the place of a plane of our game. This is a change by the pack, so the tool does not add it.
