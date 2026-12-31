@@ -25,7 +25,7 @@ This file has only facts that are true now. The Git history has the earlier vers
 - Saves 1 and 2 of the launcher version crash version 1.0.
 - A save that is forced during a mission crashes on load, also without mods.
 - Long run of 16 minutes over the full map: 30.0 fps, longest pause 55 ms, 1.29 GB from minute 6, map cache 412 MB, 2.4 GB free.
-- Long run of 16 minutes over Los Santos with the sharper textures: 30.0 fps, longest pause 63 ms, 1.74 GB, map cache 776 of 1024 MB, 2 GB free.
+- Long run of 16 minutes over Los Santos with the sharper textures, at 3840x2160: 30.0 fps, one pause of 131 ms and all others below 67 ms, 1.69 GB, map cache 753 of 1024 MB, 2 GB free. Another program worked on the PC during the run.
 - Flight of 2.5 hours over the full map at 3840x2160: 30 fps, longest pause 186 ms, 986 MB, map cache 333 MB, 2.6 GB free, no hang. CJ died one time, so the flight had two parts.
 - CJ dies sometimes in a long flight, because the police and the army attack the jet. `long_run` then stops.
 - Without mods, the game closed in 1 of 10 starts, in the part of Windows that plays the intro film (`quartz.dll`, `apphelp.dll`). A new copy with only our plugins and Mod Loader closed in 2 of 7 starts, at the same place. The full installation had no such fault in 6 starts.
