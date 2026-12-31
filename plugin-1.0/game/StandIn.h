@@ -7,6 +7,7 @@
 #include "Models.h"
 #include "SaveFolder.h"
 #include "ScriptUpdate.h"
+#include "SoundTracks.h"
 #include "Text.h"
 
 namespace SanAndreas10 {
@@ -36,12 +37,21 @@ inline bool PlaceGameCode() {
     if (!IsInGameMemory(place)) return false;
   }
 
+  for (DWORD call : TrackUpdateCalls()) {
+    if (!IsInGameMemory(call)) return false;
+  }
+
   PlaceCall(ScriptUpdateCall, SuspendTimer);
   PlaceCall(TopRightCopyCall, (DWORD)Print);
   PlaceCall(BottomLeftCopyCall, (DWORD)Print);
   PlaceCall(MissionLoadCall, SuspendTimer);
   PlaceCall(MinimapCall, SuspendTimer);
   PlaceCall(LargeMapIconsCall, SuspendTimer);
+  PlaceCall(AmbienceWaitCall, UpdateAmbienceFunction);
+  PlaceCall(AmbienceFrameCall, UpdateAmbienceFunction);
+  PlaceCall(CutsceneFrameCall, UpdateCutsceneFunction);
+  for (DWORD call : CutsceneWaitCalls) PlaceCall(call, UpdateCutsceneFunction);
+
   memcpy((void*)SignTextureFunction, SignTextureStart, JumpLength);
   memcpy((void*)PlateTextureFunction, PlateTextureStart, JumpLength);
   memcpy((void*)RenderEntityFunction, RenderEntityStart, JumpLength);

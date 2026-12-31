@@ -80,6 +80,11 @@ Nobody compared our game with the PS2 files. The list of the differences is at h
 - The limit adjuster moves the memory of the scripts. The function at `0x464D50` reads the mission flag at the correct place.
 - Missions 11 to 112 are story missions. The plugin skips a mission that starts without a dark screen, for example races.
 - SmoothTextOutline draws 32 outline copies in place of 8. Each copy has a lower opacity, so a fade keeps its strength.
+- The game waits without a limit until a sound track stops (`0x507240` and four more loops) or is ready (`0x4DC100`). The answer -8 means that no file is open. The radio at `0x4EBEE4` accepts it, but the ambience at `0x4D7823` and the cutscene track at `0x4DC07A` do not. SoundWaitFix corrects both.
+- After a file that did not open, the answer stays -8 until the next file is open (flag at `0xB5F8B8 + 0xE29`). Thus -8 can also mean a slow open. The open failed only if there is no open request and the sound thread does not hold its lock. In the game, a sound file that opened after 3 seconds then played.
+- In the background (`0x8D621C` is 0), the sound thread does no work. A wait then blocks the messages of Windows, so the game does not learn that it is in front again. SoundWaitFix sets the value when the window is really in front.
+- After a wait of one second, SoundWaitFix turns off the "Not responding" copy of the window. Windows shows this copy in front, and the plugin would not find the game window.
+- When a cutscene continues without its sound, SoundWaitFix removes the request to play it. The sound would start too late or be the wrong one.
 - CollectibleFinder in the game: the 244 numbers of a save agree with the tags and pickups in memory, in 100 districts. The number goes down when CJ collects a tag, snapshot, horseshoe or oyster. A new game shows 100 tags and 50 of each other kind. The menu text stays the same with F8 on. F8 also works with the route of F7.
 - Eight zones are full cities or counties with an area of more than one square kilometre. CollectibleFinder ignores them, because their centre is far from the collectibles.
 - Fusion Fix changes the menu unit at `0x859520` from 1/640 to 1/853.3 for a wide large map. Use this value, not the screen width, for a place on the large map.
