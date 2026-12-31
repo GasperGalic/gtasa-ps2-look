@@ -1,5 +1,5 @@
 #pragma once
-#include <windows.h>
+#include "GameFocus.h"
 
 class KeyPress {
  public:
@@ -16,10 +16,4 @@ class KeyPress {
  private:
   int key;
   bool wasDown;
-
-  static bool IsGameFocused() {
-    DWORD focusedProcess = 0;
-    GetWindowThreadProcessId(GetForegroundWindow(), &focusedProcess);
-    return focusedProcess == GetCurrentProcessId();
-  }
 };

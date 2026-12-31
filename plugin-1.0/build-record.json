@@ -1,5 +1,5 @@
 {
-  "sources": "95c15dde44b8060108e567ba720858c0ef32fd3ea492f745bd11a008826db868",
+  "sources": "322d8ae222247dc5e1d471f3aea86ae8d8195b1eb9b400a3f055786f40c31026",
   "plugins": {
     "CleanLeaves.asi": "b02821cd72581732fa9334c6bd72326c83bf85e6286e8588b65d4829cd712539",
     "CollectibleFinder.asi": "26cc7b68a75b107426b8375eebeaaccd884a886a741eda35386c5a41bea605bb",
@@ -8,6 +8,7 @@
     "RoadGuide.asi": "fdf20c5f244222937afcc640b642ba5a5d2d43fa47e2acf3147999344b94a483",
     "SeparateSaves.asi": "38308b7e0c14ad3a5eba4f6f6067d8a67674ef541271607373ab8335f35fac83",
     "SharpLetters.asi": "9d41bf901d1284aeb627e626a71638772fcf5817dd43b72145a18604fa17c50b",
-    "SmoothTextOutline.asi": "ac8b46178c74c7a95a0e524270fedf0bbdc38292c113753b19d43476f11e3faf"
+    "SmoothTextOutline.asi": "ac8b46178c74c7a95a0e524270fedf0bbdc38292c113753b19d43476f11e3faf",
+    "SoundWaitFix.asi": "a8ab0197550e084895b90857658d121d2a62c39ea80916e8b1a2bd1ba7864597"
   }
 }
