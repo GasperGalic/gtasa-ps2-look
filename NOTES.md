@@ -101,9 +101,19 @@ What we know:
 - `/Brepro` gives identical files for identical source with the same compiler. GitHub has a newer compiler, so the workflow compares hashes in `build-record.json`.
 
 ## 120 fps with Renewed120
-Not installed, and Renewed120 was not tested in the game yet ([issue 131](https://github.com/GasperGalic/gtasa-ps2-look/issues/131)). These facts come from the source code of [Renewed120 1.0.2](https://github.com/rxmii6z/Renewed120):
+Not installed. We test it only in a copy of the game folder ([issue 131](https://github.com/GasperGalic/gtasa-ps2-look/issues/131)).
+
+Results of 31 December 2026 with Renewed120 1.0.2 at 2560x1440 and 143 Hz:
+- With its normal settings, the copy crashed in 3 of 3 starts, inside Fusion Fix (`GTASA.FusionFix.asi+0x5C15C`). The setting `EffectTiming=1` causes this. With only `EffectTiming=0`, the game works.
+- `EffectTiming` gives the right speed to rain, hot air, clouds, mission timers and other effects. We did not compare these effects at 120 fps with the setting off.
+- Car test, 10 runs with and 10 without Renewed120: the stop places are 0.40 m apart at most. The 10 runs at 30 fps alone are also 0.40 m apart at most.
+- In three scenes and a drive in Los Santos, the slowest second had 119.5 pictures and the longest pause was 17 ms. After a jump to another place, one second had 118.7.
+- Save and load, F5, F6 with mission 11 and F7: pass. The save folder is correct.
+- All 16 plugins of the copy load. The log of Renewed120 shows no conflict with another mod.
+
+These facts come from the source code of [Renewed120 1.0.2](https://github.com/rxmii6z/Renewed120):
 - It skips the update of the game (call at `0x53E981`) on the pictures between two physics steps. Thus our script updates (F5, F6, F7, F8) still run 30 times per second.
-- It changes the frame counter `0xB7CB4C` for a short time, only for the water. It puts the value back before the scripts run. Thus F6 must not lose its offer.
+- It changes the frame counter `0xB7CB4C` for a short time, only for the water. It puts the value back before the scripts run. Thus F6 does not lose its offer.
 - After a load of a save, the counter keeps the value from before the load. RestartMission then finds the other game only with the game clock `0xB7CB84`.
 - The frame counter shows physics steps, not pictures. Thus `inspect_game fps` and `long_run` show 30 also at 120 fps. Set `Telemetry=1` and `FpsCap=120` in `Renewed120.ini`, and use `picture_rate` for the pictures.
 - It hooks none of the addresses of our plugins. It uses the text functions of the game only for its own menu, which is off.
@@ -111,7 +121,6 @@ Not installed, and Renewed120 was not tested in the game yet ([issue 131](https:
 - `Renewed120.log` shows each function that another mod changed first. Read it after each change of a mod.
 - `repeat_drive` stops the control function of the game (`0x541DD0`) and writes the controls for each physics step. The delay of the keyboard then has no effect on the result. Compare two files of 10 runs: one without Renewed120 and one with it.
 - Fusion Fix also limits the frame rate. For 120 fps, set `FPSLimit = 0` in `GTASA.FusionFix.cfg`.
-- Car test without Renewed120 on 31 December 2026: in 10 runs, the stop places are 0.40 m apart at most.
 
 ## GPS
 - The road files are `nodes0.dat` to `nodes63.dat` in `gta3.img`. The game keeps only the areas near CJ in memory, so RoadGuide reads the files itself.
