@@ -37,12 +37,14 @@ CALL, RETURN = b"\xe8", b"\xc3"
 RUNWAY = (1500.0, -2493.0, 14.3)
 FACING_EAST = (0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0)
 SUNNY, NOON = 1, 12
-STEPS_TO_LOAD, STEPS_TO_HOLD, STEPS_TO_SETTLE = 240, 60, 90
+PAIRS_TO_LOAD, PAIRS_TO_HOLD, STEPS_TO_SETTLE = 120, 15, 90
+FORWARD, ACCEPTED_MOVE = 0x10, 1.0
 LOWEST_START = 12.0
 STOPPED_SPEED, STOPPED_STEPS, LONGEST_STOP = 0.001, 30, 600
 STEP_WAIT, CHECK_WAIT, STEP_LIMIT = 0.01, 0.002, 2.0
 FRAME_READS = 5
 RUNS, MAXIMUM_DISTANCE, MAXIMUM_START_DISTANCE = 10, 1.0, 0.05
+MAXIMUM_START_TURN = 0.002
 
 Place = tuple[float, ...]
 
@@ -57,6 +59,7 @@ class Input(NamedTuple):
 
 class Run(NamedTuple):
     start: Place
+    start_heading: float
     stop: Place
     steps: int
     milliseconds_per_step: float
@@ -160,19 +163,30 @@ def play(game: Game, pressed: Input, last: int) -> int:
     return last
 
 
-def hold_at_start(game: Game, vehicle: int, steps: int) -> int:
+def place_car(game: Game, vehicle: int, height: float) -> None:
+    x, y, z = RUNWAY
+    game.write_floats(game.matrix(vehicle), *FACING_EAST)
+    game.place(vehicle, x, y, z + height)
+    game.write_floats(vehicle + TURN_SPEED, 0, 0, 0)
+
+
+def hold_at_start(game: Game, vehicle: int, pairs_of_steps: int) -> int:
     game.set_clock(NOON)
     game.set_weather(SUNNY)
     press(game, STOP)
 
     last = steady_frame(game)
-    for _ in range(steps):
-        game.write_floats(game.matrix(vehicle), *FACING_EAST)
-        game.place(vehicle, *RUNWAY)
-        game.write_floats(vehicle + TURN_SPEED, 0, 0, 0)
-        last = wait_for_step(game, last)
+    for _ in range(pairs_of_steps):
+        for height in (ACCEPTED_MOVE, 0):
+            place_car(game, vehicle, height)
+            last = wait_for_step(game, last)
 
     return last
+
+
+def heading(game: Game, vehicle: int) -> float:
+    x, y = game.floats(game.matrix(vehicle) + FORWARD, 2)
+    return math.atan2(y, x)
 
 
 def drive_until_stop(game: Game, vehicle: int, last: int) -> int:
@@ -189,9 +203,9 @@ def drive_until_stop(game: Game, vehicle: int, last: int) -> int:
 
 
 def drive(game: Game, vehicle: int) -> Run:
-    last = hold_at_start(game, vehicle, STEPS_TO_HOLD)
+    last = hold_at_start(game, vehicle, PAIRS_TO_HOLD)
     last = play(game, Input(STEPS_TO_SETTLE, handbrake=255), last)
-    start = game.position(vehicle)
+    start, start_heading = game.position(vehicle), heading(game, vehicle)
     if start[2] < LOWEST_START:
         raise RuntimeError("The car fell through the ground.")
 
@@ -202,7 +216,8 @@ def drive(game: Game, vehicle: int) -> Run:
 
     steps = last - first
     milliseconds = (game.number(GAME_CLOCK) - clock) / steps
-    return Run(start, game.position(vehicle), steps, milliseconds)
+    stop = game.position(vehicle)
+    return Run(start, start_heading, stop, steps, milliseconds)
 
 
 def write_runs(path: Path, runs: list[Run]) -> None:
@@ -221,7 +236,7 @@ def record(game: Game, target: Path, count: int) -> None:
         focus()
 
         with own_controls(game):
-            hold_at_start(game, vehicle, STEPS_TO_LOAD)
+            hold_at_start(game, vehicle, PAIRS_TO_LOAD)
             for number in range(1, count + 1):
                 runs.append(drive(game, vehicle))
                 write_runs(target, runs)
@@ -256,16 +271,22 @@ def compare(first: list[Run], second: list[Run]) -> bool:
     stops = [[run.stop for run in runs] for runs in (first, second)]
 
     start_distance = largest_distance(*starts)
+    headings = [run.start_heading for run in first + second]
+    start_turn = max(headings) - min(headings)
     stop_distance = largest_distance(*stops)
 
     print(f"Start places: {start_distance:.3f} m apart at most")
+    print(f"Start directions: {start_turn:.4f} radians apart at most")
     for name, places in zip(("first", "second"), stops, strict=True):
         spread = largest_distance(places, places)
         print(f"Stop places in the {name} file: {spread:.3f} m apart at most")
     print(f"Stop places between the files: {stop_distance:.3f} m at most")
 
     is_complete = min(len(first), len(second)) >= RUNS
-    has_same_start = start_distance <= MAXIMUM_START_DISTANCE
+    has_same_start = (
+        start_distance <= MAXIMUM_START_DISTANCE
+        and start_turn <= MAXIMUM_START_TURN
+    )
     return is_complete and has_same_start and stop_distance <= MAXIMUM_DISTANCE
 
 
