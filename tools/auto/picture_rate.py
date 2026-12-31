@@ -54,7 +54,7 @@ def main() -> int:
     print(f"slowest second {slowest:.1f}, longest pause {longest:.0f} ms")
     print(f"{steps:.2f} physics steps per second")
 
-    has_rate = rate >= WANTED_RATE - RATE_TOLERANCE
+    has_rate = min(rate, slowest) >= WANTED_RATE - RATE_TOLERANCE
     has_steps = abs(steps - WANTED_STEPS) <= STEP_TOLERANCE
     return 0 if has_rate and has_steps else 1
 

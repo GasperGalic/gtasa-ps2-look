@@ -11,28 +11,35 @@ from pathlib import Path
 from typing import NamedTuple
 
 from tools.auto.check_keys import enter_new_car
-from tools.auto.fixed_route import PEOPLE_AMOUNT, TRAFFIC_AMOUNT
+from tools.auto.fixed_route import (
+    PEOPLE_AMOUNT,
+    TRAFFIC_AMOUNT,
+    start_problem,
+)
 from tools.auto.game_memory import (
     GAME_CLOCK,
+    MOUSE_STATE,
+    MOUSE_STATE_SIZE,
     PAD_BUTTONS,
     PAD_VALUES,
-    POSITION,
     SPEED,
     TURN_SPEED,
     UPDATE_MOUSE_CALL,
     UPDATE_PADS,
     Game,
 )
-from tools.shared.game_window import is_in_front
+from tools.shared.game_window import focus, is_in_front
 
 STEER, HANDBRAKE, BRAKE, GAS = 0, 6, 14, 16
 CALL, RETURN = b"\xe8", b"\xc3"
 RUNWAY = (1500.0, -2493.0, 14.3)
 FACING_EAST = (0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0)
 SUNNY, NOON = 1, 12
-STEPS_TO_HOLD, STEPS_TO_SETTLE = 60, 90
+STEPS_TO_LOAD, STEPS_TO_HOLD, STEPS_TO_SETTLE = 240, 60, 90
+LOWEST_START = 12.0
 STOPPED_SPEED, STOPPED_STEPS, LONGEST_STOP = 0.001, 30, 600
-STEP_WAIT, CHECK_WAIT, STEP_LIMIT = 0.012, 0.002, 2.0
+STEP_WAIT, CHECK_WAIT, STEP_LIMIT = 0.01, 0.002, 2.0
+FRAME_READS = 5
 RUNS, MAXIMUM_DISTANCE, MAXIMUM_START_DISTANCE = 10, 1.0, 0.05
 
 Place = tuple[float, ...]
@@ -105,26 +112,36 @@ def empty_roads(game: Game) -> Iterator[None]:
 
 def press(game: Game, pressed: Input) -> None:
     game.write(PAD_BUTTONS, pad_state(pressed))
+    game.write(MOUSE_STATE, bytes(MOUSE_STATE_SIZE))
 
 
-def is_steady(game: Game, frame: int) -> bool:
-    for pause in (STEP_WAIT, CHECK_WAIT):
-        time.sleep(pause)
-        if game.frame() != frame:
-            return False
+def steady_frame(game: Game) -> int:
+    frame = game.frame()
 
-    return True
+    for _ in range(FRAME_READS):
+        time.sleep(CHECK_WAIT)
+        again = game.frame()
+        if again == frame:
+            return frame
+        frame = again
+
+    raise RuntimeError("The frame counter changes too fast.")
 
 
 def wait_for_step(game: Game, last: int) -> int:
     start = time.monotonic()
 
     while time.monotonic() - start < STEP_LIMIT:
-        frame = game.frame()
-        if frame > last + 1:
-            raise RuntimeError("The tool missed a step of the game.")
-        if frame == last + 1 and is_steady(game, frame):
-            return frame
+        if not is_in_front():
+            raise RuntimeError("The game is not in front.")
+
+        if game.frame() != last:
+            time.sleep(STEP_WAIT)
+            frame = steady_frame(game)
+            if frame == last + 1:
+                return frame
+            if frame != last:
+                raise RuntimeError("The tool missed a step of the game.")
 
         time.sleep(0.0005)
 
@@ -134,24 +151,26 @@ def wait_for_step(game: Game, last: int) -> int:
 def play(game: Game, pressed: Input, last: int) -> int:
     for _ in range(pressed.steps):
         press(game, pressed)
-        if game.frame() > last + 1 or not is_in_front():
-            raise RuntimeError("The game is too fast or not in front.")
+        if game.frame() != last and steady_frame(game) != last:
+            raise RuntimeError("The controls came too late for a step.")
         last = wait_for_step(game, last)
 
     return last
 
 
-def hold_at_start(game: Game, vehicle: int) -> None:
+def hold_at_start(game: Game, vehicle: int, steps: int) -> int:
     game.set_clock(NOON)
     game.set_weather(SUNNY)
     press(game, STOP)
 
-    first = game.frame()
-    while game.frame() - first < STEPS_TO_HOLD:
+    last = steady_frame(game)
+    for _ in range(steps):
         game.write_floats(game.matrix(vehicle), *FACING_EAST)
         game.place(vehicle, *RUNWAY)
         game.write_floats(vehicle + TURN_SPEED, 0, 0, 0)
-        time.sleep(0.003)
+        last = wait_for_step(game, last)
+
+    return last
 
 
 def drive_until_stop(game: Game, vehicle: int, last: int) -> int:
@@ -167,14 +186,12 @@ def drive_until_stop(game: Game, vehicle: int, last: int) -> int:
     raise RuntimeError("The car did not stop.")
 
 
-def steady_frame(game: Game) -> int:
-    return wait_for_step(game, game.frame())
-
-
 def drive(game: Game, vehicle: int) -> Run:
-    hold_at_start(game, vehicle)
-    last = play(game, Input(STEPS_TO_SETTLE, handbrake=255), steady_frame(game))
-    start = game.floats(game.matrix(vehicle) + POSITION, 3)
+    last = hold_at_start(game, vehicle, STEPS_TO_HOLD)
+    last = play(game, Input(STEPS_TO_SETTLE, handbrake=255), last)
+    start = game.position(vehicle)
+    if start[2] < LOWEST_START:
+        raise RuntimeError("The car fell through the ground.")
 
     first, clock = last, game.number(GAME_CLOCK)
     for pressed in DRIVE:
@@ -186,20 +203,37 @@ def drive(game: Game, vehicle: int) -> Run:
     return Run(start, game.position(vehicle), steps, milliseconds)
 
 
-def record(process: int, target: Path, count: int) -> None:
-    if target.exists():
-        sys.exit("Use a new file for the result.")
+def write_runs(path: Path, runs: list[Run]) -> None:
+    path.write_text(json.dumps([run._asdict() for run in runs], indent=2))
 
-    game = Game(process)
-    runs = []
+
+def record(game: Game, target: Path, count: int) -> None:
+    runs: list[Run] = []
+
     with empty_roads(game):
-        vehicle = game.vehicle() or enter_new_car(game)
+        vehicle = enter_new_car(game)
+        focus()
+
         with own_controls(game):
+            hold_at_start(game, vehicle, STEPS_TO_LOAD)
             for number in range(1, count + 1):
                 runs.append(drive(game, vehicle))
+                write_runs(target, runs)
                 print(number, runs[-1], flush=True)
 
-    target.write_text(json.dumps([run._asdict() for run in runs], indent=2))
+
+def start_recording(process: int, target: Path, count: int) -> None:
+    game = Game(process)
+    problem = start_problem(game)
+    if target.exists() or not target.parent.is_dir():
+        problem = "Use a new file in a folder that exists."
+    if problem:
+        sys.exit(problem)
+
+    try:
+        record(game, target, count)
+    except RuntimeError as reason:
+        sys.exit(f"The recording stopped. {reason}")
 
 
 def read_runs(path: Path) -> list[Run]:
@@ -244,7 +278,7 @@ def main() -> int:
     arguments = parser.parse_args()
 
     if arguments.command == "record":
-        record(arguments.process, arguments.target, arguments.runs)
+        start_recording(arguments.process, arguments.target, arguments.runs)
         return 0
 
     runs = read_runs(arguments.first), read_runs(arguments.second)
