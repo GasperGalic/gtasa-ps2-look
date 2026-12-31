@@ -3,7 +3,7 @@ import json
 import re
 import sys
 from collections.abc import Iterator
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 type Record = dict[str, str | dict[str, str]]
 
@@ -13,7 +13,7 @@ RECORD = PLUGINS / "build-record.json"
 GAME_ACCESS = "plugin-1.0/game/"
 BUILD_LIST = re.compile(r"\bin \(([^)]*)\) do cl\b")
 OTHER_GAME_TEST = "OtherGameTest"
-OTHER_GAME_LIST = re.compile(rf"{OTHER_GAME_TEST}\.exe ([\w ]+?) *\|\|")
+OTHER_GAME_LIST = re.compile(rf"{OTHER_GAME_TEST}\.exe ([\w\\ ]+?) *\|\|")
 DIRECT_ACCESS = re.compile(r"\b0[xX][0-9a-fA-F]{6,8}\b|\bAt\s*<")
 
 
@@ -28,7 +28,10 @@ def address_problems(name: str, text: str) -> Iterator[str]:
 
 
 def names_in(pattern: re.Pattern[str], build: str) -> set[str]:
-    return {name for found in pattern.findall(build) for name in found.split()}
+    entries = [
+        name for found in pattern.findall(build) for name in found.split()
+    ]
+    return {PureWindowsPath(entry).name for entry in entries}
 
 
 def build_list_problems(
@@ -56,7 +59,7 @@ def current_record() -> Record:
 
     plugins = {
         path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in sorted(PLUGINS.glob("*.asi"))
+        for path in sorted(PLUGINS.rglob("*.asi"))
     }
 
     return {"sources": sources.hexdigest(), "plugins": plugins}
