@@ -6,23 +6,32 @@ description: Rules for two or more workers at the same time in this project. Use
 
 A worker is one Claude session, or one person, that works on one package. Each package has an issue.
 
+## The board
+[Issue 137](https://github.com/GasperGalic/gtasa-ps2-look/issues/137) shows who uses the game and if `main` is frozen. It always stays open. Write one of these comments there: `game: used for #<issue>`, `game: free`, `main: frozen for <version>`, `main: open`.
+
 ## The game
-- Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.
-- Before you start the game, make sure that the user does not play. Then claim the game:
-  1. Look for an open issue with the label `uses the game`. If there is one, wait.
-  2. Add the label to your issue, and look again. If two issues have it, the lower number continues and the other worker removes the label.
-  3. Remove the label when you close the game.
-- Do not measure the frame rate while Real-ESRGAN or a build runs.
+Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.
+
+1. Make sure that the user does not play.
+2. Read the last `game:` comment. If it is `used`, wait.
+3. Write your claim, and read the comments again. If another claim came before yours after the last `game: free`, wait. The first claim is valid.
+4. If you need more than four hours, write your claim again before they end.
+5. When you close the game, write `game: free`.
+
+If a claim is older than four hours and the game does not run, its worker stopped. Write `game: free`.
+
+Do not measure the frame rate while Real-ESRGAN or a build runs.
 
 ## Pull requests
-- Keep a maximum of three open PRs. A merge can make the test results of another PR old.
+- Keep a maximum of three open PRs. A merge can make the test results of another PR old. The PRs of a release do not count.
 - Before you change a file that another worker also changes, agree with that worker on the parts and on the order of the merges.
+- Before each merge, read the last `main:` comment. If it is `frozen`, do not merge.
 
 ## Release
-1. Add the label `main is frozen` to the issue of the release, and tell all workers. Before each merge, look for this label. If an open issue has it, do not merge.
+1. Write `main: frozen for <version>` on the board.
 2. Run the list `whole-game` last, and record the results. During the freeze, merge only the PR with these results.
-3. If a test fails, merge only the correction. Test the changed lists again, and then the list `whole-game`.
-4. Make the release. Then remove the label and tell all workers.
+3. If a test fails, merge also the correction. Test the changed lists again, and then the list `whole-game`.
+4. When the release exists, write `main: open`.
 
 ## When work stops
 - If the same step fails two times, write the facts in the issue and take a different package.
