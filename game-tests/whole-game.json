@@ -5,34 +5,35 @@
   ],
   "situations": {
     "A new installation with README.md works": {
-      "passed_version": "0afec193ed29f0c7",
-      "proof": 61
+      "passed_version": "5ace84a67654a1b5",
+      "proof": 139
     },
     "The game starts with all plugins and mods": {
-      "passed_version": "0afec193ed29f0c7",
-      "proof": 61
+      "passed_version": "5ace84a67654a1b5",
+      "proof": 139
     },
     "A session of 16 minutes over the full map stays at 30 fps with stable memory": {
-      "passed_version": "0afec193ed29f0c7",
-      "proof": 61
+      "passed_version": "5ace84a67654a1b5",
+      "proof": 139
     },
     "A session longer than 16 minutes stays stable": {
-      "passed_version": "0afec193ed29f0c7",
-      "proof": 61
+      "passed_version": "5ace84a67654a1b5",
+      "proof": 139
     },
     "A complete story mission runs from its start to its end": {
-      "untested_issue": 61
+      "passed_version": "5ace84a67654a1b5",
+      "proof": 139
     },
     "A save from before this release loads": {
-      "passed_version": "0afec193ed29f0c7",
-      "proof": 61
+      "passed_version": "5ace84a67654a1b5",
+      "proof": 139
     },
     "The sound is correct by ear: radio, speech, weapons and engines": {
       "untested_issue": 61
     },
     "Driving, flying, swimming and the jetpack work as before": {
-      "passed_version": "0afec193ed29f0c7",
-      "proof": 61
+      "passed_version": "5ace84a67654a1b5",
+      "proof": 139
     },
     "The fixed route looks like the same game as the baseline": {
       "untested_issue": 61
