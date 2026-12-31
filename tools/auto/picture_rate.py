@@ -29,6 +29,11 @@ def read_seconds(lines: list[str]) -> Iterator[Second]:
             pictures = []
 
 
+def is_wanted_rate(slowest: float, fastest: float) -> bool:
+    lowest, highest = WANTED_RATE - RATE_TOLERANCE, WANTED_RATE + RATE_TOLERANCE
+    return lowest <= slowest and fastest <= highest
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("telemetry", type=Path)
@@ -49,15 +54,16 @@ def main() -> int:
     rate = sum(second.pictures for second in seconds) / len(seconds)
     steps = sum(second.steps for second in seconds[1:]) / duration
     slowest = min(second.pictures for second in seconds)
+    fastest = max(second.pictures for second in seconds)
     longest = max(second.longest_ms for second in seconds)
 
     print(f"{len(seconds)} seconds, {rate:.1f} pictures per second")
-    print(f"slowest second {slowest:.1f}, longest pause {longest:.0f} ms")
+    print(f"slowest second {slowest:.1f}, fastest second {fastest:.1f}")
+    print(f"longest pause {longest:.0f} ms")
     print(f"{steps:.2f} physics steps per second")
 
-    has_rate = min(rate, slowest) >= WANTED_RATE - RATE_TOLERANCE
     has_steps = abs(steps - WANTED_STEPS) <= STEP_TOLERANCE
-    return 0 if has_rate and has_steps else 1
+    return 0 if is_wanted_rate(slowest, fastest) and has_steps else 1
 
 
 if __name__ == "__main__":

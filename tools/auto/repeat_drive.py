@@ -30,7 +30,7 @@ from tools.auto.game_memory import (
     UPDATE_PADS,
     Game,
 )
-from tools.auto.picture_rate import read_seconds
+from tools.auto.picture_rate import is_wanted_rate, read_seconds
 from tools.shared.game_window import focus, is_in_front
 
 STEER, HANDBRAKE, BRAKE, GAS = 0, 6, 14, 16
@@ -47,7 +47,6 @@ FRAME_READS, LOG_READS = 5, 20
 RUNS, MAXIMUM_DISTANCE, MAXIMUM_START_DISTANCE = 10, 1.0, 0.05
 MAXIMUM_START_TURN = 0.002
 SHORTEST_DRIVE = 50.0
-LOWEST_PICTURE_RATE = 119.0
 STEP_MILLISECONDS, STEP_TOLERANCE = 1000 / 30, 0.5
 
 Place = tuple[float, ...]
@@ -62,7 +61,7 @@ class Input(NamedTuple):
 
 
 class Recording(NamedTuple):
-    slowest_picture_rate: float | None
+    picture_rates: tuple[float, float] | None
     runs: list["Run"]
 
 
@@ -245,14 +244,16 @@ class PictureLog:
 
         raise RuntimeError("The tool cannot read the file of Renewed120.")
 
-    def slowest_rate(self) -> float | None:
+    def rates(self) -> tuple[float, float] | None:
         if self.path is None:
             return None
 
         seconds = list(read_seconds(self.new_lines(self.path)))[1:-1]
         if not seconds:
             raise RuntimeError("Renewed120 does not write its measurements.")
-        return min(second.pictures for second in seconds)
+
+        rates = [second.pictures for second in seconds]
+        return min(rates), max(rates)
 
 
 def drive(game: Game, vehicle: int) -> Run:
@@ -286,7 +287,7 @@ def drive(game: Game, vehicle: int) -> Run:
 
 def write_recording(path: Path, recording: Recording) -> None:
     content = {
-        "slowest_picture_rate": recording.slowest_picture_rate,
+        "picture_rates": recording.picture_rates,
         "runs": [run._asdict() for run in recording.runs],
     }
     path.write_text(json.dumps(content, indent=2))
@@ -308,7 +309,7 @@ def record(game: Game, target: Path, count: int) -> None:
             log = PictureLog(game)
             for number in range(1, count + 1):
                 runs.append(drive(game, vehicle))
-                write_recording(target, Recording(log.slowest_rate(), runs))
+                write_recording(target, Recording(log.rates(), runs))
                 print(number, runs[-1], flush=True)
 
 
@@ -329,7 +330,8 @@ def start_recording(process: int, target: Path, count: int) -> None:
 def read_recording(path: Path) -> Recording:
     content = json.loads(path.read_text())
     runs = [Run(**run) for run in content["runs"]]
-    return Recording(content["slowest_picture_rate"], runs)
+    rates = content.get("picture_rates")
+    return Recording(tuple(rates) if rates else None, runs)
 
 
 def largest_distance(first: list[Place], second: list[Place]) -> float:
@@ -358,8 +360,9 @@ def compare(normal: Recording, fast: Recording) -> bool:
     print(f"Stop places between the files: {stop_distance:.3f} m at most")
 
     has_wanted_rates = (
-        normal.slowest_picture_rate is None
-        and (fast.slowest_picture_rate or 0) >= LOWEST_PICTURE_RATE
+        normal.picture_rates is None
+        and fast.picture_rates is not None
+        and is_wanted_rate(*fast.picture_rates)
     )
     has_same_steps = all(
         abs(run.milliseconds_per_step - STEP_MILLISECONDS) <= STEP_TOLERANCE
