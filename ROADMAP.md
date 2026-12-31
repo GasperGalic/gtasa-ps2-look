@@ -66,6 +66,30 @@ Versions 1 to 5 are the plan. Versions 6 to 10 are an ambition and can change.
 | 9 | Built with fans | Other people add work, and our checks protect the look. |
 | 10 | The game as you remember it | The full story is sharp from start to end, with no visible fault. |
 
+### Goals with numbers
+Sharpness and quality of life are the main goals. For the PS2 look and for 120 fps, use the results of other projects.
+
+Each goal has a number, and a program measures it. The limits are proposals. Change a limit only with a reason in its issue.
+
+| Version | Goal | Done when |
+|---|---|---|
+| 2 | [Short haze of the PS2 game](https://github.com/GasperGalic/gtasa-ps2-look/issues/129), as an option that is off by default | Los Santos ends at 450 m with the option. The values of all eight zones agree with the disc. |
+| 2 | [A score for the PS2 look](https://github.com/GasperGalic/gtasa-ps2-look/issues/130) | 12 fixed views have a colour difference to the PS2 game that repeats within 0.5. Later: 100 views with an average of 3 or less (ΔE 2000). |
+| 3 to 5 | [Sharp pictures at each size](https://github.com/GasperGalic/gtasa-ps2-look/issues/132), at 1440p and 4K | One program passes all 222 picture files. The minimap has less than 100 false lines and 0 wrong pixels. After that, do the streets of one city. |
+| 7 | [120 fps with Renewed120](https://github.com/GasperGalic/gtasa-ps2-look/issues/131) | The game has 120 fps at 1440p, and all test lists pass. With the same inputs, a car stops within 1 m of its place at 30 fps, in 10 of 10 runs. |
+| 9 | [Our parts in other games](https://github.com/GasperGalic/gtasa-ps2-look/issues/134), first the GPS line | A release of another project contains one of our parts. |
+| 10 | [F6 in each story mission](https://github.com/GasperGalic/gtasa-ps2-look/issues/133), from 11 to 112 | A program starts each mission, lets it fail and presses F6. It finds no fault in three nights. Quick load and autosave come after that. |
+
+- **Order:** First release version 1.0. Then do the haze and 120 fps, and then the score. The check program for the pictures can start at once, but merge it after the release.
+- **Blocked:** The exact haze zones, the comparison of the map files and the PS2 pictures need a PS2 disc. We have none. The test with 450 m needs no disc.
+- **After the score, the user decides:** Does version 1.0 of the PC game stay the base? Is the short haze on by default?
+
+### Work with other projects
+- Use only published facts, measurements of the running game and data from the player's own disc.
+- Do not decompile the PS2 game. Do not copy code from sa_modern, `gtasa-ps2-matching` or `gtasa-windows-matching`, because it comes from decompiled code.
+- Our licence is GPL-3.0. Thus we can use code from Renewed120 and from the PS2 recompilation, which have the same licence.
+- Do not write in other projects without the approval of the user.
+
 ### Limits and decisions
 - **Versions 4 and 5:** The original world textures stay the default. Sharper textures are optional, in their own Mod Loader folder.
 - **Version 6:** Car interiors are part of this version. Remove blur from their original textures and use anti-aliasing. Do not upscale them or add new detail.
