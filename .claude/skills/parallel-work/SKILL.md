@@ -35,7 +35,7 @@ Do not measure the frame rate while Real-ESRGAN or a build runs.
 3. If a test fails, merge also the correction. Test the changed lists again, and then the list `whole-game`.
 4. When the release exists, or when you stop it, write `main: open`.
 
-If the last comment of a freeze is older than one day, ask the user if `main` can open again.
+If the last comment of a freeze is older than one day, ask the user if `main` can open again. If the user agrees, write `main: open`, also if the freeze is not yours.
 
 ## When work stops
 - If the same step fails two times, write the facts in the issue and take a different package.
