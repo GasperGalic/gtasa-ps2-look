@@ -6,7 +6,7 @@ from typing import NamedTuple
 from tools.shared.process_memory import ProcessMemory
 
 FRAME_COUNTER = 0xB7CB4C
-PLAYER = 0xB6F5F0
+PLAYER = 0xB7CD98
 CURRENT_VEHICLE = 0xBA18FC
 PED_POOL, VEHICLE_POOL = 0xB74490, 0xB74494
 VEHICLE_SIZE = 0xA18

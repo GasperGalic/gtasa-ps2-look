@@ -91,6 +91,8 @@ def report(game: Game, limit: int, rate: float, longest: float) -> str:
 def reason_for_stop(game: Game) -> str:
     if game.is_menu_open():
         return f"Menu page {game.number(MENU_PAGE, 1):#04x} is open."
+    if not game.is_free():
+        return "CJ died or the police arrested him."
     return "There is no player."
 
 
@@ -104,7 +106,7 @@ def fly(game: Game, limit: int, seconds: float) -> bool:
     while previous - start < seconds:
         now = time.monotonic()
 
-        if not game.is_playing():
+        if not (game.is_playing() and game.is_free()):
             print(f"{now - start:4.0f} s  {reason_for_stop(game)}")
             return False
 
