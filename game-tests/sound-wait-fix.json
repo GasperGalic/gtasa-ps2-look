@@ -4,35 +4,39 @@
   ],
   "situations": {
     "The answer -8 during a load does not stop the load": {
-      "passed_version": "33cac7c61050eb4b",
+      "passed_version": "0cd8bbddf5f66f63",
       "proof": 102
     },
     "The background value 0 during a load does not stop the load, and the sound works after it": {
-      "passed_version": "33cac7c61050eb4b",
+      "passed_version": "0cd8bbddf5f66f63",
       "proof": 102
     },
     "The answer -8 at a cutscene start does not stop the cutscene, and later sounds work": {
-      "passed_version": "33cac7c61050eb4b",
+      "passed_version": "0cd8bbddf5f66f63",
       "proof": 102
     },
     "The background value 0 at a cutscene start does not stop the cutscene, and later sounds work": {
-      "passed_version": "33cac7c61050eb4b",
+      "passed_version": "0cd8bbddf5f66f63",
       "proof": 102
     },
     "Many normal loads work and take the same time as before": {
-      "passed_version": "33cac7c61050eb4b",
+      "passed_version": "0cd8bbddf5f66f63",
       "proof": 102
     },
     "Normal cutscenes play with their sound": {
-      "passed_version": "33cac7c61050eb4b",
+      "passed_version": "0cd8bbddf5f66f63",
       "proof": 102
     },
     "The radio, the menu sound and a mission work as before": {
-      "passed_version": "33cac7c61050eb4b",
+      "passed_version": "0cd8bbddf5f66f63",
       "proof": 102
     },
     "A change to another window during a load does not stop or skip anything": {
-      "passed_version": "33cac7c61050eb4b",
+      "passed_version": "0cd8bbddf5f66f63",
+      "proof": 102
+    },
+    "A sound file that opens slowly after a failed file still gives its sound": {
+      "passed_version": "0cd8bbddf5f66f63",
       "proof": 102
     }
   }

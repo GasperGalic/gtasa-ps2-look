@@ -70,7 +70,7 @@ SkyGfx draws the edges of leaves after the leaves. Thus the sky shows as blue li
 ## SoundWaitFix
 When a save loads or a cutscene starts, the original game waits for its sound without a time limit. If the sound does not answer, the game hangs. The plugin continues in these cases:
 
-- **The sound file does not open:** the load continues at once. A cutscene starts after one second, without its sound.
+- **The sound file does not open:** the load continues at once. A cutscene starts after one second, without its sound. If a file only opens slowly, its sound still plays.
 - **The game does not know that it is in front again:** the plugin corrects this after one second, and the sound works again.
 - **No answer for another reason:** the game continues 10 seconds after the start of each wait. A cutscene can have two waits.
 

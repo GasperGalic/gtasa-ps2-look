@@ -14,6 +14,7 @@ static WaitMoment CurrentMoment(DWORD track, int answer) {
   WaitMoment now = {};
   now.state = TrackState(track);
   now.answer = answer;
+  now.isFileMissing = IsSoundFileMissing();
   now.time = GetTickCount();
   now.isInFront = IsGameFocused();
   now.isMarkedInFront = IsMarkedInFront();

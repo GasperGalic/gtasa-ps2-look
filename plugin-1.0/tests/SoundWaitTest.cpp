@@ -46,7 +46,7 @@ static Result Wait(const WaitMoment& now) {
 static bool TestMissingFile() {
   const unsigned int start = 5000;
   const Result cutscene =
-      Wait({TrackPreparing, SoundHasNoFile, start, true, true});
+      Wait({TrackPreparing, SoundHasNoFile, true, start, true, true});
 
   return Expect(AnswerForGame(TrackStopping, SoundHasNoFile) == SoundStopped,
                 "a sound without a file counts as stopped") &&
@@ -59,12 +59,35 @@ static bool TestMissingFile() {
                 "a cutscene without a sound file starts after one second");
 }
 
+static bool TestSlowFile() {
+  const unsigned int slowOpen = 3 * SoundWait::LongWait;
+  const unsigned int shortWait = SoundWait::LongWait / 2;
+
+  SoundWait wait;
+  const Result opening = WaitWith(
+      wait, {TrackPreparing, SoundHasNoFile, false, 0, true, true}, slowOpen);
+  const Result failed = WaitWith(
+      wait, {TrackPreparing, SoundHasNoFile, true, slowOpen, true, true},
+      shortWait);
+
+  const Result endless =
+      Wait({TrackPreparing, SoundHasNoFile, false, 0, true, true});
+
+  return Expect(opening.givenUpAfter == slowOpen,
+                "a file that opens slowly keeps its sound") &&
+         Expect(failed.givenUpAfter == shortWait,
+                "the time of a slow file does not count as a missing file") &&
+         Expect(endless.givenUpAfter == SoundWait::LongestWait,
+                "a file that never opens has the longest wait");
+}
+
 static bool TestLimit() {
   const unsigned int nearClockEnd = 0u - SoundWait::LongWait;
   const Result stop =
-      Wait({TrackStopping, SoundStopping, nearClockEnd, true, true});
-  const Result start = Wait({TrackPreparing, SoundStopping, 0, true, true});
-  const Result other = Wait({TrackReady, SoundStopping, 0, true, true});
+      Wait({TrackStopping, SoundStopping, false, nearClockEnd, true, true});
+  const Result start =
+      Wait({TrackPreparing, SoundStopping, false, 0, true, true});
+  const Result other = Wait({TrackReady, SoundStopping, false, 0, true, true});
 
   return Expect(stop.givenUpAfter == SoundWait::LongestWait &&
                     stop.lastAnswer == SoundStopped,
@@ -79,12 +102,12 @@ static bool TestLimit() {
 static bool TestBackground() {
   SoundWait wait;
   const Result away = WaitWith(
-      wait, {TrackStopping, SoundStopping, 0, false, false}, TwoMinutes);
-  const Result back =
-      WaitWith(wait, {TrackStopping, SoundStopping, TwoMinutes, true, false},
-               TwoMinutes);
+      wait, {TrackStopping, SoundStopping, false, 0, false, false}, TwoMinutes);
+  const Result back = WaitWith(
+      wait, {TrackStopping, SoundStopping, false, TwoMinutes, true, false},
+      TwoMinutes);
   const Result missing =
-      Wait({TrackPreparing, SoundHasNoFile, 0, false, false});
+      Wait({TrackPreparing, SoundHasNoFile, true, 0, false, false});
 
   return Expect(away.givenUpAfter == TwoMinutes &&
                     away.markedAfter == TwoMinutes &&
@@ -97,7 +120,7 @@ static bool TestBackground() {
 
 static bool TestPause() {
   SoundWait wait;
-  WaitMoment now = {TrackStopping, SoundStopping, 0, true, true};
+  WaitMoment now = {TrackStopping, SoundStopping, false, 0, true, true};
   wait.Check(now);
 
   now.time += TwoMinutes;
@@ -114,7 +137,8 @@ static bool TestPause() {
 }
 
 int main() {
-  if (!TestMissingFile() || !TestLimit() || !TestBackground() || !TestPause())
+  if (!TestMissingFile() || !TestSlowFile() || !TestLimit() ||
+      !TestBackground() || !TestPause())
     return 1;
 
   printf("Sound wait: no endless wait, no change in the background\n");

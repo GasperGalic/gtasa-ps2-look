@@ -18,6 +18,16 @@ const DWORD CutsceneWaitCalls[] = {0x4DC10D, 0x5070C0, 0x507B60, 0x507F16,
 inline int TrackState(DWORD track) { return At<int>(track + 8); }
 inline void CancelPlayRequest(DWORD track) { At<BYTE>(track) = 0; }
 
+inline bool IsSoundFileMissing() {
+  const DWORD stream = 0xB5F8B8 + 0xE14;
+
+  const bool isRequested = At<BYTE>(stream + 0x12) != 0;
+  const bool isThreadBusy = At<DWORD>(stream + 0x38 + 0xC) != 0;
+  const bool hasNoFile = At<BYTE>(stream + 0x15) != 0;
+
+  return hasNoFile && !isRequested && !isThreadBusy;
+}
+
 inline bool IsMarkedInFront() { return At<int>(0x8D621C) != 0; }
 inline void MarkInFront() { At<int>(0x8D621C) = 1; }
 

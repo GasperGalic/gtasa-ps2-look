@@ -11,6 +11,7 @@ inline int AnswerForGame(int state, int answer) {
 struct WaitMoment {
   int state;
   int answer;
+  bool isFileMissing;
   unsigned int time;
   bool isInFront;
   bool isMarkedInFront;
@@ -76,7 +77,7 @@ class SoundWait {
 
     notMarked = now.isInFront && !now.isMarkedInFront ? notMarked + step : 0;
 
-    if (now.answer != SoundHasNoFile)
+    if (!now.isFileMissing)
       withoutFile = 0;
     else if (now.isInFront)
       withoutFile += step;
