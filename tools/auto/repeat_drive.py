@@ -14,7 +14,9 @@ from tools.auto.check_keys import enter_new_car
 from tools.auto.fixed_route import (
     PEOPLE_AMOUNT,
     TRAFFIC_AMOUNT,
+    go_outdoors,
     start_problem,
+    wake_game,
 )
 from tools.auto.game_memory import (
     GAME_CLOCK,
@@ -209,6 +211,10 @@ def write_runs(path: Path, runs: list[Run]) -> None:
 
 def record(game: Game, target: Path, count: int) -> None:
     runs: list[Run] = []
+    x, y, z = game.position(game.player())
+    if not wake_game(game, (x, y, z)):
+        raise RuntimeError("The game does not come to the front.")
+    go_outdoors(game)
 
     with empty_roads(game):
         vehicle = enter_new_car(game)
