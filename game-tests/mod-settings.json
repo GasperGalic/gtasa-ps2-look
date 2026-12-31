@@ -4,7 +4,8 @@
   ],
   "situations": {
     "The sun has the original size in the morning, at noon and in the evening": {
-      "untested_issue": 61
+      "passed_version": "468976feb5d40b86",
+      "proof": 122
     },
     "The minimap ring has the original ratio of width to height": {
       "passed_version": "468976feb5d40b86",
@@ -15,7 +16,8 @@
       "proof": 111
     },
     "The colours agree with the PS2 game by day and at night": {
-      "untested_issue": 61
+      "passed_version": "468976feb5d40b86",
+      "proof": 122
     },
     "Buildings and lights come out of the haze softly in fast flight": {
       "passed_version": "468976feb5d40b86",
