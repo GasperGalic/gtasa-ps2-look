@@ -1,0 +1,23 @@
+{
+  "files": [
+    "tools/install/car_decals.py"
+  ],
+  "situations": {
+    "The Sandking shows its sponsor names without white areas, near and far": {
+      "passed_version": "a87b8df6b2a2a1ad",
+      "proof": 117
+    },
+    "The Sandking is correct in each colour, by day and at night": {
+      "passed_version": "a87b8df6b2a2a1ad",
+      "proof": 117
+    },
+    "The Sandking looks correct with damage and dirt": {
+      "passed_version": "a87b8df6b2a2a1ad",
+      "proof": 117
+    },
+    "The white areas are back after the folder is deleted": {
+      "passed_version": "a87b8df6b2a2a1ad",
+      "proof": 117
+    }
+  }
+}
