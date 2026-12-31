@@ -7,7 +7,7 @@ import sys
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import NamedTuple
 
 from tools.auto.check_keys import enter_new_car
@@ -63,6 +63,7 @@ class Run(NamedTuple):
     stop: Place
     steps: int
     milliseconds_per_step: float
+    has_renewed120: bool
 
 
 DRIVE = (
@@ -212,6 +213,11 @@ def drive_until_stop(game: Game, vehicle: int, last: int) -> int:
     raise RuntimeError("The car did not stop.")
 
 
+def has_renewed120(game: Game) -> bool:
+    names = (PureWindowsPath(name).name.lower() for name in game.loaded_files())
+    return "renewed120.asi" in names
+
+
 def drive(game: Game, vehicle: int) -> Run:
     last = hold_at_start(game, vehicle)
     last = play(game, Input(STEPS_TO_SETTLE, handbrake=255), last)
@@ -227,7 +233,14 @@ def drive(game: Game, vehicle: int) -> Run:
     steps = last - first
     milliseconds = (game.number(GAME_CLOCK) - clock) / steps
     stop = game.position(vehicle)
-    return Run(start, start_heading, stop, steps, milliseconds)
+    return Run(
+        start,
+        start_heading,
+        stop,
+        steps,
+        milliseconds,
+        has_renewed120(game),
+    )
 
 
 def write_runs(path: Path, runs: list[Run]) -> None:
@@ -290,14 +303,24 @@ def compare(first: list[Run], second: list[Run]) -> bool:
     for name, places in zip(("first", "second"), stops, strict=True):
         spread = largest_distance(places, places)
         print(f"Stop places in the {name} file: {spread:.3f} m apart at most")
+    for runs in (first, second):
+        times = [run.milliseconds_per_step for run in runs]
+        print(f"Time per step: {min(times):.2f} to {max(times):.2f} ms")
     print(f"Stop places between the files: {stop_distance:.3f} m at most")
+
+    is_one_of_each = not any(run.has_renewed120 for run in first) and all(
+        run.has_renewed120 for run in second
+    )
+    if not is_one_of_each:
+        print("Give first the file without Renewed120, then the file with it.")
 
     is_complete = min(len(first), len(second)) >= RUNS
     has_same_start = (
         start_distance <= MAXIMUM_START_DISTANCE
         and start_turn <= MAXIMUM_START_TURN
     )
-    return is_complete and has_same_start and stop_distance <= MAXIMUM_DISTANCE
+    is_valid = is_one_of_each and is_complete and has_same_start
+    return is_valid and stop_distance <= MAXIMUM_DISTANCE
 
 
 def main() -> int:
