@@ -20,7 +20,7 @@ Only one worker at a time uses the game. The game stops when it is not in front,
 4. If you need more than four hours, write your claim again before they end.
 5. When you close the game, write `game: free`.
 
-If a claim is older than four hours and the game does not run, its worker stopped. Then write `game: used for #<your issue>, replaces #<old issue>` in place of step 2, and read the comments again. The first comment that replaces the old claim is valid. If the game still runs, ask the user to close it.
+If a claim is older than four hours and the game does not run, its worker stopped. Then write `game: used for #<your issue>, replaces #<old issue>` in place of step 2, and read the comments again. The first comment that replaces the old claim is valid, and the old claim ends. Its worker must claim the game again. If the game still runs, ask the user to close it.
 
 Do not measure the frame rate while Real-ESRGAN or a build runs.
 
@@ -31,7 +31,7 @@ Do not measure the frame rate while Real-ESRGAN or a build runs.
 
 ## Release
 1. If `main` is open, write `main: frozen for <version>` on the board. Read the comments again. If another freeze came before yours, wait.
-2. Run the list `whole-game` last, and record the results. During the freeze, merge only the PR with these results.
+2. Run the list `whole-game` last, and record the results. During the freeze, merge only PRs that record test results.
 3. If a test fails, merge also the correction. Test the changed lists again, and then the list `whole-game`.
 4. When the release exists, or when you stop it, write `main: open`.
 
