@@ -47,5 +47,8 @@ static bool TestLaterChange() {
 int main() {
   const bool passed = TestChangeComesBack() & TestGameWithoutTheChange() &
                       TestUnknownChange() & TestLaterChange();
-  return passed ? 0 : 1;
+  if (!passed) return 1;
+
+  printf("Borrowed code: Fusion Fix and Renewed120 each get their code\n");
+  return 0;
 }

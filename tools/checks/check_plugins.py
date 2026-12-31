@@ -50,6 +50,13 @@ def source_files() -> list[Path]:
     return sorted([*code, PLUGINS / "build.bat"], key=Path.as_posix)
 
 
+def file_hashes(folder: Path) -> dict[str, str]:
+    return {
+        path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(folder.glob("*.asi"))
+    }
+
+
 def current_record() -> Record:
     sources = hashlib.sha256()
     for path in source_files():
@@ -57,12 +64,11 @@ def current_record() -> Record:
         sources.update(path.relative_to(PLUGINS).as_posix().encode())
         sources.update(hashlib.sha256(text).digest())
 
-    plugins = {
-        path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in sorted(PLUGINS.rglob("*.asi"))
+    return {
+        "sources": sources.hexdigest(),
+        "plugins": file_hashes(PLUGINS),
+        "trial_plugins": file_hashes(PLUGINS / "trial"),
     }
-
-    return {"sources": sources.hexdigest(), "plugins": plugins}
 
 
 def record_problems(recorded: Record, current: Record) -> Iterator[str]:
