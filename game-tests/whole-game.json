@@ -5,8 +5,7 @@
   ],
   "situations": {
     "A new installation with README.md works": {
-      "passed_version": "39190780a7836ef7",
-      "proof": 139
+      "untested_issue": 61
     },
     "The game starts with all plugins and mods": {
       "passed_version": "39190780a7836ef7",
