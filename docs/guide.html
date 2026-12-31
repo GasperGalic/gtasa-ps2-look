@@ -310,6 +310,15 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
               "risk": "medium",
               "reason": "The folder replaces 14 map files. Delete the folder PS2 parked cars to undo it."
             },
+            "decals": {
+              "label": "Car decals",
+              "text": "The tool corrects the decals of the Sandking and the Bloodring Banger. The Sandking needs only the player's own game files. The Bloodring Banger needs one file of a mod that the player downloads.",
+              "where": ["tools/install/car_decals.py"],
+              "run": ["python tools/install/car_decals.py \"<game folder>\" \"<bloodra.txd of the mod>\""],
+              "test": "Look at all sides of the two cars, by day and at night.",
+              "risk": "low",
+              "reason": "One picture of each car changes. Delete the folder PS2 car decals to undo it."
+            },
             "world": {
               "label": "Walls and streets",
               "text": "World textures stay original. A sharper Los Santos is only an optional trial in its own folder.",

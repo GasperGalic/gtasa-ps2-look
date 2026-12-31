@@ -12,7 +12,7 @@ Open `docs/guide.html` in a browser to find the correct folder, command and test
 | `plugin-1.0/` | Plugins for version 1.0 US |
 | `plugin-launcher/` | ClassicWide, for the Rockstar launcher version only |
 | `tools/sharp-hud/` | Makes a sharp minimap, icons, text, menus, cards, race maps, moon and gang tags from your own game files |
-| `tools/install/` | Copies our plugins into the game folder and removes them. Adds the missing parked cars of the PS2 game. |
+| `tools/install/` | Copies our plugins into the game folder and removes them. Adds the missing parked cars and car decals of the PS2 game. |
 | `tools/auto/` | Controls and measures version 1.0 during tests |
 | `tools/launcher/` | Tools for the launcher version |
 | `tools/shared/` | Parts that the tools of both versions use |
@@ -103,6 +103,19 @@ In most of Red County, the PC game has no parked cars. A mod pack has the places
 3. Make the folder: `python tools/install/parked_cars.py "<game folder>" "<zip file of the mod pack>"`
 
 The tool reads only 14 small map files from the zip file. It adds the places to copies of your own map files, in `modloader\PS2 parked cars`. The original files do not change. Then you can delete the zip file. To remove the cars, close the game and delete the folder.
+
+## Decals of two cars
+In the PC game, two cars have wrong decals, because their pictures lost the transparency. You need version 1.0 US and Mod Loader.
+
+- **Sandking:** it has white areas in the places of its sponsor names. Another car of the game has the same picture without this fault, so your game files are sufficient.
+- **Bloodring Banger:** its numbers are on white plates, and there are black areas near the roof. The lost part is not in the PC game. An old mod has it from the PS2 game.
+
+1. Close the game.
+2. For the Bloodring Banger, download [SA Bloodring&Sandking TXD fixes](https://www.gtagarage.com/mods/show.php?id=516). Extract the file with WinRAR or 7-Zip, because the `tar` command of Windows makes damaged files. Do not install the mod.
+3. If the folder `modloader\PS2 car decals` is already there from an earlier version, delete it.
+4. For the two cars: `python tools/install/car_decals.py "<game folder>" "<bloodra.txd of the mod>"`. For the Sandking only: `python tools/install/car_decals.py "<game folder>"`
+
+The tool writes corrected copies to `modloader\PS2 car decals`. The original files do not change. To go back, close the game and delete the folder.
 
 ## Sharper picture: 4K on a 1440p monitor
 The game can draw at 3840x2160, and the graphics card then makes the picture smaller for the monitor. Leaves, fences and wires flicker less, and the original textures do not change. Use it together with the 8x anti-aliasing of the game.

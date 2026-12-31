@@ -298,6 +298,7 @@ class CheckPullRequestTest(unittest.TestCase):
             "tools/sharp-hud/build.py",
             "tools/sharp-hud/requirements.txt",
             "tools/install/parked_cars.py",
+            "tools/install/car_decals.py",
         ):
             self.assertTrue(list(picture_problems("", ["NOTES.md", file])))
 
