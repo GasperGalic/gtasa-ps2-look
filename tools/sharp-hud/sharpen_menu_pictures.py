@@ -50,9 +50,11 @@ SCRIPT_PICTURES = "LD_"
 DDS_HEADER = 128
 SMALLEST_SIDE = 4
 RGB565_WITH_MIPS = 0x8200
+RGB1555_WITH_MIPS = 0x8100
 DXT1_BITS = 16
 TEXTURE_RASTER = 4
 COMPRESSED = 8
+CAN_FADE = 1
 
 
 def with_edge(image: Image.Image) -> Image.Image:
@@ -163,7 +165,7 @@ def compressed_picture(name: str, image: Image.Image) -> bytes:
     return compressed(image)
 
 
-def opaque_texture(name: str, image: Image.Image) -> bytes:
+def opaque_texture(name: str, image: Image.Image, can_fade: bool) -> bytes:
     width, height = image.size
     levels, count = b"", 0
 
@@ -180,21 +182,22 @@ def opaque_texture(name: str, image: Image.Image) -> bytes:
         LINEAR_MIP_LINEAR,
         name.encode(),
         b"",
-        RGB565_WITH_MIPS,
+        RGB1555_WITH_MIPS if can_fade else RGB565_WITH_MIPS,
         b"DXT1",
         width,
         height,
         DXT1_BITS,
         count,
         TEXTURE_RASTER,
-        COMPRESSED,
+        COMPRESSED | CAN_FADE if can_fade else COMPRESSED,
     )
 
     return chunk(0x15, chunk(1, header + levels) + chunk(3, b""))
 
 
 def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
-    images = {t["name"]: picture(t) for t in textures(source)}
+    originals = {t["name"]: t for t in textures(source)}
+    images = {name: picture(t) for name, t in originals.items()}
     results = enlarge_pictures(images, enlarger, model)
 
     body = []
@@ -205,7 +208,8 @@ def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
         opacity = results.get(f"{name}.opacity")
 
         if opacity is None:
-            body.append(opaque_texture(name, colour))
+            can_fade = bool(originals[name]["flags"] & CAN_FADE)
+            body.append(opaque_texture(name, colour, can_fade))
         else:
             colour.putalpha(limited(opacity).convert("L"))
             body.append(native_texture(name, colour))

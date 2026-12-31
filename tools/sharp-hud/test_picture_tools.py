@@ -244,6 +244,25 @@ class PictureToolsTest(unittest.TestCase):
         self.assertEqual(used_models["title_pc_US.colour"], faithful_model)
         self.assertEqual(used_models["loadsc1.colour"], smooth_model)
 
+    def test_the_menu_can_fade_the_same_pictures_as_before(self) -> None:
+        radio, table = (
+            sharpen_menu_pictures.opaque_texture(name, noise(16, 16), can_fade)
+            for name, can_fade in (("radio_playback", True), ("table", False))
+        )
+        source, target = self.folder / "old.txd", self.folder / "new.txd"
+        source.write_bytes(build_dictionary([radio, table]))
+
+        with patch.object(
+            sharpen_menu_pictures, "enlarge", enlarge_without_model
+        ):
+            target.write_bytes(
+                sharpen_menu_pictures.sharpen(source, UNUSED, "")
+            )
+
+        flags = [texture["flags"] for texture in textures(target)]
+        self.assertEqual(flags, [t["flags"] for t in textures(source)])
+        self.assertEqual(flags, [9, 8])
+
     def test_the_gold_bars_keep_only_their_original_logo(self) -> None:
         original = Image.new("RGB", (64, 64), "orange")
         for left, top, right, bottom in SMALL_LOGOS["bar2_o"]:
@@ -265,7 +284,9 @@ class PictureToolsTest(unittest.TestCase):
         path = self.folder / "pictures.txd"
 
         def file_error(name: str) -> float:
-            texture = sharpen_menu_pictures.opaque_texture(name, image)
+            texture = sharpen_menu_pictures.opaque_texture(
+                name, image, can_fade=False
+            )
             path.write_bytes(build_dictionary([texture]))
             stored = picture(next(textures(path))).convert("RGB")
 
