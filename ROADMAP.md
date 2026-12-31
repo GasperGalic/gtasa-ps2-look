@@ -73,21 +73,22 @@ Each goal has a number, and a program measures it. The limits are proposals. Cha
 
 | Version | Goal | Done when |
 |---|---|---|
-| 2 | [Short haze of the PS2 game](https://github.com/GasperGalic/gtasa-ps2-look/issues/129), as an option that is off by default | Los Santos ends at 450 m with the option. The values of all eight zones agree with the disc. |
+| 2 | [Short haze of the PS2 game](https://github.com/GasperGalic/gtasa-ps2-look/issues/129), as an option that is off by default | Los Santos ends at 450 m with the option. A new issue then has the exact values of all eight zones, which need a disc. |
 | 2 | [A score for the PS2 look](https://github.com/GasperGalic/gtasa-ps2-look/issues/130) | 12 fixed views have a colour difference to the PS2 game that repeats within 0.5. Later: 100 views with an average of 3 or less (ΔE 2000). |
 | 3 to 5 | [Sharp pictures at each size](https://github.com/GasperGalic/gtasa-ps2-look/issues/132), at 1440p and 4K | One program passes all 222 picture files. The minimap has less than 100 false lines and 0 wrong pixels. After that, do the streets of one city. |
 | 7 | [120 fps with Renewed120](https://github.com/GasperGalic/gtasa-ps2-look/issues/131) | The game has 120 fps at 1440p, and all test lists pass. With the same inputs, a car stops within 1 m of its place at 30 fps, in 10 of 10 runs. |
 | 9 | [Our parts in other games](https://github.com/GasperGalic/gtasa-ps2-look/issues/134), first the GPS line | A release of another project contains one of our parts. |
 | 10 | [F6 in each story mission](https://github.com/GasperGalic/gtasa-ps2-look/issues/133), from 11 to 112 | A program starts each mission, lets it fail and presses F6. It finds no fault in three nights. Quick load and autosave come after that. |
 
-- **Order:** First release version 1.0. Then do the haze and 120 fps, and then the score. The check program for the pictures can start at once, but merge it after the release.
+- **Order:** First release version 1.0. Then do the haze and 120 fps, because other projects already did most of this work. Then do the score. A release of version 2 does not wait for 120 fps. The check program for the pictures can start at once, but merge it after the release.
+- **30 fps:** The limit of 30 fps in `CLAUDE.md` stays for the installed game. Test Renewed120 only in a copy of the game folder. If all tests pass, the user decides if the rule becomes "30 physics steps stay".
 - **Blocked:** The exact haze zones, the comparison of the map files and the PS2 pictures need a PS2 disc. We have none. The test with 450 m needs no disc.
 - **After the score, the user decides:** Does version 1.0 of the PC game stay the base? Is the short haze on by default?
 
 ### Work with other projects
 - Use only published facts, measurements of the running game and data from the player's own disc.
 - Do not decompile the PS2 game. Do not copy code from sa_modern, `gtasa-ps2-matching` or `gtasa-windows-matching`, because it comes from decompiled code.
-- Our licence is GPL-3.0. Thus we can use code from Renewed120 and from the PS2 recompilation, which have the same licence.
+- Our licence is GPL-3.0. Thus we can use code from [Renewed120](https://github.com/rxmii6z/Renewed120) and from the [PS2 recompilation](https://github.com/batinium/gta-sa-ps2-recompiled), which have the same licence. Use only code that their authors wrote, not code that a tool made from the program of the game.
 - Do not write in other projects without the approval of the user.
 
 ### Limits and decisions

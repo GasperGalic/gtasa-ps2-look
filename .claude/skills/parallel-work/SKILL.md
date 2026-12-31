@@ -8,7 +8,10 @@ A worker is one Claude session, or one person, that works on one package. Each p
 
 ## The game
 - Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.
-- Before you start the game, make sure that the user does not play and that no other worker uses it.
+- Before you start the game, make sure that the user does not play. Then claim the game:
+  1. Look for an open issue with the label `uses the game`. If there is one, wait.
+  2. Add the label to your issue, and look again. If two issues have it, the lower number continues and the other worker removes the label.
+  3. Remove the label when you close the game.
 - Do not measure the frame rate while Real-ESRGAN or a build runs.
 
 ## Pull requests
@@ -16,9 +19,10 @@ A worker is one Claude session, or one person, that works on one package. Each p
 - Before you change a file that another worker also changes, agree with that worker on the parts and on the order of the merges.
 
 ## Release
-1. Tell all workers that `main` is frozen. Do not merge until the release is done.
-2. Run the list `whole-game` last, and record the results. The PR with these results is the only permitted merge.
-3. Make the release. Then tell all workers that `main` is open again.
+1. Add the label `main is frozen` to the issue of the release, and tell all workers. Before each merge, look for this label. If an open issue has it, do not merge.
+2. Run the list `whole-game` last, and record the results. During the freeze, merge only the PR with these results.
+3. If a test fails, merge only the correction. Test the changed lists again, and then the list `whole-game`.
+4. Make the release. Then remove the label and tell all workers.
 
 ## When work stops
 - If the same step fails two times, write the facts in the issue and take a different package.
