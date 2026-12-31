@@ -24,7 +24,7 @@ You need version 1.0 US of the game and Python 3.12 or newer. Keep a copy of the
 2. **Mod Loader:** you need it for the sharp pictures, the parked cars and the car decals. Download `modloader.zip` of version 0.3.10 from [Mod Loader](https://github.com/thelink2012/modloader). Copy `modloader.asi` and the full folder `modloader`, with its folder `.data`, into the game folder. If files are missing, the game closes at once.
 3. **4 GB flag:** with it, the game can use 4 GB of memory and not only 2 GB. You need it for 4K and for the sharper textures of Los Santos. Start [4GB Patch](https://ntcore.com/4gb-patch) and select `gta_sa.exe`.
 
-To examine the loader, install our plugins and start the game to its main menu. If the folder `Documents\GTA San Andreas 1.0 User Files` appears, the loader works. If this folder was already there, press F8 on the large map in place of this check: numbers appear.
+To examine the loader, install our plugins and start the game to its main menu. If the folder `Documents\GTA San Andreas 1.0 User Files` appears, the loader works. If this folder is already there from an earlier installation, rename it to `Old saves` before you start the game. After the check, close the game, delete the new folder and rename `Old saves` back.
 
 Sometimes the game closes during the intro film. This also occurs without mods. Start the game again.
 
