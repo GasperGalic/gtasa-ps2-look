@@ -18,7 +18,9 @@ SULTAN, SANDKING, BANGER = "sultan.txd", "sandking.txd", "bloodra.txd"
 NAMES, NUMBERS = b"sultan92stickers128", b"bloodra92numbers"
 ORIGINAL_FILES = {
     SULTAN: "4f1702f338594ef3f720fd0441258212721ad40f8b59901b48a30922bbd257c9",
-    SANDKING: "3a481bec5faad44caa3be308d6cb1277d7f6cf7e8abe487e4a45d305062a8011",
+    SANDKING: (
+        "3a481bec5faad44caa3be308d6cb1277d7f6cf7e8abe487e4a45d305062a8011"
+    ),
     BANGER: "f2ad6f0da7f72f995a06f4bcb2e7517d2e2f0ae5d78280124f819385dc881123",
 }
 MOD_DIGEST = "dd6dd4624c347d99cc34bb9bd0d1e8984c5ad36c29a42de01afc52264dcee326"
