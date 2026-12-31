@@ -232,7 +232,9 @@ class PictureLog:
             None,
         )
         if self.path and not self.path.is_file():
-            raise RuntimeError("Set Telemetry=1 in Renewed120.ini.")
+            raise RuntimeError(
+                "Set Telemetry=1 and FpsCap=120 in Renewed120.ini."
+            )
 
         self.start = self.path.stat().st_size if self.path else 0
 
