@@ -30,9 +30,6 @@
     "The Bloodring Banger looks correct with damage and dirt": {
       "passed_version": "bc198fbafc55fe86",
       "proof": 117
-    },
-    "The other Bloodring Banger looks the same as before": {
-      "untested_issue": 117
     }
   }
 }
