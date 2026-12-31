@@ -46,6 +46,7 @@ STEP_WAIT, CHECK_WAIT, STEP_LIMIT = 0.018, 0.002, 2.0
 FRAME_READS, LOG_READS = 5, 20
 RUNS, MAXIMUM_DISTANCE, MAXIMUM_START_DISTANCE = 10, 1.0, 0.05
 MAXIMUM_START_TURN = 0.002
+SHORTEST_DRIVE = 50.0
 LOWEST_PICTURE_RATE = 119.0
 STEP_MILLISECONDS, STEP_TOLERANCE = 1000 / 30, 0.5
 
@@ -269,6 +270,11 @@ def drive(game: Game, vehicle: int) -> Run:
     steps = last - first
     milliseconds = (game.number(GAME_CLOCK) - clock) / steps
     stop = game.position(vehicle)
+    if not game.is_free() or game.stars():
+        raise RuntimeError("CJ died, or the police look for him.")
+    if math.dist(start, stop) < SHORTEST_DRIVE:
+        raise RuntimeError("The car did not drive.")
+
     return Run(
         start,
         start_heading,
