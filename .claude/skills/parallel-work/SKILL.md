@@ -29,8 +29,19 @@ Do not measure the frame rate while Real-ESRGAN or a build runs.
 - Before you change a file that another worker also changes, agree with that worker on the parts and on the order of the merges.
 - Before each merge, read the last `development:` comment. If it is `frozen`, merge only the PRs that the section "Release" permits.
 
+## Before a release
+Do these steps before you freeze `development`, because they can need a PR.
+
+1. Read the rules in `CLAUDE*.md`, `.claude/skills/` and `ROADMAP.md`. Find the rules that are not true, not necessary or written two times. If two rules disagree, ask the user.
+2. Remove them in one PR with `risk: medium`, because the user must agree. In "What", list each removed rule and the reason. Keep each procedure complete, and keep all copies of a rule that protects saves, the game or files of the user.
+3. Measure the time of the GitHub checks. This command shows the seconds of the last 20 good runs of a workflow, with the longest run last. Use it for `code-checks.yml` and `plugin-build.yml`:
+   ```
+   gh api "repos/GasperGalic/gtasa-ps2-look/actions/workflows/code-checks.yml/runs?status=success&event=pull_request&per_page=20" --jq "[.workflow_runs[] | (.updated_at | fromdate) - (.run_started_at | fromdate)] | sort"
+   ```
+4. If more than half of the runs of a workflow need more than 300 seconds, open an issue to make it faster. If not, do not change it. Do not remove a check to save time.
+
 ## Release
-1. If `development` is open, write `development: frozen for <version>` on the board. Read the comments again. If another freeze came before yours, wait.
+1. Do the section "Before a release", and wait until its PR is merged or closed. Then, if `development` is open, write `development: frozen for <version>` on the board. Read the comments again. If another freeze came before yours, wait.
 2. Run the list `whole-game` last, and record the results. During the freeze, merge only PRs that record test results.
 3. If a test fails, merge also the correction. Test the changed lists again, and then the list `whole-game`.
 4. Open a PR from `development` into `master` with the title `chore(repo): release version <version>`, for example `1.1` or `1.1 beta 1`. It needs the code review, the QA run and a label of at least `risk: medium`, as each other PR. The status "Ready for release" must be green.

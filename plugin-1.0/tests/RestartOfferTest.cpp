@@ -8,19 +8,27 @@ struct World {
   RestartOffer offer;
   unsigned int frame = 100, time = 0, offerTime = 0;
   bool isMissionActive = false, isFlagSet = false, isFailureShown = false;
-  bool isBusy = false, isArrested = false, isOffered = false;
+  bool isBusy = false, isArrested = false, isDown = false, isOffered = false;
   bool hasFailedMission = false;
   int restarts = 0;
 
   void StartMission() {
     isMissionActive = isFlagSet = true;
-    isFailureShown = isOffered = hasFailedMission = false;
+    isFailureShown = isOffered = hasFailedMission = isDown = false;
     offer.MissionStarted(true);
   }
 
   void EndMission(bool hasFailed) {
     isMissionActive = isFlagSet = false;
     isFailureShown = hasFailedMission = hasFailed;
+  }
+
+  void PlayerDies() {
+    isDown = true;
+    if (!isMissionActive) return;
+
+    EndMission(true);
+    isFailureShown = false;
   }
 
   void LoadEarlierGame() {
@@ -36,14 +44,14 @@ struct World {
   }
 
   void ForgetMission() {
-    isMissionActive = isFlagSet = isFailureShown = false;
+    isMissionActive = isFlagSet = isFailureShown = isDown = false;
     isOffered = hasFailedMission = false;
   }
 
   const char* Update(bool isKeyPressed) {
-    bool canRestart = !isMissionActive && !isFlagSet && !isBusy;
-    GameMoment now = {frame++,    time,       isFailureShown,
-                      isArrested, canRestart, isKeyPressed};
+    bool canRestart = !isMissionActive && !isFlagSet && !isBusy && !isDown;
+    GameMoment now = {frame++, time,       isFailureShown, isMissionActive,
+                      isDown,  isArrested, canRestart,     isKeyPressed};
     RestartOffer::Action action = offer.Update(now);
 
     if (action == RestartOffer::Nothing) return nullptr;
@@ -84,6 +92,9 @@ static const char* PlayRandomGame(unsigned int seed, int& restarts) {
     if (event == 22) world.LoadLaterGame();
     if (event >= 23 && event < 28) world.isArrested = !world.isArrested;
 
+    if (event >= 28 && event < 31) world.PlayerDies();
+    if (event >= 31 && event < 40) world.isDown = false;
+
     world.time += random() % (event == 99 ? 40000 : 900);
 
     const char* problem = world.Update(random() % 4 == 0);
@@ -94,7 +105,37 @@ static const char* PlayRandomGame(unsigned int seed, int& restarts) {
   return nullptr;
 }
 
+static bool IsOfferedAfterDeath(bool isInMission) {
+  World world;
+  world.StartMission();
+  world.Update(false);
+
+  if (!isInMission) world.EndMission(false);
+  world.Update(false);
+
+  world.PlayerDies();
+  world.Update(false);
+  world.isDown = false;
+
+  for (int step = 0; step < 3; step++) {
+    world.time += RestartOffer::CalmTime;
+    world.Update(false);
+  }
+
+  return world.isOffered;
+}
+
 int main() {
+  if (!IsOfferedAfterDeath(true)) {
+    printf("A death in a mission without the failure text gives no offer.\n");
+    return 1;
+  }
+
+  if (IsOfferedAfterDeath(false)) {
+    printf("A death after a passed mission gives an offer.\n");
+    return 1;
+  }
+
   const unsigned int games = 2000;
   int restarts = 0;
 

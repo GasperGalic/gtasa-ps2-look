@@ -55,8 +55,9 @@ static bool CanRestart() {
 }
 
 static void __cdecl RememberMissionStart() {
+  bool isStartKnown = IsScreenBlack() || !IsInVehicle();
   bool canStartAgain = IsStoryMission(RequestedMission()) && IsAlive() &&
-                       !IsIndoors() && IsScreenBlack();
+                       !IsIndoors() && isStartKnown;
 
   if (canStartAgain) {
     startedMission = RequestedMission();
@@ -74,8 +75,11 @@ static void __cdecl UpdateScriptsAndOfferRestart() {
   originalUpdateScripts();
   charge.Update(IsAlive() && !IsArrested(), PlayerMoney());
 
-  GameMoment now = {FrameNumber(), GameTime(),   IsMissionFailedShown(),
-                    IsArrested(),  CanRestart(), restartKey.WasJustPressed()};
+  bool isPlayerDown = !IsAlive() || IsArrested();
+  GameMoment now = {FrameNumber(),          GameTime(),
+                    IsMissionFailedShown(), IsMissionScriptActive(),
+                    isPlayerDown,           IsArrested(),
+                    CanRestart(),           restartKey.WasJustPressed()};
 
   switch (offer.Update(now)) {
     case RestartOffer::ShowMessage:
