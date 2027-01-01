@@ -4,7 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version number, for example 1.0 or 1.0.1
+        description: Version number without the stage, for example 1.1 or 1.0.1
+        required: true
+      stage:
+        description: Stage of the version. ROADMAP.md has the meanings.
+        type: choice
+        options: [alpha, beta, rc, stable]
         required: true
 
 permissions:
@@ -40,22 +45,26 @@ jobs:
         run: python tools/checks/check_release.py --report
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Make the release from the tested plugins
-        run: |
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "::error::Use a version number such as 1.0 or 1.0.1."
-            exit 1
-          fi
-
-          tags="repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION"
-          existing=$(gh api "$tags" --jq '.[].ref')
-          if grep -Fxq "refs/tags/v$VERSION" <<< "$existing"; then
-            echo "::error::The tag v$VERSION exists. Use a new version number."
-            exit 1
-          fi
-
-          gh release create "v$VERSION" plugin-1.0/*.asi plugin-1.0/*.ini LICENSE \
-            --target "$GITHUB_SHA" --title "Version $VERSION" --generate-notes
+      - name: Choose the tag
+        id: version
+        run: python tools/checks/release_version.py
         env:
           GH_TOKEN: ${{ github.token }}
+          STAGE: ${{ inputs.stage }}
           VERSION: ${{ inputs.version }}
+      - name: Make the release from the tested plugins
+        run: |
+          options=(--generate-notes --notes "$NOTES" "--prerelease=$PRERELEASE")
+          if [[ -n "$CHANGES_SINCE" ]]; then
+            options+=(--notes-start-tag "$CHANGES_SINCE")
+          fi
+
+          gh release create "$TAG" plugin-1.0/*.asi plugin-1.0/*.ini LICENSE \
+            --target "$GITHUB_SHA" --title "$TITLE" "${options[@]}"
+        env:
+          CHANGES_SINCE: ${{ steps.version.outputs.changes_since }}
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ steps.version.outputs.notes }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          TAG: ${{ steps.version.outputs.tag }}
+          TITLE: ${{ steps.version.outputs.title }}

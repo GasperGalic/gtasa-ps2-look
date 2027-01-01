@@ -419,9 +419,10 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
             "Each situation has passed with the present version, or it has an open issue",
             "A gap with an issue does not block a merge, but it blocks a release",
             "The status \"Ready for release\" on main counts the open parts",
-            "The workflow \"Release\" makes the release only if all parts have passed"
+            "The workflow \"Release\" makes the release only if all parts have passed",
+            "The stage is alpha, beta, rc or stable. ROADMAP.md has the meanings."
           ],
-          "where": ["game-tests", "tools/checks/game_tests.py", "tools/checks/check_release.py", ".github/workflows/release.yml"]
+          "where": ["game-tests", "tools/checks/game_tests.py", "tools/checks/check_release.py", "tools/checks/release_version.py", ".github/workflows/release.yml"]
         },
         "load": {
           "label": "How our parts get into the game",
