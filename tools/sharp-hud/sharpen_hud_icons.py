@@ -29,6 +29,8 @@ REDRAWN: dict[str, Callable[[], Image.Image]] = {
     "radardisc": lambda: border_quarter(256, 15.75, 14.0),
 }
 TRACE_SCALE = 8
+FAINT_LINE_REACH = 2
+FAINTEST_LINE = 0.25
 EDGE_CONTRAST = 2.5
 KEEP_ORIGINAL = {"skipicon", "siterocket", "siteM16", "radarRingPlane"}
 
@@ -111,18 +113,37 @@ def steepen(layer: Pixels) -> Pixels:
     return np.clip((layer - 0.5) * EDGE_CONTRAST + 0.5, 0, 1)
 
 
-def with_lost_detail(traced: Pixels, smooth: Pixels, amount: Pixels) -> Pixels:
+def enlarge(layer: Pixels) -> Pixels:
+    size = (layer.shape[1] * TRACE_SCALE, layer.shape[0] * TRACE_SCALE)
+    shape = Image.fromarray(layer.astype(np.float32))
+    return np.asarray(shape.resize(size, Image.Resampling.BICUBIC))
+
+
+def brightest_near(layer: Pixels) -> Pixels:
+    reach = FAINT_LINE_REACH * TRACE_SCALE
+    shape = Image.fromarray((layer.clip(0, 1) * 255).astype(np.uint8))
+
+    wide = shape.filter(ImageFilter.MaxFilter(2 * reach + 1))
+    even = wide.filter(ImageFilter.GaussianBlur(reach))
+    return np.asarray(even).astype(np.float32) / 255
+
+
+def with_lost_lines(traced: Pixels, amount: Pixels) -> Pixels:
     wanted = amount[..., None] * 255
     small = at_original_size(traced[..., None] * 255, wanted)
     places = damaged_places(small, wanted)
+    if not places.any():
+        return traced
 
-    mask = Image.fromarray(places.astype(np.uint8) * 255).resize(
-        traced.shape[::-1], Image.Resampling.NEAREST
-    )
-    soft = mask.filter(ImageFilter.GaussianBlur(TRACE_SCALE))
-    share = np.asarray(soft).astype(np.float32) / 255
+    missing = enlarge(np.where(places, amount - small[..., 0] / 255, 0))
+    lost = smooth_along_lines(missing, TRACE_SCALE, LONG_STROKE_REACH)
+    strength = brightest_near(lost)
 
-    result: Pixels = traced + (smooth.clip(0, 1) - traced) * share
+    shape = steepen(lost / strength.clip(FAINTEST_LINE))
+    is_line = strength > FAINTEST_LINE
+    lines = np.where(is_line, shape * strength, 0)
+
+    result: Pixels = np.maximum(traced, lines)
     return result
 
 
@@ -135,17 +156,11 @@ def traced_drawing(image: Image.Image) -> Image.Image:
     fill = brightest[brightest.sum(1).argmax()]
     amount = pixels[..., :3].max(2) / fill.max() * opacity
 
-    size = (pixels.shape[1] * TRACE_SCALE, pixels.shape[0] * TRACE_SCALE)
-
-    def enlarge(layer: Pixels) -> Pixels:
-        shape = Image.fromarray(layer.astype(np.float32))
-        return np.asarray(shape.resize(size, Image.Resampling.BICUBIC))
-
     smooth_inside, smooth_visible = (
         smooth_along_lines(enlarge(layer), TRACE_SCALE, LONG_STROKE_REACH)
         for layer in (amount, opacity)
     )
-    inside = with_lost_detail(trace(smooth_inside), smooth_inside, amount)
+    inside = with_lost_lines(trace(smooth_inside), amount)
     visible = trace(smooth_visible)
 
     result = (
