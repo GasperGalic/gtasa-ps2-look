@@ -72,6 +72,7 @@ If a plugin or a picture tool changes and the picture stays the same, write `- N
 ## Tests
 - Each test protects one promise to the user or the player. The name of the test states the promise.
 - A `fix` PR for code has a test that fails without the fix. If that is not possible, write the reason in "Test".
+- If the same type of fault occurs a second time, add an automatic check for it in the PR that corrects it. Use a test, a check for `verify.py`, a workflow or a git hook. One more written rule is not sufficient. If a program cannot find the fault, write the reason in "Test".
 - Before you trust a new test, add a fault to the code and make sure that the test fails.
 - Put the decisions of a plugin in a `.logic.h` file, so that CI can test them without the game. A check makes sure that `plugin-1.0/build.bat` has each plugin and test.
 - Do not write a test that only repeats the code. Do not use a coverage target.
