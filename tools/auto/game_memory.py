@@ -102,6 +102,11 @@ class Game(ProcessMemory):
     def stars(self) -> int:
         return self.number(self.number(PLAYER_WANTED) + WANTED_STARS)
 
+    def remove_stars(self) -> None:
+        wanted = self.number(PLAYER_WANTED)
+        for address in (wanted, wanted + WANTED_STARS):
+            self.write(address, bytes(4))
+
     def is_free(self) -> bool:
         return self.number(PLAYER_STATE, 1) == 0
 

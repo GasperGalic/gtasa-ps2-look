@@ -77,6 +77,8 @@ def wait_until(
     start = stable_since = time.monotonic()
 
     while time.monotonic() - start < seconds:
+        game.remove_stars()
+
         if not condition(game):
             stable_since = time.monotonic()
         elif time.monotonic() - stable_since >= stable_seconds:
