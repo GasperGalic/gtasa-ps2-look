@@ -22,7 +22,8 @@
       "proof": 140
     },
     "The dance and lowrider symbols are correct": {
-      "untested_issue": 150
+      "passed_version": "b6fbc257e72f36ce",
+      "proof": 159
     },
     "The audio menu shows only the selected radio station in full colour": {
       "passed_version": "b6fbc257e72f36ce",

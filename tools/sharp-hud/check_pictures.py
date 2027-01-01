@@ -32,7 +32,13 @@ FOLDERS = (
     "Sharp gang tags",
     "Sharp plates",
 )
-FOLDERS_WITH_COPIES = {"Sharp weapon icons", "Sharp moon", "Sharp plates"}
+CITY_FOLDER = "Sharp Los Santos"
+FOLDERS_WITH_COPIES = {
+    "Sharp weapon icons",
+    "Sharp moon",
+    "Sharp plates",
+    CITY_FOLDER,
+}
 WEAPON_ICON = "icon"
 NUMBER_OF_FILES = 222
 MAP_TILES = "radar[0-9]*.txd"
@@ -273,6 +279,10 @@ def problems_in(game: Path, mods: Path) -> Iterator[str]:
     files = new_files(mods)
     if len(files) != NUMBER_OF_FILES:
         yield f"Found {len(files)} picture files. Needed: {NUMBER_OF_FILES}"
+
+    city_files = sorted((mods / CITY_FOLDER).rglob("*.txd"))
+    print(f"Files of {CITY_FOLDER}: {len(city_files)}")
+    files += city_files
 
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
