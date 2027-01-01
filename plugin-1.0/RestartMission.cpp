@@ -18,6 +18,7 @@ static UpdateScripts originalUpdateScripts;
 static KeyPress restartKey(VK_F6);
 static RestartOffer offer;
 static int startedMission;
+static bool wasScreenBlack;
 static Position missionStart;
 static WeaponSlots weaponsAtStart;
 static Condition conditionAtStart;
@@ -44,8 +45,9 @@ static void RestartAsBefore() {
   ConditionToReturn condition =
       ConditionFor(conditionAtStart, CurrentCondition(), charge.Total());
 
-  StartMissionAgain({startedMission, missionStart, returned, condition.health,
-                     condition.addedArmour, condition.addedMoney});
+  StartMissionAgain({startedMission, wasScreenBlack, missionStart, returned,
+                     condition.health, condition.addedArmour,
+                     condition.addedMoney});
 }
 
 static bool CanRestart() {
@@ -61,6 +63,7 @@ static void __cdecl RememberMissionStart() {
 
   if (canStartAgain) {
     startedMission = RequestedMission();
+    wasScreenBlack = IsScreenBlack();
     missionStart = PlayerPosition();
     weaponsAtStart = CurrentWeapons();
     conditionAtStart = CurrentCondition();
