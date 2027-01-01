@@ -41,7 +41,7 @@ Do these steps before you freeze `development`, because they can need a PR.
 4. If more than half of the runs of a workflow need more than 300 seconds, open an issue to make it faster. If not, do not change it. Do not remove a check to save time.
 
 ## Release
-1. Do the section "Before a release". Then, if `development` is open, write `development: frozen for <version>` on the board. Read the comments again. If another freeze came before yours, wait.
+1. Do the section "Before a release", and wait until its PR is merged or closed. Then, if `development` is open, write `development: frozen for <version>` on the board. Read the comments again. If another freeze came before yours, wait.
 2. Run the list `whole-game` last, and record the results. During the freeze, merge only PRs that record test results.
 3. If a test fails, merge also the correction. Test the changed lists again, and then the list `whole-game`.
 4. Open a PR from `development` into `master` with the title `chore(repo): release version <version>`, for example `1.1` or `1.1 beta 1`. It needs the code review, the QA run and a label of at least `risk: medium`, as each other PR. The status "Ready for release" must be green.
