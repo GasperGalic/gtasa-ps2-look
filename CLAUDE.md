@@ -77,22 +77,15 @@ In this repository:
 ## Building and running
 - In a new clone, run `git config core.hooksPath .githooks` and set `user.email` to the GitHub noreply address. The hooks find the usual private data, but not all of it, so also look at your changes.
 - Build: run `plugin-1.0\build.bat` from PowerShell or cmd (Visual Studio 2022, x86). A "vswhere.exe" message is harmless. Commit the new `.asi` files and `build-record.json` with the source.
-- Sharp HUD: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<realesrgan-ncnn-vulkan.exe>"` (packages in `requirements.txt`). Shapes that do not enlarge well are drawn as geometry in `icon_shapes.py`.
+- Sharp HUD: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<realesrgan-ncnn-vulkan.exe>"` (packages in `requirements.txt`). Shapes that do not enlarge well are drawn in `icon_shapes.py` and `card_back.py`.
+- After each build, run `python tools/sharp-hud/check_pictures.py "<game folder>" "<game folder>\modloader"`
 - Install: `python -m tools.install.plugins install "<game folder>"`. The game must be closed. It keeps the `.ini` files of the user.
 - Our plugins must check the exe (PE timestamp `0x427101CA`) and do nothing on any other version.
 - Run the scripts from the repository folder as modules: `python -m tools.auto.inspect_game <process id> fps`.
 - `tools/auto/launch_game.ps1` starts the game and accepts the display dialog. Add `-Keys "m:-3000,-3000 w:1"`, then run `tools.auto.start_new_game`.
 
 ## Testing rules
-- Change one thing at a time and test in the game before calling it done. Record the results in `game-tests/`.
-- Before a test for `game-tests/`, switch 120 fps off, and switch it on again after it: `NOTES.md`, section "120 fps with Renewed120". Our releases do not contain Renewed120.
-- Check the game isn't already running; the user may be playing. Only close a game you started.
-- The game pauses without focus, so tell the user before long tests.
-- Never force a save during a mission: that save crashes on load, even without mods.
-- Afterwards: delete test saves, check that the launcher saves are unchanged, and restore `gta_sa.set` if a test changed it.
-- Long runs: `python -m tools.auto.long_run <process id> <gta_sa.exe>` logs frame rate, memory, map cache and free address space.
-- Repeated tests in `tools.auto`: `launcher_saves`, `check_plugins_loaded`, `save_and_load` and `check_keys` (F5, F6, F7). Each one shows its use when you start it without values. Judge the look and the sound yourself.
-- Extra-sunny weather has heat haze, which moves the picture. Use weather 1 for sharpness comparisons.
+Read `CLAUDE-testing.md` before each test in the game. Never force a save during a mission, and never start or close the game while the user plays.
 
 ## Limits
 - 30 physics steps per second stay, because the handling depends on them. Renewed120 draws 120 pictures per second between them. Without Renewed120, the game must stay at 30 fps.

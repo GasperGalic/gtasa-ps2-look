@@ -8,10 +8,12 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from dxt1 import BLOCK, compress
+from picture_sizes import sizes_down_to_one_pixel
 from picture_types import Pixels, Texture
 from PIL import Image, ImageFilter
 from sharpen_hud_icons import build_dictionary, chunk, original_chunks
-from sharpen_menu_pictures import compressed
+from small_text import restore_compressed_detail
 from txd_read import picture, textures
 
 MODEL = "realesrgan-x4plus"
@@ -152,9 +154,12 @@ def with_original_colours(
     return Image.fromarray(limited.clip(0, 255).astype(np.uint8))
 
 
-def sizes_down_to_one_pixel(width: int, height: int) -> list[tuple[int, int]]:
-    steps = max(width, height).bit_length()
-    return [(max(1, width >> n), max(1, height >> n)) for n in range(steps)]
+def stored_copy(copy: Image.Image) -> bytes:
+    missing = [-side % BLOCK for side in (copy.height, copy.width)]
+    edges = [(0, count) for count in missing] + [(0, 0)]
+
+    repeated = np.pad(np.asarray(copy), edges, "wrap")
+    return compress(Image.fromarray(repeated))
 
 
 def finish_picture(paths: tuple[Path, Path, Path]) -> None:
@@ -163,19 +168,21 @@ def finish_picture(paths: tuple[Path, Path, Path]) -> None:
     enlarged = Image.open(enlarged_path).convert("RGB")
     result = with_original_colours(enlarged, original)
 
-    edge = WRAP * MODEL_SCALE
+    size = (original.width * FINAL_SCALE, original.height * FINAL_SCALE)
+    result = result.resize(size, Image.Resampling.LANCZOS)
+    restore_compressed_detail(result, original)
+
+    edge = WRAP * FINAL_SCALE
     result = result.crop(
         (edge, edge, result.width - edge, result.height - edge)
     )
-
-    reduction = MODEL_SCALE // FINAL_SCALE
-    width, height = result.width // reduction, result.height // reduction
-    result = result.resize((width, height), Image.Resampling.LANCZOS)
+    width, height = result.size
 
     sizes = sizes_down_to_one_pixel(width, height)
     levels = b""
     for size in sizes:
-        pixels = compressed(result.resize(size, Image.Resampling.BOX))
+        copy = result.resize(size, Image.Resampling.BOX)
+        pixels = stored_copy(copy)
         levels += struct.pack("<I", len(pixels)) + pixels
 
     target.write_bytes(struct.pack("<HHB", width, height, len(sizes)) + levels)

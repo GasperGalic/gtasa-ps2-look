@@ -1,10 +1,9 @@
-import io
 import math
 import struct
 import sys
 from pathlib import Path
 
-from dxt1 import dds_file
+from dxt1 import decoded
 from PIL import Image
 
 TILES_PER_SIDE = 12
@@ -18,8 +17,7 @@ def decode(path: Path) -> Image.Image:
     side = math.isqrt(length * PIXELS_PER_BYTE)
 
     blocks = data[HEADER : HEADER + length]
-    file = io.BytesIO(dds_file((side, side), blocks))
-    return Image.open(file).convert("RGB")
+    return decoded((side, side), blocks)
 
 
 def join(folder: Path) -> Image.Image:

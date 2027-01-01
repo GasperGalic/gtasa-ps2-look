@@ -7,6 +7,7 @@ from itertools import product
 from pathlib import Path
 
 import numpy as np
+from dxt1 import compress, decoded
 from false_lines import (
     WIDE_LINE_SHIFTS,
     distance_from_original,
@@ -18,6 +19,7 @@ from false_lines import (
 )
 from picture_types import Pixels
 from PIL import Image, ImageFilter
+from repair_lines import repair_lines
 
 SCALE = 4
 SMOOTH_MODEL = "realesrgan-x4plus-anime"
@@ -30,6 +32,7 @@ SMOOTH_MODEL_ADVANTAGE = 1.15
 COLOUR_RANGE_MARGIN = 5
 CORRECTION_ROUNDS = 2
 LINE_ROUNDS = 3
+STORED_ROUNDS = 2
 REAL_LINE_GAIN = 2
 STEP_SIZE = 5
 PERMITTED_LOSS = 8
@@ -243,6 +246,12 @@ def keep_helipad_letters(result: Pixels, original: Pixels) -> Pixels:
     return result
 
 
+def as_stored(result: Pixels) -> Pixels:
+    picture = Image.fromarray(result.clip(0, 255).round().astype(np.uint8))
+    stored = decoded(picture.size, compress(picture))
+    return np.asarray(stored).astype(np.float32)
+
+
 def sharpen(source: str, enlarger: Path) -> Image.Image:
     original = np.asarray(Image.open(source).convert("RGB")).astype(np.float32)
 
@@ -270,6 +279,10 @@ def sharpen(source: str, enlarger: Path) -> Image.Image:
     result = correct(result, original, darkest, brightest)
 
     result = correct_lines(result, original, darkest, brightest)
+    result = repair_lines(result.clip(0, 255), original)
+    for _ in range(STORED_ROUNDS):
+        result = repair_lines(as_stored(result), original)
+
     result = keep_helipad_letters(result, original)
     return Image.fromarray(result.clip(0, 255).round().astype(np.uint8))
 

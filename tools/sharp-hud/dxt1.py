@@ -1,3 +1,4 @@
+import io
 import os
 import struct
 from concurrent.futures import ThreadPoolExecutor
@@ -181,3 +182,7 @@ def dds_file(size: tuple[int, int], blocks: bytes) -> bytes:
     )
 
     return head + pixel_format + struct.pack("<5I", 0x1000, 0, 0, 0, 0) + blocks
+
+
+def decoded(size: tuple[int, int], blocks: bytes) -> Image.Image:
+    return Image.open(io.BytesIO(dds_file(size, blocks))).convert("RGB")

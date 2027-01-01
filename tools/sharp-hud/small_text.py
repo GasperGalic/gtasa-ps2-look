@@ -1,4 +1,6 @@
 import numpy as np
+from detail import at_original_size, damaged_places
+from dxt1 import compress, decoded
 from line_smoothing import smooth_along_lines
 from picture_types import Pixels
 from PIL import Image, ImageDraw, ImageFilter
@@ -60,6 +62,15 @@ def smooth_original(image: Image.Image, scale: int) -> Image.Image:
     return Image.fromarray(result.round().astype(np.uint8))
 
 
+def paste_original(
+    enlarged: Image.Image, original: Image.Image, mask: Image.Image
+) -> None:
+    scale = enlarged.width // original.width
+    blur = ImageFilter.GaussianBlur(LOGO_BORDER_BLUR * scale)
+
+    enlarged.paste(smooth_original(original, scale), mask=mask.filter(blur))
+
+
 def restore_small_logos(
     name: str, enlarged: Image.Image, original: Image.Image
 ) -> None:
@@ -75,8 +86,31 @@ def restore_small_logos(
         inside = (right * scale - 1, bottom * scale - 1)
         canvas.rectangle((left * scale, top * scale, *inside), fill=255)
 
-    blur = ImageFilter.GaussianBlur(LOGO_BORDER_BLUR * scale)
-    enlarged.paste(smooth_original(original, scale), mask=mask.filter(blur))
+    paste_original(enlarged, original, mask)
+
+
+def restore_damaged_detail(
+    enlarged: Image.Image, original: Image.Image, shown: Image.Image
+) -> None:
+    wanted, large = (
+        np.asarray(image.convert("RGB")).astype(np.float32)
+        for image in (original, shown)
+    )
+
+    places = damaged_places(at_original_size(large, wanted), wanted)
+    if not places.any():
+        return
+
+    small_mask = Image.fromarray(places.astype(np.uint8) * 255)
+    mask = small_mask.resize(enlarged.size, Image.Resampling.NEAREST)
+    paste_original(enlarged, original, mask)
+
+
+def restore_compressed_detail(
+    enlarged: Image.Image, original: Image.Image
+) -> None:
+    stored = decoded(enlarged.size, compress(enlarged))
+    restore_damaged_detail(enlarged, original, stored)
 
 
 def restore_small_text(
@@ -90,3 +124,4 @@ def restore_small_text(
         enlarged.paste(enlarge_text(text, scale), position)
 
     restore_small_logos(name, enlarged, original)
+    restore_damaged_detail(enlarged, original, enlarged)

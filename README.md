@@ -102,15 +102,18 @@ The tool enlarges the original images and keeps their shapes and colours. You ne
 2. Get [Real-ESRGAN ncnn-vulkan](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) and extract it. It enlarges the map and needs a graphics card with Vulkan.
 3. Close the game.
 4. Build the files: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<Real-ESRGAN folder>\realesrgan-ncnn-vulkan.exe"`
+5. Examine the files: `python tools/sharp-hud/check_pictures.py "<game folder>" "<game folder>\modloader"`. This takes approximately 2 minutes. The last line must be `Problems: 0`.
 
-`Sharp menus` also has the cards, the race maps, the slot machine and the dance symbols. The build takes approximately 8 minutes. If you have an older `Sharp menus`, delete it before the build. After the next start of the game, `python tools/sharp-hud/check_used_pictures.py "<game folder>"` shows if the game uses all pictures. To remove a part, delete its folder: `Sharp minimap`, `Sharp weapon icons`, `Sharp text`, `Sharp menus`, `Sharp moon`, `Sharp gang tags` or `Sharp plates`.
+`Sharp menus` also has the cards, the race maps, the slot machine and the dance symbols. The build takes approximately 18 minutes. If you have an older `Sharp menus`, delete it before the build. After the next start of the game, `python tools/sharp-hud/check_used_pictures.py "<game folder>"` shows if the game uses all pictures. To remove a part, delete its folder: `Sharp minimap`, `Sharp weapon icons`, `Sharp text`, `Sharp menus`, `Sharp moon`, `Sharp gang tags` or `Sharp plates`.
 
 `Sharp moon` also has the letters of the freeway signs, and `Sharp plates` has the letters of the license plates. Install the plugin `SharpLetters.asi` with them. Without it, the signs and plates show blocks.
 
 ### Optional: sharper Los Santos
-This makes the ground and walls of Los Santos two times larger. The files use 661 MB. The build takes approximately 10 minutes:
+This makes the ground and walls of Los Santos two times larger. The files use 659 MB. The build takes approximately 14 minutes:
 
 `python tools/sharp-hud/sharpen_city.py "<game folder>" LA "<Real-ESRGAN folder>\realesrgan-ncnn-vulkan.exe" "<game folder>\modloader\Sharp Los Santos"`
+
+The command in step 5 also examines these files, and then takes some minutes more.
 
 To go back to the original textures, delete the folder `Sharp Los Santos`.
 
