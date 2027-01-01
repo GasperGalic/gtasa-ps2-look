@@ -33,7 +33,7 @@ Do not measure the frame rate while Real-ESRGAN or a build runs.
 Do these steps before you freeze `development`, because they can need a PR.
 
 1. Read the rules in `CLAUDE*.md`, `.claude/skills/` and `ROADMAP.md`. Remove each rule that is not true or not necessary now. If a check enforces a rule, keep only the text that a worker needs to pass it. If a rule is in two places, keep one. If two rules disagree, ask the user.
-2. Put these changes in one PR. In "What", list each rule that you removed and the reason. If you remove or weaken a check, a merge rule or a decision of the user, use at least `risk: medium`.
+2. Put these changes in one PR. In "What", list each rule that you removed and the reason. If you remove or weaken a rule, use at least `risk: medium`, because the user must agree. If you only remove a duplicate, the risk can be low.
 3. Measure the time of the GitHub checks. This command shows the seconds of the last 20 good runs of a workflow, with the longest run last. Use it for `code-checks.yml` and `plugin-build.yml`:
    ```
    gh api "repos/GasperGalic/gtasa-ps2-look/actions/workflows/code-checks.yml/runs?status=success&event=pull_request&per_page=20" --jq "[.workflow_runs[] | (.updated_at | fromdate) - (.run_started_at | fromdate)] | sort"
