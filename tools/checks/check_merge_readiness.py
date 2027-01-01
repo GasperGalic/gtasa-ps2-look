@@ -3,7 +3,7 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import NamedTuple, TypedDict
 
@@ -13,6 +13,12 @@ LEVELS = ("low", "medium", "high")
 LABEL_PREFIX = "risk: "
 MEDIUM_RISK_PATHS = ("plugin-launcher/", "plugin-1.0/")
 REVIEW_RESULT = re.compile(r"Code review \(\w+\): (\d+) important problems?\.")
+QA_RESULT = re.compile(r"QA: (\d+) problems?\.")
+QA_FILE = re.compile(
+    r"README\.md"
+    r"|plugin-(?:1\.0|launcher)/[^/]+\.(?:asi|ini)"
+    r"|tools/(?:install|sharp-hud)/(?!test_).+\.(?:py|txt)"
+)
 STATUS_NAME = "Review and risk"
 THREADS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $endCursor: String) {
@@ -34,23 +40,52 @@ class Status(NamedTuple):
 
 
 class Review(TypedDict):
-    commit_id: str
+    commit_id: str | None
     author_association: str
     body: str
+
+
+def results_of(
+    reviews: Iterable[Review], form: re.Pattern[str]
+) -> list[tuple[str | None, int]]:
+    return [
+        (review["commit_id"], int(result[1]))
+        for review in reviews
+        if review["author_association"] == "OWNER"
+        and (result := form.match(review["body"]))
+    ]
 
 
 def problems_in_last_review(
     reviews: Iterable[Review], commit: str
 ) -> int | None:
     results = [
-        int(result[1])
-        for review in reviews
-        if review["commit_id"] == commit
-        and review["author_association"] == "OWNER"
-        and (result := REVIEW_RESULT.match(review["body"]))
+        problems
+        for reviewed, problems in results_of(reviews, REVIEW_RESULT)
+        if reviewed == commit
     ]
 
     return results[-1] if results else None
+
+
+def files_for_qa(files: Iterable[str]) -> list[str]:
+    return [name for name in files if QA_FILE.fullmatch(name)]
+
+
+def problems_in_last_qa(
+    reviews: Iterable[Review],
+    files_changed_since: Callable[[str], list[str] | None],
+) -> int | None:
+    results = results_of(reviews, QA_RESULT)
+    if not results:
+        return None
+
+    commit, problems = results[-1]
+    changed = files_changed_since(commit) if commit else None
+    if changed is None or files_for_qa(changed):
+        return None
+
+    return problems
 
 
 def lowest_allowed_level(files: Sequence[str]) -> str:
@@ -64,6 +99,7 @@ def merge_status(
     open_threads: int,
     removed_tests: Sequence[str],
     review_problems: int | None,
+    qa_problems: int | None,
 ) -> Status:
     levels = [
         label.removeprefix(LABEL_PREFIX)
@@ -82,6 +118,12 @@ def merge_status(
 
     if review_problems:
         return Status("pending", f"Problems in the review: {review_problems}")
+
+    if files_for_qa(files) and qa_problems is None:
+        return Status("pending", "The last version needs a QA run.")
+
+    if qa_problems:
+        return Status("pending", f"Problems in the QA run: {qa_problems}")
 
     if not levels:
         return Status("pending", "Waiting for the risk label.")
@@ -108,6 +150,15 @@ def github(*arguments: str) -> str:
 def git(*arguments: str) -> str:
     command = ["git", *arguments]
     return subprocess.check_output(command, text=True, encoding="utf-8")
+
+
+def files_changed_between(old: str, new: str) -> list[str] | None:
+    try:
+        names = git("diff", "--name-only", "--no-renames", old, new)
+    except subprocess.CalledProcessError:
+        return None
+
+    return names.splitlines()
 
 
 def count_open_threads(owner: str, name: str, number: str) -> int:
@@ -160,7 +211,11 @@ def main() -> int:
     open_threads = count_open_threads(owner, name, number)
 
     commit = os.environ["HEAD_COMMIT"]
-    review_problems = problems_in_last_review(read_reviews(pull), commit)
+    reviews = read_reviews(pull)
+    review_problems = problems_in_last_review(reviews, commit)
+    qa_problems = problems_in_last_qa(
+        reviews, lambda tested: files_changed_between(tested, commit)
+    )
 
     base, merged = game_test_lists("HEAD^1"), game_test_lists("HEAD")
     removed = list(removed_parts(base, merged))
@@ -171,6 +226,7 @@ def main() -> int:
         open_threads,
         removed,
         review_problems,
+        qa_problems,
     )
 
     github(
