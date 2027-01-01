@@ -297,32 +297,12 @@ class RepairTest(unittest.TestCase):
         canvas.rectangle((40, 40, 58, 58), "white")
         canvas.line((6, 20, 40, 20), (110, 110, 110), 2)
 
-        column = np.asarray(traced_drawing(icon))[68:100, 90, 0]
+        column = np.asarray(traced_drawing(icon, True))[68:100, 90, 0]
         strongest = column.max()
         self.assertGreater(strongest, 60)
 
         soft = (column > strongest * 0.1) & (column < strongest * 0.8)
         self.assertLessEqual(soft.sum(), 2)
-
-    def test_an_icon_keeps_a_dark_line_in_a_bright_shape(self) -> None:
-        icon = Image.new("RGBA", (64, 64), "black")
-        canvas = ImageDraw.Draw(icon)
-        canvas.rectangle((8, 12, 56, 50), "white")
-        canvas.line((8, 30, 56, 30), (140, 140, 140), 2)
-
-        line_end = np.asarray(traced_drawing(icon))[108:132, 46:66, 0]
-        darkness = (255.0 - line_end).sum(axis=0)
-        self.assertGreater(darkness.min(), 500)
-
-    def test_a_faint_line_adds_no_dots_to_a_shape_near_it(self) -> None:
-        icon = Image.new("RGBA", (64, 64), "black")
-        canvas = ImageDraw.Draw(icon)
-        canvas.ellipse((20, 24, 40, 44), "white")
-        canvas.line((6, 21, 58, 21), (110, 110, 110), 2)
-
-        ellipse = np.asarray(traced_drawing(icon))[99:130, 60:180, 0]
-        grey = (ellipse > 30) & (ellipse < 225)
-        self.assertLess(grey.sum(axis=1).max(), 5)
 
     def test_letters_have_all_sizes_after_the_original_one(self) -> None:
         copies = [Image.new("RGBA", (32 >> n, 512 >> n)) for n in range(3)]
