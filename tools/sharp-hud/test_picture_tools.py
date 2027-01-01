@@ -285,21 +285,23 @@ class PictureToolsTest(unittest.TestCase):
         restore_small_text("grapes", unchanged, original)
         self.assertEqual(unchanged.tobytes(), faithful.tobytes())
 
-    def test_the_title_screen_loses_less_in_its_file(self) -> None:
+    def test_a_menu_picture_loses_less_than_with_the_usual_tool(self) -> None:
         image = noise(64, 64, "RGB")
         path = self.folder / "pictures.txd"
 
-        def file_error(name: str) -> float:
-            texture = sharpen_menu_pictures.opaque_texture(
-                name, image, can_fade=False
-            )
-            path.write_bytes(build_dictionary([texture]))
-            stored = picture(next(textures(path))).convert("RGB")
+        def loss(stored: Image.Image) -> float:
+            result = np.asarray(stored.convert("RGB"), float)
+            return float(((result - np.asarray(image, float)) ** 2).mean())
 
-            difference = np.asarray(stored, float) - np.asarray(image, float)
-            return float((difference**2).mean())
+        texture = sharpen_menu_pictures.opaque_texture(
+            "loadsc1", image, can_fade=False
+        )
+        path.write_bytes(build_dictionary([texture]))
+        in_the_game = picture(next(textures(path)))
 
-        self.assertLess(file_error("title_pc_US"), file_error("loadsc1"))
+        usual = io.BytesIO()
+        image.convert("RGBA").save(usual, "DDS", pixel_format="DXT1")
+        self.assertLess(loss(in_the_game), loss(Image.open(usual)))
 
     def test_the_check_finds_a_picture_that_the_game_does_not_use(self) -> None:
         archive = self.folder / "gta3.img"
