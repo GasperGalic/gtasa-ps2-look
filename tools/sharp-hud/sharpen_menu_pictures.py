@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from card_back import draw_card_back
+from card_back import SIDE, draw_card_back
 from dxt1 import compress
 from picture_sizes import filled_to_blocks, sizes_down_to_one_pixel
 from picture_types import Pixels
@@ -49,6 +49,7 @@ DICTIONARIES = {
 }
 PICTURES_WITH_SMALL_FACES = {"title_pc_EU", "title_pc_US"}
 DRAWN_PICTURES = {"cdback": draw_card_back}
+DRAWN_SIZE = (SIDE, SIDE)
 SCRIPT_PICTURES = "LD_"
 DDS_HEADER = 128
 RGB565_WITH_MIPS = 0x8200
@@ -201,15 +202,17 @@ def opaque_texture(name: str, image: Image.Image, can_fade: bool) -> bytes:
 def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
     originals = {t["name"]: t for t in textures(source)}
     images = {name: picture(t) for name, t in originals.items()}
+    drawn = {
+        f"{name}.colour": DRAWN_PICTURES[name](image)
+        for name, image in images.items()
+        if name in DRAWN_PICTURES and image.size == DRAWN_SIZE
+    }
     to_enlarge = {
         name: image
         for name, image in images.items()
-        if name not in DRAWN_PICTURES
+        if f"{name}.colour" not in drawn
     }
-    results = enlarge_pictures(to_enlarge, enlarger, model)
-
-    for name in images.keys() & DRAWN_PICTURES.keys():
-        results[f"{name}.colour"] = DRAWN_PICTURES[name](images[name])
+    results = enlarge_pictures(to_enlarge, enlarger, model) | drawn
 
     body = []
     for name, image in images.items():

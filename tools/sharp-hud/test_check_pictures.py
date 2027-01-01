@@ -17,9 +17,9 @@ from sharpen_hud_icons import (
     texture_with_copies,
     traced_drawing,
 )
-from sharpen_menu_pictures import opaque_texture
+from sharpen_menu_pictures import opaque_texture, sharpen
 from small_text import restore_small_text
-from txd_read import textures
+from txd_read import picture, textures
 
 SCALE = 4
 OLD_LEVELS = 5
@@ -252,6 +252,30 @@ class RepairTest(unittest.TestCase):
         self.assertLess(card[242:278, 122:150].max(), 60)
         self.assertLess(card[242:278, 362:390].max(), 60)
         self.assertGreater(card[242:278, 170:180].min(), 200)
+
+    def test_a_card_back_with_another_size_is_enlarged(self) -> None:
+        card = Image.new("RGBA", (64, 64), "blue")
+        card_file = build_dictionary([native_texture("cdback", card)])
+
+        def enlarge(
+            images: dict[str, Image.Image], *_: object
+        ) -> dict[str, Image.Image]:
+            return {
+                f"{name}.colour": four_times_larger(image.convert("RGB"))
+                for name, image in images.items()
+            }
+
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder, "LD_CARD.txd")
+            source.write_bytes(card_file)
+
+            with patch("sharpen_menu_pictures.enlarge_pictures", enlarge):
+                source.write_bytes(sharpen(source, Path(), "model"))
+
+            result = picture(next(iter(textures(source))))
+
+        self.assertEqual(result.size, (256, 256))
+        self.assertEqual(result.convert("RGB").getpixel((99, 99)), (0, 0, 255))
 
     def test_an_icon_keeps_its_faint_line(self) -> None:
         icon = Image.new("RGBA", (64, 64), "black")
