@@ -7,8 +7,7 @@
   ],
   "situations": {
     "The loading pictures and the main menu are correct": {
-      "passed_version": "2ab7f58449ebd342",
-      "proof": 140
+      "untested_issue": 150
     },
     "The cards are sharp in a card game": {
       "passed_version": "2ab7f58449ebd342",
