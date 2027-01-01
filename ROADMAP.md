@@ -27,6 +27,20 @@ Test for each version: compare the new recording with the last one and with the 
 | 1.1, 1.2 | A new batch of changes |
 | 1.0.1 | Corrections only |
 
+### Stages
+The stage tells how complete a version is. It does not permit untested parts: each release obeys all the rules above, also an alpha.
+
+| Stage | Tag | Meaning | For |
+|---|---|---|---|
+| Alpha | `v2.0-alpha.1` | Some goals of the version are still open. | Us and players who want to see early work |
+| Beta | `v2.0-beta.1` | All goals are done. We add only corrections. | Players who help to find faults |
+| Release candidate | `v2.0-rc.1` | We know no important fault. It becomes the stable version if nobody finds one. | Players who want to try it first |
+| Stable | `v2.0` | The finished version | All players |
+
+- A version such as 2.0 has a minimum of one beta and one release candidate. Versions such as 1.1 and 1.0.1 can be stable immediately.
+- A version never goes back to an earlier stage. A new feature goes into the next version.
+- In the workflow "Release", select the number and the stage. It selects the last number of the tag, and marks each version before stable as a pre-release. GitHub then continues to show the last stable version as "Latest".
+
 ### Fixed route
 Make one recording of version 1.0 without mods. This is the baseline for all versions.
 
