@@ -109,9 +109,11 @@ The tool enlarges the original images and keeps their shapes and colours. You ne
 `Sharp moon` also has the letters of the freeway signs, and `Sharp plates` has the letters of the license plates. Install the plugin `SharpLetters.asi` with them. Without it, the signs and plates show blocks.
 
 ### Optional: sharper Los Santos
-This makes the ground and walls of Los Santos two times larger. The files use 661 MB. The build takes approximately 10 minutes:
+This makes the ground and walls of Los Santos two times larger. The files use 659 MB. The build takes approximately 14 minutes:
 
 `python tools/sharp-hud/sharpen_city.py "<game folder>" LA "<Real-ESRGAN folder>\realesrgan-ncnn-vulkan.exe" "<game folder>\modloader\Sharp Los Santos"`
+
+The command in step 5 also examines these files, and then takes some minutes more.
 
 To go back to the original textures, delete the folder `Sharp Los Santos`.
 

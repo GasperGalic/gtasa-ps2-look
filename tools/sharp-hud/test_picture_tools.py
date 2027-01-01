@@ -13,14 +13,21 @@ import sharpen_plates
 import sign_letters
 from build_map_tiles import texture_dictionary
 from check_used_pictures import names_in_archive, unused_pictures
-from dxt1 import dds_file
+from detail import at_original_size, detail_agreement
+from dxt1 import dds_file, decoded
 from extract_from_archive import has_weapon_icon
 from false_lines import permitted_contrasts, remove_false_lines
 from join_map import decode
 from picture_types import Pixels
 from PIL import Image, ImageDraw
 from plate_letters import LETTERS, SCALE, drawn
-from sharpen_city import finish_picture, rebuild, with_original_colours
+from sharpen_city import (
+    finish_picture,
+    rebuild,
+    stored_copy,
+    with_original_colours,
+    wrapped,
+)
 from sharpen_hud_icons import (
     build_dictionary,
     native_texture,
@@ -334,6 +341,58 @@ class PictureToolsTest(unittest.TestCase):
 
         one_pixel = decoded_block(data[-8:])
         self.assertLess(np.abs(one_pixel - (128, 128, 0)).max(), 9)
+
+    def test_the_city_tool_keeps_small_text_and_far_colours(self) -> None:
+        small, large = self.folder / "small.png", self.folder / "large.png"
+        sign = Image.new("RGB", (64, 64), "white")
+        canvas = ImageDraw.Draw(sign)
+        canvas.rectangle((0, 0, 63, 40), "red")
+        for left in range(4, 60, 4):
+            canvas.line((left, 24, left, 32), "white")
+
+        sign.save(small)
+        sign.resize((8, 8)).resize((256, 256)).save(large)
+        finish_picture((small, large, self.folder / "sign"))
+        data = (self.folder / "sign").read_bytes()
+        length = struct.unpack_from("<I", data, 5)[0]
+
+        wanted = np.asarray(sign.crop((16, 16, 48, 48))).astype(np.float32)
+        stored = decoded((64, 64), data[9 : 9 + length])
+        found = at_original_size(np.asarray(stored).astype(float), wanted)
+        self.assertGreater(detail_agreement(found, wanted).min(), 0.7)
+
+        far = decoded_block(data[-8:])[0, 0]
+        self.assertLess(np.abs(far - wanted.mean((0, 1))).max(), 15)
+
+    def test_a_tiny_copy_keeps_its_mean_colour(self) -> None:
+        values = np.random.default_rng(1)
+
+        for _ in range(50):
+            pixels = values.integers(0, 256, (2, 2, 3), np.uint8)
+            stored = decoded_block(stored_copy(Image.fromarray(pixels)))
+            found = stored[:2, :2].mean((0, 1))
+            self.assertLess(np.abs(found - pixels.mean((0, 1))).max(), 15)
+
+    def finished_wall(self, wall: Pixels) -> Pixels:
+        small, large = self.folder / "small.png", self.folder / "large.png"
+        original = wrapped(Image.fromarray(wall))
+        original.save(small)
+        original.resize((8, 8)).resize((256, 256)).save(large)
+
+        finish_picture((small, large, self.folder / "wall"))
+        data = (self.folder / "wall").read_bytes()
+        length = struct.unpack_from("<I", data, 5)[0]
+        stored = decoded((64, 64), data[9 : 9 + length])
+        return np.asarray(stored).astype(int)
+
+    def test_the_city_tool_makes_no_seam_where_a_picture_repeats(self) -> None:
+        wall = np.zeros((32, 32, 3), np.uint8)
+        wall[:, :6] = 255
+        wall[::3, 16:] = 200
+
+        edge_inside = self.finished_wall(np.roll(wall, 16, 1))[:, 28:36]
+        edge = np.roll(self.finished_wall(wall), 4, 1)[:, :8]
+        self.assertLess(np.abs(edge_inside - edge).max(), 10)
 
     def test_the_city_tool_keeps_the_colours(self) -> None:
         original = noise(64, 64, "RGB")
