@@ -3,7 +3,7 @@ name: Code checks
 on:
   pull_request:
   push:
-    branches: [develop, main]
+    branches: [develop, master]
 
 permissions:
   contents: read

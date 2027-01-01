@@ -26,10 +26,10 @@ Use the same structure for an issue title, a commit title and a PR title: `type(
 
 ## Branches
 - `develop` has the finished work. It is the default branch, and each PR goes into it with a squash merge.
-- `main` has only released versions. Only the PR of a release goes from `develop` into `main`, with a merge commit. The skill `parallel-work` has the steps, in the section "Release".
+- `master` has only released versions. Only the PR of a release goes from `develop` into `master`, with a merge commit. The skill `parallel-work` has the steps, in the section "Release".
 - Correct a fault of a released version in `develop` too. If `develop` has only corrections since the last release, release 1.0.1. If it has other changes, they go into the same release, with a number such as 1.1.
 - The text of a squash commit has no check after the merge. Use the title of the PR, and read the text before you merge.
-- Do not push directly to `develop` or `main`, and do not delete them.
+- Do not push directly to `develop` or `master`, and do not delete them.
 
 ## Branch name
 Use the same type and domain as the title: `type/domain/short-name`. Example: `feat/graphics/smooth-text-outline`
@@ -109,7 +109,7 @@ Before you merge a PR that changes a plugin or a picture tool, merge the newest 
 11. If the risk is medium or high, keep the PR open until the user approves it.
 12. For each open PR, tell the user if they must look at it, and why.
 
-Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR, for `develop` and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until the last commit has a review without problems, a necessary QA run found no problem, all review comments are resolved and the risk label is there.
+Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR, for `develop` and for `master`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until the last commit has a review without problems, a necessary QA run found no problem, all review comments are resolved and the risk label is there.
 
 | Risk | Meaning |
 |---|---|

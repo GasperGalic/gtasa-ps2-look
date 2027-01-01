@@ -2,7 +2,7 @@ name: Release status
 
 on:
   push:
-    branches: [develop, main]
+    branches: [develop, master]
   issues:
     types: [labeled, unlabeled, closed, reopened, deleted]
 

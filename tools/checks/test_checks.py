@@ -278,7 +278,7 @@ class CheckPullRequestTest(unittest.TestCase):
         self.assertTrue(list(title_problems("Add a menu", "feat/save/menu")))
         self.assertTrue(list(title_problems(title + ".", "feat/save/menu")))
 
-    def test_only_develop_goes_into_main(self) -> None:
+    def test_only_develop_goes_into_master(self) -> None:
         title = "chore(repo): release version 1.1"
 
         self.assertFalse(list(release_problems(title, "develop")))
@@ -290,7 +290,7 @@ class CheckPullRequestTest(unittest.TestCase):
         request = {
             "title": "chore(repo): release version 1.1",
             "body": "## What\nA\n## Why\nB\n## Test\n- C",
-            "base": {"ref": "main", "sha": "1"},
+            "base": {"ref": "master", "sha": "1"},
             "head": {"ref": "develop", "sha": "2"},
         }
 

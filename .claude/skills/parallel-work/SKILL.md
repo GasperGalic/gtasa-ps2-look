@@ -33,9 +33,9 @@ Do not measure the frame rate while Real-ESRGAN or a build runs.
 1. If `develop` is open, write `develop: frozen for <version>` on the board. Read the comments again. If another freeze came before yours, wait.
 2. Run the list `whole-game` last, and record the results. During the freeze, merge only PRs that record test results.
 3. If a test fails, merge also the correction. Test the changed lists again, and then the list `whole-game`.
-4. Open a PR from `develop` into `main` with the title `chore(repo): release version <version>`, for example `1.1` or `1.1 beta 1`. It needs the code review, the QA run and a label of at least `risk: medium`, as each other PR. The status "Ready for release" must be green.
+4. Open a PR from `develop` into `master` with the title `chore(repo): release version <version>`, for example `1.1` or `1.1 beta 1`. It needs the code review, the QA run and a label of at least `risk: medium`, as each other PR. The status "Ready for release" must be green.
 5. When the user approves the PR, merge it with a merge commit, not with a squash merge. Otherwise the next release has conflicts. Keep `develop`.
-6. Wait for the checks on `main`. Then run the workflow "Release" on the branch `main`.
+6. Wait for the checks on `master`. Then run the workflow "Release" on the branch `master`.
 7. When the release exists, or when you stop it, write `develop: open`.
 
 If the last comment of a freeze is older than one day, ask the user if `develop` can open again. If the user agrees, write `develop: open`, also if the freeze is not yours.

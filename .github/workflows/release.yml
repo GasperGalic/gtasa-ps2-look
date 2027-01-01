@@ -22,7 +22,7 @@ concurrency:
 jobs:
   release:
     name: Release only tested parts
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
