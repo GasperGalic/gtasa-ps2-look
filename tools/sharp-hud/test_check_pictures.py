@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import check_pictures
 import numpy as np
@@ -94,6 +94,20 @@ class PictureCheckTest(unittest.TestCase):
         black = new[:one_pixel] + bytes(DXT1_BLOCK) + new[-EMPTY_CHUNK:]
         [problem] = self.problems(black, original)
         self.assertIn("the size 1x1 has a wrong colour", problem)
+
+    def test_only_the_tiniest_sizes_may_differ_a_little_more(self) -> None:
+        for side, number_of_problems in ((2, 0), (4, 1)):
+            first = np.full((side * 2, side * 2, 4), 255, np.float32)
+            small = first[:side, :side] - (20, 20, 20, 0)
+
+            with patch.object(
+                check_pictures,
+                "pictures_of_all_sizes",
+                return_value=iter([first, small]),
+            ):
+                found = list(check_pictures.small_size_problems(MagicMock()))
+
+            self.assertEqual(len(found), number_of_problems)
 
     def test_each_small_size_shows_the_colours_of_the_picture(self) -> None:
         halves = Image.new("RGB", (64, 64), "red")

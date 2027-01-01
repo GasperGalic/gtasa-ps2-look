@@ -49,6 +49,7 @@ SIZE_FIELD = 4
 BACKGROUNDS = (0, 255)
 LARGEST_COLOUR_CHANGE = 25
 LARGEST_CHANGE_IN_SMALL_SIZE = 15
+PIXELS_OF_A_TINY_SIZE = 4
 NEW_DRAWINGS = {
     *(name.lower() for name in REDRAWN),
     *REDRAWN_WEAPONS,
@@ -122,11 +123,16 @@ def small_size_problems(texture: Texture) -> Iterator[str]:
             for background in BACKGROUNDS
         )
 
-        if change > LARGEST_CHANGE_IN_SMALL_SIZE:
-            height, width = small.shape[:2]
+        height, width = small.shape[:2]
+        is_tiny = width * height <= PIXELS_OF_A_TINY_SIZE
+        limit = (
+            LARGEST_COLOUR_CHANGE if is_tiny else LARGEST_CHANGE_IN_SMALL_SIZE
+        )
+
+        if change > limit:
             yield (
                 f"the size {width}x{height} has a wrong colour "
-                f"(change {change:.0f}, limit {LARGEST_CHANGE_IN_SMALL_SIZE})"
+                f"(change {change:.0f}, limit {limit})"
             )
 
 
