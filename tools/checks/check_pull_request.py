@@ -6,12 +6,18 @@ import subprocess
 import sys
 from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import Any
 
 TYPES = "feat|fix|docs|refactor|test|chore"
 DOMAINS = "save|memory|graphics|tools|docs|repo"
 TITLE = re.compile(rf"({TYPES})\(({DOMAINS})\): \S.*[^.\s]")
+RELEASE_TITLE = re.compile(
+    r"chore\(repo\): release version \d+\.\d+(\.\d+)?( (alpha|beta|rc) \d+)?"
+)
 BRANCH = re.compile(rf"({TYPES})/({DOMAINS})/[a-z0-9]+(-[a-z0-9]+)*")
 MAXIMUM_TITLE = 72
+DEVELOPMENT_BRANCH = "development"
+RELEASE_BRANCH = "master"
 PERSON_LINE = re.compile(r"^[\w -]+-by:.*", re.MULTILINE | re.IGNORECASE)
 EMAIL = re.compile(r"[^\s<>,;:]+@[^\s<>,;:]+")
 IDENTITY_EMAIL = re.compile(r"<([^<>]*)>")
@@ -58,6 +64,17 @@ def title_problems(title: str, branch: str) -> Iterator[str]:
         and title_match.groups() != branch_match.groups()[:2]
     ):
         yield "The title and the branch must have the same type and domain."
+
+
+def release_problems(title: str, branch: str) -> Iterator[str]:
+    if branch != DEVELOPMENT_BRANCH:
+        yield (
+            f"Change the base of this PR to {DEVELOPMENT_BRANCH}. "
+            f"Only {DEVELOPMENT_BRANCH} goes into {RELEASE_BRANCH}."
+        )
+
+    if not RELEASE_TITLE.fullmatch(title):
+        yield "The title must be: chore(repo): release version 1.1"
 
 
 def body_problems(body: str) -> Iterator[str]:
@@ -149,6 +166,33 @@ def check_commit_message(path: str) -> int:
     return report(found)
 
 
+def change_problems(
+    title: str, branch: str, body: str, base: str, head: str
+) -> Iterator[str]:
+    messages = commit_details(base, head, "%B")
+    emails = commit_details(base, head, "%ae%n%ce").splitlines()
+
+    yield from title_problems(title, branch)
+    yield from picture_problems(body, changed_files(base, head))
+    yield from attribution_problems([messages])
+    yield from email_problems([*emails, *emails_in(messages)])
+
+
+def request_problems(request: dict[str, Any]) -> Iterator[str]:
+    title, body = request["title"], request["body"] or ""
+    base, head = request["base"], request["head"]
+
+    if base["ref"] == RELEASE_BRANCH:
+        yield from release_problems(title, head["ref"])
+    else:
+        yield from change_problems(
+            title, head["ref"], body, base["sha"], head["sha"]
+        )
+
+    yield from body_problems(body)
+    yield from attribution_problems([title, body])
+
+
 def main() -> int:
     if sys.argv[1:2] == ["--commit-message"]:
         return check_commit_message(sys.argv[2]) or report(
@@ -157,20 +201,8 @@ def main() -> int:
 
     event = Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")
     request = json.loads(event)["pull_request"]
-    title, body = request["title"], request["body"] or ""
-    commits = request["base"]["sha"], request["head"]["sha"]
-    messages = commit_details(*commits, "%B")
-    emails = commit_details(*commits, "%ae%n%ce").splitlines()
 
-    found = [
-        *title_problems(title, request["head"]["ref"]),
-        *body_problems(body),
-        *picture_problems(body, changed_files(*commits)),
-        *attribution_problems([title, body, messages]),
-        *email_problems([*emails, *emails_in(messages)]),
-    ]
-
-    return report(found)
+    return report(list(request_problems(request)))
 
 
 if __name__ == "__main__":

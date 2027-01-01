@@ -24,6 +24,13 @@ Use the same structure for an issue title, a commit title and a PR title: `type(
 - Use the imperative.
 - Examples: `feat(save): open the save menu with F5`, `fix(graphics): make the moon sharp`
 
+## Branches
+- `development` has the finished work. It is the default branch, and each PR goes into it with a squash merge.
+- `master` has only released versions. Only the PR of a release goes from `development` into `master`, with a merge commit. The skill `parallel-work` has the steps, in the section "Release".
+- Correct a fault of a released version in `development` too. If `development` has only corrections since the last release, release 1.0.1. If it has other changes, they go into the same release, with a number such as 1.1.
+- The text of a squash commit has no check after the merge. Use the title of the PR, and read the text before you merge.
+- Do not push directly to `development` or `master`, and do not delete them.
+
 ## Branch name
 Use the same type and domain as the title: `type/domain/short-name`. Example: `feat/graphics/smooth-text-outline`
 
@@ -82,27 +89,27 @@ Nothing that is not tested goes into a release. `game-tests/` has one list of si
 
 The list `whole-game` is only necessary before a release.
 
-Before you merge a PR that changes a plugin or a picture tool, merge the newest `main` into it and wait for the checks. Two PRs that pass alone can make the results of a list old together. If this happens on `main`, record the situations again with step 2 or 3.
+Before you merge a PR that changes a plugin or a picture tool, merge the newest `development` into it and wait for the checks. Two PRs that pass alone can make the results of a list old together. If this happens on `development`, record the situations again with step 2 or 3.
 
 ## Before a commit
 1. Make sure that there are no third-party mod files or secrets. The checks find only the usual file types.
 2. Put one topic in each commit.
 
 ## Review and merge
-1. Make a branch and a PR for each change. Do not push directly to `main`. Open the PR as a draft. The workflows also run on a draft, so push early.
-2. Run the `code-review` skill at the `medium` level on the last commit. Do this again after each push, also after a small correction or a merge of `main`.
+1. Make a branch from `development` and a PR into `development` for each change. Open the PR as a draft. The workflows also run on a draft, so push early.
+2. Run the `code-review` skill at the `medium` level on the last commit. Do this again after each push, also after a small correction or a merge of `development`.
 3. After each review, submit a GitHub review with the result, as shown in "Review result". Do this also when the review finds nothing. The PR then shows each round: review, correction, review.
 4. Tell the user in the chat: the PR link, the problems, and that the PR is ready for them to look at.
 5. Correct the real problems, push, and go back to step 2, until a review of the last commit finds no real problem.
 6. Resolve each review comment after its correction is pushed.
 7. When the review finds no real problem, do the QA run of the skill `qa`. It is necessary if the PR changes a part for the user: a plugin, a tool in `tools/install` or `tools/sharp-hud`, or `README.md`.
 8. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
-9. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. If a check fails, remove the risk label first. Then correct the failure and repeat steps 2 to 8 for the new code. The ruleset "Protect main" blocks a merge if a check fails, a review comment is open, the last commit has no review without problems, or a necessary QA run is missing.
-10. Read in the skill `parallel-work` if `main` is frozen, and which PRs you can then merge. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
+9. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. If a check fails, remove the risk label first. Then correct the failure and repeat steps 2 to 8 for the new code. The rulesets of GitHub block a merge if a check fails, a review comment is open, the last commit has no review without problems, or a necessary QA run is missing.
+10. Read in the skill `parallel-work` if `development` is frozen, and which PRs you can then merge. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it. This step is not for a release PR: it always waits for the user, and `development` stays.
 11. If the risk is medium or high, keep the PR open until the user approves it.
 12. For each open PR, tell the user if they must look at it, and why.
 
-Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until the last commit has a review without problems, a necessary QA run found no problem, all review comments are resolved and the risk label is there.
+Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR, for `development` and for `master`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until the last commit has a review without problems, a necessary QA run found no problem, all review comments are resolved and the risk label is there.
 
 | Risk | Meaning |
 |---|---|
@@ -121,7 +128,7 @@ Submit each review with `gh api repos/{owner}/{repo}/pulls/<number>/reviews --in
 - Do not count a finding that is not a real problem. Write it in the body: `- Not a real problem: the finding, and the reason.`
 
 ## Plugins from GitHub
-1. Merge `main` into the branch.
+1. Merge `development` into the branch.
 2. Push with `git push --no-verify`. The check "Plugins" fails until step 4, because the plugins are old. Use `--no-verify` only here.
 3. Download `built-plugins` from the "Plugin build" run.
 4. Copy only the `.asi` files whose `.cpp` file or included headers changed. For example, `QuickSave`, `RestartMission` and `RoadGuide` share `KeyPress.h`. If `build.bat` changed, copy all of them. The other files come from a different compiler and are not tested.

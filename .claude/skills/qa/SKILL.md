@@ -39,4 +39,4 @@ QA: 1 problem.
 - If you find a problem, correct it, push, and do the code review again. Then repeat the QA steps that the correction can change, and submit a new result.
 - A problem that is older than the PR does not count. Open an issue for it, and name it in the result.
 - If a problem can come back, add a situation to the list in `game-tests/` or a test.
-- The result stays valid until a part for the user changes. After a merge of `main` that changes such a part, do a short run for the parts that changed.
+- The result stays valid until a part for the user changes. After a merge of `development` that changes such a part, do a short run for the parts that changed.
