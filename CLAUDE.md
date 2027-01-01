@@ -20,6 +20,7 @@ What the user has decided:
 - Before each issue, branch, commit or PR, use `.claude/skills/commit-and-pr`. Do not add Claude attribution.
 - Before you start the game, merge a PR or make a release, use `.claude/skills/parallel-work`. Another worker can use the game, or `main` can be frozen for a release.
 - Run the `code-review` skill after each push to a PR, also after a small correction, and submit each result on the PR. Do not merge a commit without a clean review.
+- After a clean review, use the skill `qa` if the PR changes a part for the user: a plugin, an install or picture tool, or `README.md`. Use the result as a player does, and try to break it.
 - Each graphical change shows before and after pictures in its PR, in the section `## Before and after`. Look at them near and far, and judge the result yourself. If you are not sure, ask the user. The skill `commit-and-pr` has the steps, and a check finds a missing section.
 - Code obeys the Google style guide of its language (Python, C++, Shell). Run `python tools/checks/verify.py` before you finish. Add `--build` if a plugin changed. The tools are in `.venv`: `pip install -r tools/checks/requirements.txt`.
 - Put a blank line between the steps of a function, for example read, calculate and write. Do not write compact blocks of code. If a step is not clear, make it a function with a clear name. The code review checks this.
@@ -34,7 +35,7 @@ What the user has decided:
 | `Documents\GTA San Andreas User Files` | The user's launcher saves. **Never change them.** |
 
 In this repository:
-- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder, SharpLetters, CleanLeaves, NightColours, SoundWaitFix). Game addresses are only in `plugin-1.0/game/`.
+- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder, SharpLetters, CleanLeaves, NightColours, SoundWaitFix). `trial/` has FusionFixStart, which is only for tests with Renewed120: the installer and the release do not take it. Game addresses are only in `plugin-1.0/game/`.
 - `plugin-launcher/`: ClassicWide, for the launcher version only
 - `tools/sharp-hud/`: makes the sharp minimap, icons, text, moon, gang tags, menu and loading pictures from the game's own files
 - `game-tests/`: the situations to test in the game and their results. A release needs all of them.

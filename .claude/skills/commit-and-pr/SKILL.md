@@ -95,13 +95,14 @@ Before you merge a PR that changes a plugin or a picture tool, merge the newest 
 4. Tell the user in the chat: the PR link, the problems, and that the PR is ready for them to look at.
 5. Correct the real problems, push, and go back to step 2, until a review of the last commit finds no real problem.
 6. Resolve each review comment after its correction is pushed.
-7. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
-8. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. If a check fails, remove the risk label first. Then correct the failure and repeat steps 2 to 7 for the new code. The ruleset "Protect main" blocks a merge if a check fails, a review comment is open, or the last commit has no review without problems.
-9. Read in the skill `parallel-work` if `main` is frozen, and which PRs you can then merge. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
-10. If the risk is medium or high, keep the PR open until the user approves it.
-11. For each open PR, tell the user if they must look at it, and why.
+7. When the review finds no real problem, do the QA run of the skill `qa`. It is necessary if the PR changes a part for the user: a plugin, a tool in `tools/install` or `tools/sharp-hud`, or `README.md`.
+8. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
+9. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. If a check fails, remove the risk label first. Then correct the failure and repeat steps 2 to 8 for the new code. The ruleset "Protect main" blocks a merge if a check fails, a review comment is open, the last commit has no review without problems, or a necessary QA run is missing.
+10. Read in the skill `parallel-work` if `main` is frozen, and which PRs you can then merge. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
+11. If the risk is medium or high, keep the PR open until the user approves it.
+12. For each open PR, tell the user if they must look at it, and why.
 
-Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until the last commit has a review without problems, all review comments are resolved and the risk label is there.
+Before a push, a git hook runs `python tools/checks/verify.py`. The workflow runs the same command on Linux and Windows, for each PR and for `main`. It also tests the plugin logic for memory faults. "Plugin build" keeps the built plugins as the artifact `built-plugins`. If you have no Visual Studio, see "Plugins from GitHub". A second hook rejects Claude attribution in a commit message. The status "Review and risk" waits until the last commit has a review without problems, a necessary QA run found no problem, all review comments are resolved and the risk label is there.
 
 | Risk | Meaning |
 |---|---|
