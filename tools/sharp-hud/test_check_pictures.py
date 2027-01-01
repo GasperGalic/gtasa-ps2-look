@@ -1,6 +1,8 @@
+import io
 import struct
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -305,6 +307,24 @@ class RepairTest(unittest.TestCase):
 
         single = native_texture("roadsignfont", copies[0])
         self.assertEqual(single[LEVEL_FIELD], 10)
+
+
+class CommandTest(unittest.TestCase):
+    def output(self, *arguments: str) -> str:
+        text = io.StringIO()
+        command = ["check_pictures.py", *arguments]
+
+        with patch("sys.argv", command), redirect_stdout(text):
+            self.assertEqual(check_pictures.main(), 1)
+
+        return text.getvalue()
+
+    def test_a_wrong_command_shows_what_to_do(self) -> None:
+        self.assertIn("Use: python", self.output())
+
+    def test_a_wrong_game_folder_gives_a_clear_message(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIn("not the folder", self.output(folder, folder))
 
 
 if __name__ == "__main__":

@@ -53,6 +53,9 @@ NEW_DRAWINGS = {
 }
 DRAWING_WINDOW = 32
 LEAST_DRAWING_AGREEMENT = 0.6
+FOLDERS_IN_COMMAND = 2
+GAME_ARCHIVE = Path("models", "gta3.img")
+USE = 'Use: python check_pictures.py "<game folder>" "<modloader folder>"'
 
 
 class Limits(NamedTuple):
@@ -293,7 +296,15 @@ def problems_in(game: Path, mods: Path) -> Iterator[str]:
 
 
 def main() -> int:
-    game, mods = map(Path, sys.argv[1:3])
+    if len(sys.argv) != FOLDERS_IN_COMMAND + 1:
+        print(USE)
+        return 1
+
+    game, mods = map(Path, sys.argv[1:])
+    if not (game / GAME_ARCHIVE).is_file():
+        print(f"This is not the folder of the game: {game}")
+        return 1
+
     count = 0
 
     for problem in problems_in(game, mods):
