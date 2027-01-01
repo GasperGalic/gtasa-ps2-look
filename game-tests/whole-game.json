@@ -29,7 +29,8 @@
       "proof": 139
     },
     "The sound is correct by ear: radio, speech, weapons and engines": {
-      "untested_issue": 61
+      "passed_version": "a30f94841be257a3",
+      "proof": 61
     },
     "Driving, flying, swimming and the jetpack work as before": {
       "passed_version": "a30f94841be257a3",
