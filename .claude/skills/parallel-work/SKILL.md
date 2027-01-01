@@ -56,4 +56,6 @@ If the last comment of a freeze is older than one day, ask the user if `developm
 - If a package needs a decision, ask the user one time. Continue with the parts that do not need the answer.
 
 ## Report
+If work takes more than 30 minutes, for example a long test in the game, tell the user the state at the start and then approximately each 30 minutes: the completed part, the results, each fault, and the expected end time.
+
 After each package, send the user one short message: the result, the numbers, what is not tested, and the decision that you need.
