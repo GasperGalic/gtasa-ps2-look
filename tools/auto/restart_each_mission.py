@@ -49,6 +49,7 @@ def mission_scripts(game: Game) -> tuple[str, ...]:
 def is_mission_ready(game: Game) -> bool:
     return bool(
         mission_scripts(game)
+        and game.is_screen_visible()
         and game.player()
         and game.is_free()
         and game.has_control()

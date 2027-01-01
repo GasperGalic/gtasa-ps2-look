@@ -28,6 +28,7 @@ PLAYER_STATE = 0xB7CE74
 PLAYER_WANTED, WANTED_STARS = 0xB7CD9C, 0x2C
 MONEY, HEALTH, ENTITY_AREA = 0xB7CE50, 0x540, 0x2F
 MISSION_START_OFFSET, MISSION_START_CODE = 0xF43E, b"\x17\x04\x04"
+SCREEN_DARKNESS = 0xB6FC24
 SCRIPT_LIMIT = 200
 STREET_PLACE = (1529.0, -1668.0, 14.6)
 
@@ -106,6 +107,9 @@ class Game(ProcessMemory):
 
     def is_cutscene_playing(self) -> bool:
         return self.number(CUTSCENE_PLAYING, 1) != 0
+
+    def is_screen_visible(self) -> bool:
+        return self.floats(SCREEN_DARKNESS, 1) == (0.0,)
 
     def is_menu_open(self) -> bool:
         return self.number(MENU_OPEN, 1) != 0

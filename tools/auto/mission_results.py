@@ -32,7 +32,7 @@ def compare_starts(first: Start, second: Start) -> str:
     if second.scripts != first.scripts:
         return f"a different mission started: {' '.join(second.scripts)}"
     if first.has_control and not second.has_control:
-        return "CJ has no control after the restart"
+        return "CJ has no control or the screen stays dark"
 
     distance = horizontal_distance(first, second)
     if distance > MAXIMUM_DISTANCE:
