@@ -13,7 +13,8 @@ import sharpen_plates
 import sign_letters
 from build_map_tiles import texture_dictionary
 from check_used_pictures import names_in_archive, unused_pictures
-from dxt1 import dds_file
+from detail import at_original_size, detail_agreement
+from dxt1 import dds_file, decoded
 from extract_from_archive import has_weapon_icon
 from false_lines import permitted_contrasts, remove_false_lines
 from join_map import decode
@@ -334,6 +335,28 @@ class PictureToolsTest(unittest.TestCase):
 
         one_pixel = decoded_block(data[-8:])
         self.assertLess(np.abs(one_pixel - (128, 128, 0)).max(), 9)
+
+    def test_the_city_tool_keeps_small_text_and_far_colours(self) -> None:
+        small, large = self.folder / "small.png", self.folder / "large.png"
+        sign = Image.new("RGB", (64, 64), "white")
+        canvas = ImageDraw.Draw(sign)
+        canvas.rectangle((0, 0, 63, 40), "red")
+        for left in range(4, 60, 4):
+            canvas.line((left, 24, left, 32), "white")
+
+        sign.save(small)
+        sign.resize((8, 8)).resize((256, 256)).save(large)
+        finish_picture((small, large, self.folder / "sign"))
+        data = (self.folder / "sign").read_bytes()
+        length = struct.unpack_from("<I", data, 5)[0]
+
+        wanted = np.asarray(sign.crop((16, 16, 48, 48))).astype(np.float32)
+        stored = decoded((64, 64), data[9 : 9 + length])
+        found = at_original_size(np.asarray(stored).astype(float), wanted)
+        self.assertGreater(detail_agreement(found, wanted).min(), 0.7)
+
+        far = decoded_block(data[-8:])[0, 0]
+        self.assertLess(np.abs(far - wanted.mean((0, 1))).max(), 15)
 
     def test_the_city_tool_keeps_the_colours(self) -> None:
         original = noise(64, 64, "RGB")

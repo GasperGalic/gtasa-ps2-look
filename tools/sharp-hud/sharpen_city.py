@@ -1,5 +1,4 @@
 import hashlib
-import io
 import struct
 import subprocess
 import sys
@@ -9,10 +8,12 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from picture_sizes import sizes_down_to_one_pixel
+from dxt1 import compress
+from picture_sizes import filled_to_blocks, sizes_down_to_one_pixel
 from picture_types import Pixels, Texture
 from PIL import Image, ImageFilter
 from sharpen_hud_icons import build_dictionary, chunk, original_chunks
+from small_text import restore_compressed_detail
 from txd_read import picture, textures
 
 MODEL = "realesrgan-x4plus"
@@ -28,7 +29,6 @@ DXT1_OPAQUE_WITH_MIPS = 0x8200
 RASTER_FORMAT_MASK = 0x0F00
 OPAQUE_RASTER = 0x0200
 DXT1_BITS = 16
-DDS_HEADER = 128
 TEXTURE_RASTER = 4
 COMPRESSED = 8
 SECTOR = 2048
@@ -154,12 +154,6 @@ def with_original_colours(
     return Image.fromarray(limited.clip(0, 255).astype(np.uint8))
 
 
-def compressed(image: Image.Image) -> bytes:
-    stream = io.BytesIO()
-    image.convert("RGBA").save(stream, "DDS", pixel_format="DXT1")
-    return stream.getvalue()[DDS_HEADER:]
-
-
 def finish_picture(paths: tuple[Path, Path, Path]) -> None:
     original_path, enlarged_path, target = paths
     original = Image.open(original_path)
@@ -175,10 +169,14 @@ def finish_picture(paths: tuple[Path, Path, Path]) -> None:
     width, height = result.width // reduction, result.height // reduction
     result = result.resize((width, height), Image.Resampling.LANCZOS)
 
+    border = (WRAP, WRAP, original.width - WRAP, original.height - WRAP)
+    restore_compressed_detail(result, original.crop(border))
+
     sizes = sizes_down_to_one_pixel(width, height)
     levels = b""
     for size in sizes:
-        pixels = compressed(result.resize(size, Image.Resampling.BOX))
+        copy = result.resize(size, Image.Resampling.BOX)
+        pixels = compress(filled_to_blocks(copy))
         levels += struct.pack("<I", len(pixels)) + pixels
 
     target.write_bytes(struct.pack("<HHB", width, height, len(sizes)) + levels)

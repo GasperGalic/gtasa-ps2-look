@@ -113,6 +113,8 @@ This makes the ground and walls of Los Santos two times larger. The files use 66
 
 `python tools/sharp-hud/sharpen_city.py "<game folder>" LA "<Real-ESRGAN folder>\realesrgan-ncnn-vulkan.exe" "<game folder>\modloader\Sharp Los Santos"`
 
+The command in step 5 also examines these files, and then takes some minutes more.
+
 To go back to the original textures, delete the folder `Sharp Los Santos`.
 
 ## Parked cars of the PS2 game
