@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import check_pictures
 import numpy as np
+from card_back import draw_card_back
 from map_faults import AreaFaults, map_faults
 from picture_types import Pixels
 from PIL import Image, ImageDraw
@@ -237,6 +238,20 @@ class RepairTest(unittest.TestCase):
         middle_of_the_gap = enlarged.getpixel((140, 122))
         assert isinstance(middle_of_the_gap, tuple)
         self.assertLess(middle_of_the_gap[1], 90)
+
+    def test_the_back_of_the_cards_keeps_the_lions_of_the_original(
+        self,
+    ) -> None:
+        empty = Image.new("RGB", (128, 128), "white")
+        original = draw_card_back(empty).reduce(4)
+        canvas = ImageDraw.Draw(original)
+        canvas.rectangle((30, 60, 37, 69), "red")
+        canvas.rectangle((90, 60, 97, 69), "red")
+
+        card = np.asarray(draw_card_back(original))[..., 1]
+        self.assertLess(card[242:278, 122:150].max(), 60)
+        self.assertLess(card[242:278, 362:390].max(), 60)
+        self.assertGreater(card[242:278, 170:180].min(), 200)
 
     def test_an_icon_keeps_its_faint_line(self) -> None:
         icon = Image.new("RGBA", (64, 64), "black")
