@@ -7,9 +7,9 @@ description: Rules for two or more workers at the same time in this project. Use
 A worker is one Claude session, or one person, that works on one package. Each package has an issue.
 
 ## The board
-[Issue 137](https://github.com/GasperGalic/gtasa-ps2-look/issues/137) shows who uses the game and if `main` is frozen. It always stays open, and it is locked, so only collaborators can write there. Write one of these comments there: `game: used for #<issue>`, `game: free`, `main: frozen for <version>`, `main: open`.
+[Issue 137](https://github.com/GasperGalic/gtasa-ps2-look/issues/137) shows who uses the game and if `develop` is frozen. It always stays open, and it is locked, so only collaborators can write there. Write one of these comments there: `game: used for #<issue>`, `game: free`, `develop: frozen for <version>`, `develop: open`.
 
-Read the board immediately before each game start, merge, freeze and release. Write `game: free` or `main: open` only if the valid claim or freeze is yours. If another worker was first, delete your comment.
+Read the board immediately before each game start, merge, freeze and release. Write `game: free` or `develop: open` only if the valid claim or freeze is yours. If another worker was first, delete your comment.
 
 ## The game
 Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.
@@ -27,15 +27,18 @@ Do not measure the frame rate while Real-ESRGAN or a build runs.
 ## Pull requests
 - Keep a maximum of three open PRs. A merge can make the test results of another PR old. The PRs of a release do not count.
 - Before you change a file that another worker also changes, agree with that worker on the parts and on the order of the merges.
-- Before each merge, read the last `main:` comment. If it is `frozen`, merge only the PRs that the section "Release" permits.
+- Before each merge, read the last `develop:` comment. If it is `frozen`, merge only the PRs that the section "Release" permits.
 
 ## Release
-1. If `main` is open, write `main: frozen for <version>` on the board. Read the comments again. If another freeze came before yours, wait.
+1. If `develop` is open, write `develop: frozen for <version>` on the board. Read the comments again. If another freeze came before yours, wait.
 2. Run the list `whole-game` last, and record the results. During the freeze, merge only PRs that record test results.
 3. If a test fails, merge also the correction. Test the changed lists again, and then the list `whole-game`.
-4. When the release exists, or when you stop it, write `main: open`.
+4. Open a PR from `develop` into `main` with the title `chore(repo): release version <version>`, for example `1.1` or `1.1 beta 1`. It needs the code review, the QA run and a label of at least `risk: medium`, as each other PR. The status "Ready for release" must be green.
+5. When the user approves the PR, merge it with a merge commit, not with a squash merge. Otherwise the next release has conflicts. Keep `develop`.
+6. Wait for the checks on `main`. Then run the workflow "Release" on the branch `main`.
+7. When the release exists, or when you stop it, write `develop: open`.
 
-If the last comment of a freeze is older than one day, ask the user if `main` can open again. If the user agrees, write `main: open`, also if the freeze is not yours.
+If the last comment of a freeze is older than one day, ask the user if `develop` can open again. If the user agrees, write `develop: open`, also if the freeze is not yours.
 
 ## When work stops
 - If the same step fails two times, write the facts in the issue and take a different package.

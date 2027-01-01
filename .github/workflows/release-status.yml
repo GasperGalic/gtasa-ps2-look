@@ -2,7 +2,7 @@ name: Release status
 
 on:
   push:
-    branches: [main]
+    branches: [develop, main]
   issues:
     types: [labeled, unlabeled, closed, reopened, deleted]
 
@@ -12,7 +12,7 @@ permissions:
   statuses: write
 
 concurrency:
-  group: release-status
+  group: release-status-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

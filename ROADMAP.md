@@ -14,10 +14,10 @@ Test for each version: compare the new recording with the last one and with the 
 
 ## When a release is ready
 1. The batch is closed. All its issues are done or moved to a later release.
-2. All checks pass on `main`.
-3. `main` is frozen, as the skill `parallel-work` tells. Each situation in `game-tests/` has passed with the version of the release, and no issue has the label `not tested`. The PS2 look and feel stays.
+2. All checks pass on `develop`.
+3. `develop` is frozen, as the skill `parallel-work` tells. Each situation in `game-tests/` has passed with the version of the release, and no issue has the label `not tested`. The PS2 look and feel stays.
 4. If the picture changed, the fixed route is recorded with the same save, time of day and weather as before.
-5. The workflow "Release" makes the release. It stops if a part is not tested. It contains only the plugins for version 1.0, not ClassicWide. Do not make a release or a version tag by hand.
+5. The user approves the PR from `develop` into `main`. Then the workflow "Release" makes the release from `main`. It stops if a part is not tested. It contains only the plugins for version 1.0, not ClassicWide. Do not make a release or a version tag by hand.
 6. The release has a version tag and short change notes. If there is a new recording, it also has the comparison video.
 
 ### Version numbers

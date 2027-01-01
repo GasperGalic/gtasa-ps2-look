@@ -36,6 +36,7 @@ from check_pull_request import (
     email_problems,
     emails_in,
     picture_problems,
+    release_problems,
     title_problems,
 )
 from check_release import REQUIRED_CHECKS, check_problems, release_status
@@ -275,6 +276,14 @@ class CheckPullRequestTest(unittest.TestCase):
         self.assertTrue(list(title_problems(title, "fix/save/quick-save")))
         self.assertTrue(list(title_problems("Add a menu", "feat/save/menu")))
         self.assertTrue(list(title_problems(title + ".", "feat/save/menu")))
+
+    def test_only_develop_goes_into_main(self) -> None:
+        title = "chore(repo): release version 1.1"
+
+        self.assertFalse(list(release_problems(title, "develop")))
+        self.assertFalse(list(release_problems(title + " beta 1", "develop")))
+        self.assertTrue(list(release_problems(title, "chore/repo/release")))
+        self.assertTrue(list(release_problems("Release 1.1", "develop")))
 
     def test_body(self) -> None:
         body = "## What\r\nA\r\n## Why\r\nB\r\n## Test\r\n- C"

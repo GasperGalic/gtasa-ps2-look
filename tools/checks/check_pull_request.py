@@ -10,8 +10,13 @@ from pathlib import Path
 TYPES = "feat|fix|docs|refactor|test|chore"
 DOMAINS = "save|memory|graphics|tools|docs|repo"
 TITLE = re.compile(rf"({TYPES})\(({DOMAINS})\): \S.*[^.\s]")
+RELEASE_TITLE = re.compile(
+    r"chore\(repo\): release version \d+\.\d+(\.\d+)?( (alpha|beta|rc) \d+)?"
+)
 BRANCH = re.compile(rf"({TYPES})/({DOMAINS})/[a-z0-9]+(-[a-z0-9]+)*")
 MAXIMUM_TITLE = 72
+DEVELOPMENT_BRANCH = "develop"
+RELEASE_BRANCH = "main"
 PERSON_LINE = re.compile(r"^[\w -]+-by:.*", re.MULTILINE | re.IGNORECASE)
 EMAIL = re.compile(r"[^\s<>,;:]+@[^\s<>,;:]+")
 IDENTITY_EMAIL = re.compile(r"<([^<>]*)>")
@@ -58,6 +63,17 @@ def title_problems(title: str, branch: str) -> Iterator[str]:
         and title_match.groups() != branch_match.groups()[:2]
     ):
         yield "The title and the branch must have the same type and domain."
+
+
+def release_problems(title: str, branch: str) -> Iterator[str]:
+    if branch != DEVELOPMENT_BRANCH:
+        yield (
+            f"Change the base of this PR to {DEVELOPMENT_BRANCH}. "
+            f"Only {DEVELOPMENT_BRANCH} goes into {RELEASE_BRANCH}."
+        )
+
+    if not RELEASE_TITLE.fullmatch(title):
+        yield "The title must be: chore(repo): release version 1.1"
 
 
 def body_problems(body: str) -> Iterator[str]:
@@ -162,10 +178,17 @@ def main() -> int:
     messages = commit_details(*commits, "%B")
     emails = commit_details(*commits, "%ae%n%ce").splitlines()
 
-    found = [
-        *title_problems(title, request["head"]["ref"]),
+    branch = request["head"]["ref"]
+    if request["base"]["ref"] == RELEASE_BRANCH:
+        found = list(release_problems(title, branch))
+    else:
+        found = [
+            *title_problems(title, branch),
+            *picture_problems(body, changed_files(*commits)),
+        ]
+
+    found += [
         *body_problems(body),
-        *picture_problems(body, changed_files(*commits)),
         *attribution_problems([title, body, messages]),
         *email_problems([*emails, *emails_in(messages)]),
     ]
