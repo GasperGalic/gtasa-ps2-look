@@ -6,10 +6,12 @@
   ],
   "situations": {
     "A tag of each gang is sharp and has the original colours": {
-      "untested_issue": 132
+      "passed_version": "e9e3c23732d213a3",
+      "proof": 140
     },
     "CJ can spray over a tag, and the new tag is correct": {
-      "untested_issue": 132
+      "passed_version": "e9e3c23732d213a3",
+      "proof": 140
     }
   }
 }

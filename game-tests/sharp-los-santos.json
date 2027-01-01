@@ -5,16 +5,16 @@
   ],
   "situations": {
     "The streets and walls in Los Santos have the original colours": {
-      "untested_issue": 132
+      "untested_issue": 150
     },
     "A tour of 16 minutes in Los Santos stays at 30 fps": {
-      "untested_issue": 132
+      "untested_issue": 150
     },
     "The original textures are back after the folder is deleted": {
-      "untested_issue": 132
+      "untested_issue": 150
     },
     "The kerbs at Pershing Square are grey and not black, by day and at night": {
-      "untested_issue": 132
+      "untested_issue": 150
     }
   }
 }

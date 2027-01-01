@@ -6,7 +6,8 @@
   ],
   "situations": {
     "The moon is sharp and has the original shape in three phases": {
-      "untested_issue": 132
+      "passed_version": "b02ee32db9cea479",
+      "proof": 140
     }
   }
 }
