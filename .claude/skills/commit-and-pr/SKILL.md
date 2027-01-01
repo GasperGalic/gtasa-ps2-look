@@ -27,7 +27,8 @@ Use the same structure for an issue title, a commit title and a PR title: `type(
 ## Branches
 - `develop` has the finished work. It is the default branch, and each PR goes into it with a squash merge.
 - `main` has only released versions. Only the PR of a release goes from `develop` into `main`, with a merge commit. The skill `parallel-work` has the steps, in the section "Release".
-- Correct a fault of a released version in `develop` too. Then make a release such as 1.0.1.
+- Correct a fault of a released version in `develop` too. If `develop` has only corrections since the last release, release 1.0.1. If it has other changes, they go into the same release, with a number such as 1.1.
+- The text of a squash commit has no check after the merge. Use the title of the PR, and read the text before you merge.
 - Do not push directly to `develop` or `main`, and do not delete them.
 
 ## Branch name

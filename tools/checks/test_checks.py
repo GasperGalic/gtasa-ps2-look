@@ -37,6 +37,7 @@ from check_pull_request import (
     emails_in,
     picture_problems,
     release_problems,
+    request_problems,
     title_problems,
 )
 from check_release import REQUIRED_CHECKS, check_problems, release_status
@@ -284,6 +285,20 @@ class CheckPullRequestTest(unittest.TestCase):
         self.assertFalse(list(release_problems(title + " beta 1", "develop")))
         self.assertTrue(list(release_problems(title, "chore/repo/release")))
         self.assertTrue(list(release_problems("Release 1.1", "develop")))
+
+    def test_an_old_commit_message_does_not_block_a_release(self) -> None:
+        request = {
+            "title": "chore(repo): release version 1.1",
+            "body": "## What\nA\n## Why\nB\n## Test\n- C",
+            "base": {"ref": "main", "sha": "1"},
+            "head": {"ref": "develop", "sha": "2"},
+        }
+
+        with mock.patch(
+            "check_pull_request.commit_details",
+            return_value="Co-Authored-By: Claude <private@example.com>",
+        ):
+            self.assertFalse(list(request_problems(request)))
 
     def test_body(self) -> None:
         body = "## What\r\nA\r\n## Why\r\nB\r\n## Test\r\n- C"

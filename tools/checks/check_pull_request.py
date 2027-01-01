@@ -6,6 +6,7 @@ import subprocess
 import sys
 from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import Any
 
 TYPES = "feat|fix|docs|refactor|test|chore"
 DOMAINS = "save|memory|graphics|tools|docs|repo"
@@ -165,6 +166,33 @@ def check_commit_message(path: str) -> int:
     return report(found)
 
 
+def change_problems(
+    title: str, branch: str, body: str, base: str, head: str
+) -> Iterator[str]:
+    messages = commit_details(base, head, "%B")
+    emails = commit_details(base, head, "%ae%n%ce").splitlines()
+
+    yield from title_problems(title, branch)
+    yield from picture_problems(body, changed_files(base, head))
+    yield from attribution_problems([messages])
+    yield from email_problems([*emails, *emails_in(messages)])
+
+
+def request_problems(request: dict[str, Any]) -> Iterator[str]:
+    title, body = request["title"], request["body"] or ""
+    base, head = request["base"], request["head"]
+
+    if base["ref"] == RELEASE_BRANCH:
+        yield from release_problems(title, head["ref"])
+    else:
+        yield from change_problems(
+            title, head["ref"], body, base["sha"], head["sha"]
+        )
+
+    yield from body_problems(body)
+    yield from attribution_problems([title, body])
+
+
 def main() -> int:
     if sys.argv[1:2] == ["--commit-message"]:
         return check_commit_message(sys.argv[2]) or report(
@@ -173,27 +201,8 @@ def main() -> int:
 
     event = Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")
     request = json.loads(event)["pull_request"]
-    title, body = request["title"], request["body"] or ""
-    commits = request["base"]["sha"], request["head"]["sha"]
-    messages = commit_details(*commits, "%B")
-    emails = commit_details(*commits, "%ae%n%ce").splitlines()
 
-    branch = request["head"]["ref"]
-    if request["base"]["ref"] == RELEASE_BRANCH:
-        found = list(release_problems(title, branch))
-    else:
-        found = [
-            *title_problems(title, branch),
-            *picture_problems(body, changed_files(*commits)),
-        ]
-
-    found += [
-        *body_problems(body),
-        *attribution_problems([title, body, messages]),
-        *email_problems([*emails, *emails_in(messages)]),
-    ]
-
-    return report(found)
+    return report(list(request_problems(request)))
 
 
 if __name__ == "__main__":
