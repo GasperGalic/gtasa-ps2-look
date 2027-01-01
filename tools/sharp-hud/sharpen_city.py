@@ -1,4 +1,5 @@
 import hashlib
+import io
 import struct
 import subprocess
 import sys
@@ -8,10 +9,10 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from picture_sizes import sizes_down_to_one_pixel
 from picture_types import Pixels, Texture
 from PIL import Image, ImageFilter
 from sharpen_hud_icons import build_dictionary, chunk, original_chunks
-from sharpen_menu_pictures import compressed
 from txd_read import picture, textures
 
 MODEL = "realesrgan-x4plus"
@@ -27,6 +28,7 @@ DXT1_OPAQUE_WITH_MIPS = 0x8200
 RASTER_FORMAT_MASK = 0x0F00
 OPAQUE_RASTER = 0x0200
 DXT1_BITS = 16
+DDS_HEADER = 128
 TEXTURE_RASTER = 4
 COMPRESSED = 8
 SECTOR = 2048
@@ -152,9 +154,10 @@ def with_original_colours(
     return Image.fromarray(limited.clip(0, 255).astype(np.uint8))
 
 
-def sizes_down_to_one_pixel(width: int, height: int) -> list[tuple[int, int]]:
-    steps = max(width, height).bit_length()
-    return [(max(1, width >> n), max(1, height >> n)) for n in range(steps)]
+def compressed(image: Image.Image) -> bytes:
+    stream = io.BytesIO()
+    image.convert("RGBA").save(stream, "DDS", pixel_format="DXT1")
+    return stream.getvalue()[DDS_HEADER:]
 
 
 def finish_picture(paths: tuple[Path, Path, Path]) -> None:
