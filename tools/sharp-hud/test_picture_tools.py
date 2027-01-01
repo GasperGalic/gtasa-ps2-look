@@ -24,6 +24,7 @@ from plate_letters import LETTERS, SCALE, drawn
 from sharpen_city import (
     finish_picture,
     rebuild,
+    stored_copy,
     with_original_colours,
     wrapped,
 )
@@ -362,6 +363,16 @@ class PictureToolsTest(unittest.TestCase):
 
         far = decoded_block(data[-8:])[0, 0]
         self.assertLess(np.abs(far - wanted.mean((0, 1))).max(), 15)
+
+    def test_a_far_copy_with_four_colours_keeps_its_mean_colour(self) -> None:
+        sign = Image.new("RGB", (2, 2), "red")
+        sign.putpixel((1, 0), (0, 255, 255))
+        sign.putpixel((0, 1), (255, 255, 0))
+        sign.putpixel((1, 1), (0, 0, 0))
+
+        found = decoded_block(stored_copy(sign))[:2, :2].mean((0, 1))
+        wanted = np.asarray(sign).mean((0, 1))
+        self.assertLess(np.abs(found - wanted).max(), 13)
 
     def finished_wall(self, wall: Pixels) -> Pixels:
         small, large = self.folder / "small.png", self.folder / "large.png"
