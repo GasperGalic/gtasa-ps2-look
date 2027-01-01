@@ -113,7 +113,7 @@ Results in the installed game, 1 January 2027:
 - At 3840x2160, 3 minutes of driving had 120.0 pictures per second on average. One second was just below 119, the longest pause was 22 ms, and the graphics card had a load of 76 % at most.
 - At 2560x1440, 6 minutes had no second below 119.
 - NightColours works together with Renewed120: the gym is dark at 23:00 and bright at 12:00. F5 to F8 and save and load pass.
-- The Windows compatibility setting `DWM8And16BitMitigation` for `gta_sa.exe` hides the fast rates of the monitor. At 3840x2160, the monitor then runs at 60 Hz and does not show all pictures. In the copy without the setting, it runs at 144 Hz.
+- The Windows compatibility setting `DWM8And16BitMitigation` for `gta_sa.exe` hides the fast rates of the monitor, at 3840x2160 and at 2560x1440. The monitor then does not show all pictures. At 3840x2160, it runs at 60 Hz with the setting, and the copy without the setting runs at 144 Hz. The installed game still has the setting.
 
 Results of 31 December 2026 and 1 January 2027 with Renewed120 1.0.2 at 2560x1440 and 143 Hz:
 - With `EffectTiming=1`, which is the normal setting, the copy crashed in 3 of 3 starts, inside Fusion Fix (`GTASA.FusionFix.asi+0x5C15C`). With FusionFixStart, it started without a crash in 3 of 3 starts, and the change of Renewed120 was back in the running game.
@@ -132,7 +132,7 @@ Results of 31 December 2026 and 1 January 2027 with Renewed120 1.0.2 at 2560x144
 - With the same inputs, these are the same as at 30 fps: run, sprint, jump, swim, motorbike, boat, jetpack, fall damage, the fire rate of a pistol and an SMG, the turn of the lock-on mark, the turn of the camera for each mouse count, and the time until a burning car explodes.
 - Five flights of a plane at each rate do not separate, but they also vary at 30 fps. The time of fires after an explosion varies at both rates: 22 to 35 s at 120 fps, and 20 to 33 s at 30 fps.
 - Plane trails, the sun flare, rain streaks and the light on the edge of the radar look the same. The pause menu, the large map, the radio stations, a shop, a garage and an arrest work. The menu and the map have 60 pictures per second.
-- Not tested: a second mission, climbing out of the water at a wall, the fade of removed objects, the flares of lamps and cars, a session longer than 16 minutes, and play by a person.
+- Not tested: the five situations of `game-tests/mod-settings.json` at 120 fps, a second mission, climbing out of the water at a wall, the fade of removed objects, the flares of lamps and cars, a session longer than 16 minutes, and play by a person.
 - All plugins of the copy load. The log of Renewed120 shows no conflict with another mod.
 
 These facts come from the source code of [Renewed120 1.0.2](https://github.com/rxmii6z/Renewed120):

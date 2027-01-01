@@ -81,7 +81,7 @@ Each goal has a number, and a program measures it. The limits are proposals. Cha
 | 10 | [F6 in each story mission](https://github.com/GasperGalic/gtasa-ps2-look/issues/133), from 11 to 112 | A program starts each mission, lets it fail and presses F6. It finds no fault in three nights. Quick load and autosave come after that. |
 
 - **Order:** First release version 1.0. Then do the haze and 120 fps, because other projects already did most of this work. Then do the score. A release of version 2 does not wait for 120 fps. The check program for the pictures can start at once, but merge it after the release.
-- **120 fps:** The user decided on 1 January 2027 that 30 physics steps per second stay, and that the installed game draws 120 pictures per second. To undo it, remove `Renewed120.asi` and `FusionFixStart.asi`, and set `FPSLimit = 30` in `GTASA.FusionFix.cfg`.
+- **120 fps:** The user decided on 1 January 2027 that 30 physics steps per second stay, and that the installed game draws 120 pictures per second. To undo it, remove `Renewed120.asi` and `FusionFixStart.asi`, and set `FPSLimit = 30` in `GTASA.FusionFix.cfg`. Our releases do not contain Renewed120. Thus the game tests of a release stay at 30 fps, without Renewed120, until version 7.
 - **Blocked:** The exact haze zones, the comparison of the map files and the PS2 pictures need a PS2 disc. We have none. The code of sa_modern has the zones, but we do not copy its code or lines from disc files. The test with 450 m needs no disc. If the score is the only open goal of version 2, the user decides if it moves to a later version.
 - **After the score, the user decides:** Does version 1.0 of the PC game stay the base? Is the short haze on by default?
 

@@ -383,9 +383,9 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
         },
         "slow": {
           "label": "The game is not smooth",
-          "text": "The game must draw 120 pictures per second with Renewed120, and 30 without it. The physics always have 30 steps per second. Both tools below show the physics steps. Close programs that use the graphics card. Then measure.",
-          "where": ["tools/auto/inspect_game.py", "tools/auto/long_run.py"],
-          "run": ["python -m tools.auto.inspect_game <process id> fps", "python -m tools.auto.long_run <process id> <gta_sa.exe>"],
+          "text": "The game must draw 120 pictures per second with Renewed120, and 30 without it. The physics always have 30 steps per second. To measure the pictures, set Telemetry=1 in Renewed120.ini, play, and run picture_rate with the telemetry file. Then set Telemetry=0 again. The two other tools show only the physics steps. Close programs that use the graphics card. Then measure.",
+          "where": ["tools/auto/picture_rate.py", "tools/auto/inspect_game.py", "tools/auto/long_run.py"],
+          "run": ["python -m tools.auto.picture_rate <telemetry file>", "python -m tools.auto.inspect_game <process id> fps", "python -m tools.auto.long_run <process id> <gta_sa.exe>"],
           "test": "Compare the result with the long runs in NOTES.md."
         },
         "check": {
