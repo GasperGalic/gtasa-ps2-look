@@ -39,12 +39,18 @@ def version_problems(
             yield f"Not the committed version: {name}"
 
 
-def installed_only(game_folder: Path, record: dict[str, str]) -> dict[str, str]:
-    return {
-        name: expected
-        for name, expected in record.items()
-        if (game_folder / name).is_file()
-    }
+def trial_problems(
+    plugins: Iterable[Path], record: dict[str, str]
+) -> Iterator[str]:
+    expected_hashes = {name.lower(): record[name] for name in record}
+
+    for plugin in plugins:
+        expected = expected_hashes.get(plugin.name.lower())
+        if expected is None:
+            continue
+
+        if hashlib.sha256(plugin.read_bytes()).hexdigest() != expected:
+            yield f"Not the committed version: {plugin.name}"
 
 
 def main() -> int:
@@ -55,11 +61,11 @@ def main() -> int:
     loaded = {Path(name).name.lower() for name in process.loaded_files()}
     plugins = installed_plugins(game_folder)
     record = json.loads(RECORD.read_text(encoding="utf-8"))
-    trial = installed_only(game_folder, record["trial_plugins"])
 
     problems = [
         *load_problems(plugins, loaded),
-        *version_problems(game_folder, record["plugins"] | trial),
+        *version_problems(game_folder, record["plugins"]),
+        *trial_problems(plugins, record["trial_plugins"]),
     ]
 
     print(f"Installed plugins: {len(plugins)}, problems: {len(problems)}")
