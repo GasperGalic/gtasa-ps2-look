@@ -32,7 +32,7 @@ from tools.auto.start_new_game import MAIN_PAGE
 from tools.shared.game_window import focus, run_steps
 
 LAUNCHER = Path(__file__).with_name("launch_game.ps1")
-START_SECONDS, END_SECONDS, RESTART_SECONDS = 120, 90, 90
+START_SECONDS, END_SECONDS, RESTART_SECONDS = 180, 90, 180
 APPEAR_SECONDS, STABLE_SECONDS = 20, 3
 OFFER_DELAY = 4
 LOAD_DELAY = 5
