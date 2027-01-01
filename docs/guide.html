@@ -337,6 +337,15 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
               "risk": "low",
               "reason": "One picture of each car changes. Delete the folder PS2 car decals to undo it."
             },
+            "haze": {
+              "label": "Short haze",
+              "text": "An option ends the view in Los Santos at 450 m, as in the PS2 game. It is not installed by default. The tool calculates the area from the player's own files.",
+              "where": ["tools/install/short_haze.py"],
+              "run": ["python tools/install/short_haze.py \"<game folder>\""],
+              "test": "Compare the same place, time and weather with and without the folder, on the ground and from an aircraft. Look at the lights in the distance at night.",
+              "risk": "low",
+              "reason": "The tool makes one new folder. Delete the folder PS2 short haze to undo it."
+            },
             "world": {
               "label": "Walls and streets",
               "text": "World textures stay original. A sharper Los Santos is only an optional trial in its own folder.",
