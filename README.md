@@ -137,7 +137,7 @@ In the PC game, two cars have wrong decals, because their pictures lost the tran
 The tool writes corrected copies to `modloader\PS2 car decals`. The original files do not change. To go back, close the game and delete the folder.
 
 ## Short haze of the PS2 game
-In the PS2 game, the view in Los Santos ends at 450 m. In the PC game, it ends at 600 to 800 m in most types of weather. This option brings back the shorter view in Los Santos. It is not installed by default. You need version 1.0 US and Mod Loader.
+In the PS2 game, the view in Los Santos ends at 450 m. In the PC game, it ends at 600 to 800 m in most types of weather. This option brings back the shorter view in Los Santos. Far towers then fade softly into the haze. When you fly higher than 250 m, the view is as long as before, so that you see the city. It is not installed by default. You need version 1.0 US and Mod Loader.
 
 1. Close the game.
 2. Make the folder: `python tools/install/short_haze.py "<game folder>"`

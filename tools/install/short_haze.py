@@ -10,10 +10,12 @@ MAP_FILE, LOADER_FILE = "ps2haze.ipl", "readme.txt"
 
 CITY = "LA"
 CORNERS = slice(2, 8)
+TOP = 5
 
 VIEW_METRES = 450
+HIGHEST_HAZE_METRES = 150
 NO_COLOUR_SET, NO_COLOUR_STRENGTH = 0, 0
-FADE_METRES = 100
+FADE_METRES = 300
 SAME_OBJECT_DISTANCE = 1
 
 
@@ -40,7 +42,8 @@ def corners_of(values: list[str]) -> tuple[float, ...]:
 
 def haze_zone(corners: tuple[float, ...]) -> str:
     values = (
-        *corners,
+        *corners[:TOP],
+        HIGHEST_HAZE_METRES,
         VIEW_METRES,
         NO_COLOUR_SET,
         NO_COLOUR_STRENGTH,
@@ -50,9 +53,15 @@ def haze_zone(corners: tuple[float, ...]) -> str:
     return ", ".join(f"{value:.10g}" for value in values)
 
 
+def read_zones(game: Path) -> str:
+    try:
+        return (game / "data" / "info.zon").read_text(encoding="latin1")
+    except FileNotFoundError as error:
+        raise RefusedError("The file data\\info.zon is missing.") from error
+
+
 def new_files(game: Path) -> dict[str, bytes]:
-    zones = (game / "data" / "info.zon").read_text(encoding="latin1")
-    zone = haze_zone(read_corners(zones))
+    zone = haze_zone(read_corners(read_zones(game)))
 
     return {
         MAP_FILE: f"tcyc\r\n{zone}\r\nend\r\n".encode(),

@@ -39,8 +39,14 @@ class ShortHazeTest(unittest.TestCase):
         values = [float(value) for value in zone.split(",")]
 
         self.assertEqual((section, end), ("tcyc", "end"))
-        self.assertEqual(values[:6], [10.5, -200, -30, 1000, -50, 900])
-        self.assertEqual(values[6:], [450, 0, 0, 100, 1])
+        self.assertEqual(values[:5], [10.5, -200, -30, 1000, -50])
+        self.assertEqual(values[6:], [450, 0, 0, 300, 1])
+
+    def test_the_view_is_clear_when_the_player_flies_high(self) -> None:
+        add_short_haze(self.game)
+
+        zone = (self.result / MAP_FILE).read_text().split("\n")[1]
+        self.assertEqual(float(zone.split(",")[5]), 150)
 
     def test_mod_loader_finds_the_new_map_file(self) -> None:
         add_short_haze(self.game)
@@ -62,6 +68,12 @@ class ShortHazeTest(unittest.TestCase):
                     add_short_haze(self.game)
 
                 self.assertFalse(self.result.exists())
+
+    def test_a_missing_zone_file_gives_a_clear_message(self) -> None:
+        (self.game / "data" / "info.zon").unlink()
+
+        with self.assertRaisesRegex(RefusedError, "info.zon is missing"):
+            add_short_haze(self.game)
 
     def test_another_game_version_stays_unchanged(self) -> None:
         (self.game / GAME).write_bytes(exe_with(VERSION_1_0_US + 1))
