@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from card_back import SIDE, draw_card_back
+from card_back import draw_card_back, is_standard_card_back
 from dxt1 import compress
 from picture_sizes import filled_to_blocks, sizes_down_to_one_pixel
 from picture_types import Pixels
@@ -49,7 +49,6 @@ DICTIONARIES = {
 }
 PICTURES_WITH_SMALL_FACES = {"title_pc_EU", "title_pc_US"}
 DRAWN_PICTURES = {"cdback": draw_card_back}
-DRAWN_SIZE = (SIDE, SIDE)
 SCRIPT_PICTURES = "LD_"
 DDS_HEADER = 128
 RGB565_WITH_MIPS = 0x8200
@@ -205,7 +204,7 @@ def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
     drawn = {
         f"{name}.colour": DRAWN_PICTURES[name](image)
         for name, image in images.items()
-        if name in DRAWN_PICTURES and image.size == DRAWN_SIZE
+        if name in DRAWN_PICTURES and is_standard_card_back(image)
     }
     to_enlarge = {
         name: image

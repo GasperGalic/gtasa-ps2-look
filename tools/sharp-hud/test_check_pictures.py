@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import check_pictures
 import numpy as np
-from card_back import draw_card_back
+from card_back import draw_card_back, is_standard_card_back
 from map_faults import AreaFaults, map_faults
 from picture_types import Pixels
 from PIL import Image, ImageDraw
@@ -17,9 +17,9 @@ from sharpen_hud_icons import (
     texture_with_copies,
     traced_drawing,
 )
-from sharpen_menu_pictures import opaque_texture, sharpen
+from sharpen_menu_pictures import opaque_texture
 from small_text import restore_small_text
-from txd_read import picture, textures
+from txd_read import textures
 
 SCALE = 4
 OLD_LEVELS = 5
@@ -253,29 +253,17 @@ class RepairTest(unittest.TestCase):
         self.assertLess(card[242:278, 362:390].max(), 60)
         self.assertGreater(card[242:278, 170:180].min(), 200)
 
-    def test_a_card_back_with_another_size_is_enlarged(self) -> None:
-        card = Image.new("RGBA", (64, 64), "blue")
-        card_file = build_dictionary([native_texture("cdback", card)])
+    def test_only_the_standard_card_back_is_drawn(self) -> None:
+        card = draw_card_back(Image.new("RGB", (128, 128), "white")).reduce(4)
+        self.assertTrue(is_standard_card_back(card))
 
-        def enlarge(
-            images: dict[str, Image.Image], *_: object
-        ) -> dict[str, Image.Image]:
-            return {
-                f"{name}.colour": four_times_larger(image.convert("RGB"))
-                for name, image in images.items()
-            }
+        red, green, blue = card.split()
+        blue_card = Image.merge("RGB", (blue, green, red))
+        other_design = card.transpose(Image.Transpose.ROTATE_90)
+        larger_card = four_times_larger(card)
 
-        with tempfile.TemporaryDirectory() as folder:
-            source = Path(folder, "LD_CARD.txd")
-            source.write_bytes(card_file)
-
-            with patch("sharpen_menu_pictures.enlarge_pictures", enlarge):
-                source.write_bytes(sharpen(source, Path(), "model"))
-
-            result = picture(next(iter(textures(source))))
-
-        self.assertEqual(result.size, (256, 256))
-        self.assertEqual(result.convert("RGB").getpixel((99, 99)), (0, 0, 255))
+        for other in (blue_card, other_design, larger_card):
+            self.assertFalse(is_standard_card_back(other))
 
     def test_an_icon_keeps_its_faint_line(self) -> None:
         icon = Image.new("RGBA", (64, 64), "black")

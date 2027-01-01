@@ -1,4 +1,5 @@
 import numpy as np
+from detail import at_original_size, damaged_places
 from icon_shapes import curve
 from line_smoothing import gaussian
 from picture_types import Pixels, Points
@@ -50,6 +51,7 @@ TRACE_ROUNDS = 12
 TRACE_BLUR = 6.5
 TRACE_CONTRAST = 15
 TRACE_CORRECTION = 0.6
+LARGEST_MEAN_CHANGE = 15
 
 
 def distances_from_centre() -> tuple[Pixels, Pixels]:
@@ -266,3 +268,14 @@ def draw_card_back(original: Image.Image) -> Image.Image:
     paint_star(card)
 
     return card.reduce(STEPS // SCALE)
+
+
+def is_standard_card_back(original: Image.Image) -> bool:
+    if original.size != (SIDE, SIDE):
+        return False
+
+    colours = np.asarray(original.convert("RGB")).astype(np.float32)
+    drawing = at_original_size(np.asarray(draw_card_back(original)), colours)
+
+    has_same_colours = abs(drawing - colours).mean() < LARGEST_MEAN_CHANGE
+    return bool(has_same_colours and not damaged_places(drawing, colours).any())
