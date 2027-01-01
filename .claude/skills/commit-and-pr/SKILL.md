@@ -105,7 +105,7 @@ Before you merge a PR that changes a plugin or a picture tool, merge the newest 
 7. When the review finds no real problem, do the QA run of the skill `qa`. It is necessary if the PR changes a part for the user: a plugin, a tool in `tools/install` or `tools/sharp-hud`, or `README.md`.
 8. When all problems are corrected and the title and description are final, add one label: `risk: low`, `risk: medium` or `risk: high`. Write a risk comment on the PR, as shown in "Risk comment".
 9. Mark the PR as ready for review. Wait for the workflows: `gh pr checks <number> --watch`. If a check fails, remove the risk label first. Then correct the failure and repeat steps 2 to 8 for the new code. The rulesets of GitHub block a merge if a check fails, a review comment is open, the last commit has no review without problems, or a necessary QA run is missing.
-10. Read in the skill `parallel-work` if `develop` is frozen, and which PRs you can then merge. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it.
+10. Read in the skill `parallel-work` if `develop` is frozen, and which PRs you can then merge. If the risk is low, all problems are corrected and all checks pass, use a squash merge and delete the branch. The user does not have to approve it. This step is not for a release PR: it always waits for the user, and `develop` stays.
 11. If the risk is medium or high, keep the PR open until the user approves it.
 12. For each open PR, tell the user if they must look at it, and why.
 
