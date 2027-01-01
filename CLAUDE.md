@@ -35,12 +35,12 @@ What the user has decided:
 | `Documents\GTA San Andreas User Files` | The user's launcher saves. **Never change them.** |
 
 In this repository:
-- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder, SharpLetters, CleanLeaves, NightColours, SoundWaitFix). `trial/` has FusionFixStart, which is only for tests with Renewed120: the installer and the release do not take it. Game addresses are only in `plugin-1.0/game/`.
+- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder, SharpLetters, CleanLeaves, NightColours, SoundWaitFix). `trial/` has FusionFixStart, which only a game with Renewed120 needs: the installer and the release do not take it. Game addresses are only in `plugin-1.0/game/`.
 - `plugin-launcher/`: ClassicWide, for the launcher version only
 - `tools/sharp-hud/`: makes the sharp minimap, icons, text, moon, gang tags, menu and loading pictures from the game's own files
 - `game-tests/`: the situations to test in the game and their results. A release needs all of them.
 - `tools/checks/`: `verify.py` and its checks. The git hooks and the workflows use them.
-- `tools/install/`: copies our plugins into the game folder and removes them. `parked_cars.py` and `car_decals.py` add the parked cars and car decals of the PS2 game.
+- `tools/install/`: copies our plugins into the game folder and removes them. `parked_cars.py`, `car_decals.py` and `short_haze.py` add the parked cars, car decals and optional short haze of the PS2 game.
 - `tools/auto/`: scripts that drive and measure the running 1.0 game. `tools/launcher/` is for the launcher version. `tools/shared/` is for both.
 - `README.md`: setup and settings for users
 - `docs/guide.html`: interactive decision tree for the user. Update it when a part moves or a new part comes.
@@ -51,6 +51,8 @@ In this repository:
 | Mod | Notes |
 |---|---|
 | Fusion Fix | Uses its own `vorbisFile.dll` as loader. Crashes at startup with `dinput8.dll`. |
+| Renewed120 1.0.2 | 120 pictures per second. `FpsCap=120`, `EffectTiming=1`, `Telemetry=0`. Needs `FPSLimit = 0` in Fusion Fix. |
+| FusionFixStart | Ours, from `trial/`. Without it, Renewed120 crashes Fusion Fix at the start. |
 | SilentPatch | Bug fixes. Cosmetic extras off. |
 | Mod Loader 0.3.10 | Loads `modloader\PS2 colours` |
 | Open Limit Adjuster 2.0.9 | `MemoryAvailable` sets the map cache size |
@@ -74,8 +76,8 @@ In this repository:
 ## Building and running
 - In a new clone, run `git config core.hooksPath .githooks` and set `user.email` to the GitHub noreply address. The hooks find the usual private data, but not all of it, so also look at your changes.
 - Build: run `plugin-1.0\build.bat` from PowerShell or cmd (Visual Studio 2022, x86). A "vswhere.exe" message is harmless. Commit the new `.asi` files and `build-record.json` with the source.
-- Sharp HUD: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<realesrgan-ncnn-vulkan.exe>"` (packages in `requirements.txt`). Shapes that do not enlarge well are drawn as geometry in `icon_shapes.py` and `card_back.py`.
-- After each build, check all pictures: `python tools/sharp-hud/check_pictures.py "<game folder>" "<game folder>\modloader"`
+- Sharp HUD: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<realesrgan-ncnn-vulkan.exe>"` (packages in `requirements.txt`). Shapes that do not enlarge well are drawn in `icon_shapes.py` and `card_back.py`.
+- After each build, run `python tools/sharp-hud/check_pictures.py "<game folder>" "<game folder>\modloader"`
 - Install: `python -m tools.install.plugins install "<game folder>"`. The game must be closed. It keeps the `.ini` files of the user.
 - Our plugins must check the exe (PE timestamp `0x427101CA`) and do nothing on any other version.
 - Run the scripts from the repository folder as modules: `python -m tools.auto.inspect_game <process id> fps`.
@@ -83,6 +85,7 @@ In this repository:
 
 ## Testing rules
 - Change one thing at a time and test in the game before calling it done. Record the results in `game-tests/`.
+- Before a test for `game-tests/`, switch 120 fps off, and switch it on again after it: `NOTES.md`, section "120 fps with Renewed120". Our releases do not contain Renewed120.
 - Check the game isn't already running; the user may be playing. Only close a game you started.
 - The game pauses without focus, so tell the user before long tests.
 - Never force a save during a mission: that save crashes on load, even without mods.
@@ -92,7 +95,7 @@ In this repository:
 - Extra-sunny weather has heat haze, which moves the picture. Use weather 1 for sharpness comparisons.
 
 ## Limits
-- 30 fps stays: parts of the game's physics depend on it.
+- 30 physics steps per second stay, because the handling depends on them. Renewed120 draws 120 pictures per second between them. Without Renewed120, the game must stay at 30 fps.
 - The game is 32-bit: 2 GB of address space, or 4 GB with the large address aware flag.
 - Save files from the launcher version crash 1.0.
 - ScriptFixSA (beta, not installed) can't use saves made with the original scripts. Ask before adding it.

@@ -50,6 +50,7 @@ We have no PS2 disc, so we did not compare the files or the picture ourselves. T
 
 What we know:
 - The haze is shorter in the PS2 game. Its file `SEABED.IPL` has eight more zones (`tcyc` lines) for the view distance than the PC file. One zone is over all of Los Santos and ends the view at 450 m. At Grove Street at 18:00, the PC value is 800 m. The PC game has space for 32 zones and uses 8.
+- A zone for the view distance has two corners, the distance in metres, a colour set with its strength, the length of the fade outside the zone, and a factor for the distance of objects. A zone can only make the view shorter. It does not move the start of the haze, so the haze becomes thicker. `short_haze.py` uses the limits of `LA` in `info.zon`. Only the 450 m come from the PS2 game: we do not know its limits, its fade and its factor. With a zone up to 900 m, the haze hides almost the full city from 300 m above it. Thus our zone ends at 150 m. The fade above a zone is one third of its length at the sides: it ends at 250 m, and 300 m outside the city.
 - `STREAM.INI` of the PS2 game has `pe_bRadiosity` 1, `pe_lightchangerate` 0.0008 and `pe_lightingbasemult` 0.4. The PC file has no glow, 0.0005 and 0.5.
 - SilentPatch already corrects the phases of the moon, the parachute, the double rear wheels of trucks and the blur of rotors.
 - Radio icons in the audio menu: the game draws the stations that are not selected with an opacity of 30 of 255. It switches blending on only if the picture has the mark for transparency (the lowest bit of the flags in the `.txd` file), also when each pixel is opaque. A changed picture must keep this mark, or it cannot fade.
@@ -104,7 +105,16 @@ What we know:
 - `/Brepro` gives identical files for identical source with the same compiler. GitHub has a newer compiler, so the workflow compares hashes in `build-record.json`.
 
 ## 120 fps with Renewed120
-Not installed. We test it only in a copy of the game folder ([issue 131](https://github.com/GasperGalic/gtasa-ps2-look/issues/131)).
+Installed in the game since 1 January 2027 ([issue 131](https://github.com/GasperGalic/gtasa-ps2-look/issues/131)). Most results below come from a copy of the game folder.
+
+To switch it off, close the game, move `Renewed120.asi` and `FusionFixStart.asi` out of the game folder, and set `FPSLimit = 30` in `scripts\GTASA.FusionFix.cfg`. To switch it on, move them back and set `FPSLimit = 0`.
+
+Results in the installed game, 1 January 2027:
+- Four starts with a load of a save: no crash, all 18 plugins load, and Renewed120 finds no conflict.
+- At 3840x2160, 3 minutes of driving had 120.0 pictures per second on average. One second was just below 119, the longest pause was 22 ms, and the graphics card had a load of 76 % at most.
+- At 2560x1440, 6 minutes had no second below 119.
+- NightColours works together with Renewed120: the gym is dark at 23:00 and bright at 12:00. F5 to F8 and save and load pass.
+- The Windows compatibility setting `DWM8And16BitMitigation` for `gta_sa.exe` hides the fast rates of the monitor, at 3840x2160 and at 2560x1440. The monitor then does not show all pictures. At 3840x2160, it runs at 60 Hz with the setting, and the copy without the setting runs at 144 Hz. The installed game still has the setting.
 
 Results of 31 December 2026 and 1 January 2027 with Renewed120 1.0.2 at 2560x1440 and 143 Hz:
 - With `EffectTiming=1`, which is the normal setting, the copy crashed in 3 of 3 starts, inside Fusion Fix (`GTASA.FusionFix.asi+0x5C15C`). With FusionFixStart, it started without a crash in 3 of 3 starts, and the change of Renewed120 was back in the running game.
@@ -123,7 +133,7 @@ Results of 31 December 2026 and 1 January 2027 with Renewed120 1.0.2 at 2560x144
 - With the same inputs, these are the same as at 30 fps: run, sprint, jump, swim, motorbike, boat, jetpack, fall damage, the fire rate of a pistol and an SMG, the turn of the lock-on mark, the turn of the camera for each mouse count, and the time until a burning car explodes.
 - Five flights of a plane at each rate do not separate, but they also vary at 30 fps. The time of fires after an explosion varies at both rates: 22 to 35 s at 120 fps, and 20 to 33 s at 30 fps.
 - Plane trails, the sun flare, rain streaks and the light on the edge of the radar look the same. The pause menu, the large map, the radio stations, a shop, a garage and an arrest work. The menu and the map have 60 pictures per second.
-- Not tested: a second mission, NightColours together with Renewed120, climbing out of the water at a wall, the fade of removed objects, the flares of lamps and cars, a session longer than 16 minutes, and play by a person.
+- Not tested: the five situations of `game-tests/mod-settings.json` at 120 fps, a second mission, climbing out of the water at a wall, the fade of removed objects, the flares of lamps and cars, a session longer than 16 minutes, and play by a person.
 - All plugins of the copy load. The log of Renewed120 shows no conflict with another mod.
 
 These facts come from the source code of [Renewed120 1.0.2](https://github.com/rxmii6z/Renewed120):

@@ -10,7 +10,8 @@
       "untested_issue": 150
     },
     "The frame does not move when the player changes weapons": {
-      "untested_issue": 150
+      "passed_version": "4b3b151b86a2b64d",
+      "proof": 140
     }
   }
 }
