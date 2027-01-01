@@ -34,5 +34,6 @@ jobs:
           name: built-plugins
           path: |
             plugin-1.0/*.asi
+            plugin-1.0/trial/*.asi
             plugin-launcher/*.asi
           if-no-files-found: error

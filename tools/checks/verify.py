@@ -108,7 +108,7 @@ def run(command: list[str]) -> tuple[bool, str]:
 def plugin_contents() -> dict[str, bytes]:
     return {
         path.name: path.read_bytes()
-        for path in (ROOT / "plugin-1.0").glob("*.asi")
+        for path in (ROOT / "plugin-1.0").rglob("*.asi")
     }
 
 
