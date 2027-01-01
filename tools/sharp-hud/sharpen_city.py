@@ -160,17 +160,15 @@ def finish_picture(paths: tuple[Path, Path, Path]) -> None:
     enlarged = Image.open(enlarged_path).convert("RGB")
     result = with_original_colours(enlarged, original)
 
-    edge = WRAP * MODEL_SCALE
+    size = (original.width * FINAL_SCALE, original.height * FINAL_SCALE)
+    result = result.resize(size, Image.Resampling.LANCZOS)
+    restore_compressed_detail(result, original)
+
+    edge = WRAP * FINAL_SCALE
     result = result.crop(
         (edge, edge, result.width - edge, result.height - edge)
     )
-
-    reduction = MODEL_SCALE // FINAL_SCALE
-    width, height = result.width // reduction, result.height // reduction
-    result = result.resize((width, height), Image.Resampling.LANCZOS)
-
-    border = (WRAP, WRAP, original.width - WRAP, original.height - WRAP)
-    restore_compressed_detail(result, original.crop(border))
+    width, height = result.size
 
     sizes = sizes_down_to_one_pixel(width, height)
     levels = b""

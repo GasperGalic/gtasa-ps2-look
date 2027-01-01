@@ -21,7 +21,12 @@ from join_map import decode
 from picture_types import Pixels
 from PIL import Image, ImageDraw
 from plate_letters import LETTERS, SCALE, drawn
-from sharpen_city import finish_picture, rebuild, with_original_colours
+from sharpen_city import (
+    finish_picture,
+    rebuild,
+    with_original_colours,
+    wrapped,
+)
 from sharpen_hud_icons import (
     build_dictionary,
     native_texture,
@@ -357,6 +362,27 @@ class PictureToolsTest(unittest.TestCase):
 
         far = decoded_block(data[-8:])[0, 0]
         self.assertLess(np.abs(far - wanted.mean((0, 1))).max(), 15)
+
+    def finished_wall(self, wall: Pixels) -> Pixels:
+        small, large = self.folder / "small.png", self.folder / "large.png"
+        original = wrapped(Image.fromarray(wall))
+        original.save(small)
+        original.resize((8, 8)).resize((256, 256)).save(large)
+
+        finish_picture((small, large, self.folder / "wall"))
+        data = (self.folder / "wall").read_bytes()
+        length = struct.unpack_from("<I", data, 5)[0]
+        stored = decoded((64, 64), data[9 : 9 + length])
+        return np.asarray(stored).astype(int)
+
+    def test_the_city_tool_makes_no_seam_where_a_picture_repeats(self) -> None:
+        wall = np.zeros((32, 32, 3), np.uint8)
+        wall[:, :6] = 255
+        wall[::3, 16:] = 200
+
+        edge_inside = self.finished_wall(np.roll(wall, 16, 1))[:, 28:36]
+        edge = np.roll(self.finished_wall(wall), 4, 1)[:, :8]
+        self.assertLess(np.abs(edge_inside - edge).max(), 10)
 
     def test_the_city_tool_keeps_the_colours(self) -> None:
         original = noise(64, 64, "RGB")
