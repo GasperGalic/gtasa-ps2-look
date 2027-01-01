@@ -60,6 +60,14 @@ from game_tests import (
     situations_in,
     version_of,
 )
+from release_version import (
+    Stage,
+    Version,
+    next_version,
+    release_options,
+    version_before,
+    version_from,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -598,6 +606,55 @@ class CheckUntestedTest(unittest.TestCase):
             with self.subTest(text):
                 found = closing_problems(text, {60})
                 self.assertEqual(not list(found), accepted)
+
+
+def versions(*tags: str) -> list[Version]:
+    return [version for tag in tags if (version := version_from(tag))]
+
+
+class ReleaseVersionTest(unittest.TestCase):
+    def test_tag_shows_the_stage(self) -> None:
+        for stage, existing, tag in (
+            (Stage.ALPHA, [], "v2.0-alpha.1"),
+            (Stage.ALPHA, ["v2.0-alpha.9", "v2.0-alpha.10"], "v2.0-alpha.11"),
+            (Stage.BETA, ["v2.0-alpha.2", "v1.0"], "v2.0-beta.1"),
+            (Stage.RC, ["v2.0-beta.1"], "v2.0-rc.1"),
+            (Stage.STABLE, ["v2.0-rc.1"], "v2.0"),
+        ):
+            with self.subTest(tag):
+                found = next_version("2.0", stage, versions(*existing))
+                self.assertEqual(found.tag, tag)
+
+    def test_version_never_goes_back(self) -> None:
+        for text, stage, existing in (
+            ("2.0", Stage.ALPHA, "v2.0-beta.1"),
+            ("2.0", Stage.RC, "v2.0"),
+            ("2.0", Stage.STABLE, "v2.0"),
+            ("2.0.0", Stage.STABLE, "v2.0"),
+        ):
+            with self.subTest(text, stage=stage), self.assertRaises(ValueError):
+                next_version(text, stage, versions(existing))
+
+    def test_number_does_not_contain_the_stage(self) -> None:
+        for text in ("2", "v2.0", "2.0-beta.1", "2.0\n", ""):
+            with self.subTest(text), self.assertRaises(ValueError):
+                next_version(text, Stage.STABLE, [])
+
+    def test_only_a_stable_version_is_for_all_players(self) -> None:
+        for stage in Stage:
+            with self.subTest(stage):
+                version = next_version("2.0", stage, [])
+                options = release_options(version, None)
+                expected = "false" if stage is Stage.STABLE else "true"
+                self.assertEqual(options["prerelease"], expected)
+
+    def test_stable_notes_have_all_changes_since_the_last_stable(self) -> None:
+        existing = versions("v1.0", "v2.0-beta.1", "v2.0-rc.1", "v3.0")
+        for stage, before in ((Stage.RC, "v2.0-rc.1"), (Stage.STABLE, "v1.0")):
+            with self.subTest(stage):
+                version = next_version("2.0", stage, existing)
+                found = version_before(version, existing)
+                self.assertEqual(found and found.tag, before)
 
 
 class GuideTest(unittest.TestCase):
