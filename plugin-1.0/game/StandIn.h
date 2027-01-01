@@ -1,4 +1,5 @@
 #pragma once
+#include "BuildingModels.h"
 #include "DrawStates.h"
 #include "GraphicsStart.h"
 #include "LargeMap.h"
@@ -40,6 +41,11 @@ inline bool PlaceGameCode() {
 
   for (DWORD call : TrackUpdateCalls()) {
     if (!IsInGameMemory(call)) return false;
+  }
+
+  for (DWORD call : BuildingCheckCalls) {
+    if (!IsInGameMemory(call)) return false;
+    PlaceCall(call, BuildingCheckFunction);
   }
 
   PlaceCall(ScriptUpdateCall, SuspendTimer);

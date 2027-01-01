@@ -34,7 +34,7 @@ What the user has decided:
 | `Documents\GTA San Andreas User Files` | The user's launcher saves. **Never change them.** |
 
 In this repository:
-- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder, SharpLetters, CleanLeaves, SoundWaitFix). `trial/` has FusionFixStart, which is only for tests with Renewed120: the installer and the release do not take it. Game addresses are only in `plugin-1.0/game/`.
+- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder, SharpLetters, CleanLeaves, NightColours, SoundWaitFix). `trial/` has FusionFixStart, which is only for tests with Renewed120: the installer and the release do not take it. Game addresses are only in `plugin-1.0/game/`.
 - `plugin-launcher/`: ClassicWide, for the launcher version only
 - `tools/sharp-hud/`: makes the sharp minimap, icons, text, moon, gang tags, menu and loading pictures from the game's own files
 - `game-tests/`: the situations to test in the game and their results. A release needs all of them.
@@ -64,6 +64,7 @@ In this repository:
 | Sharp minimap, Sharp weapon icons, Sharp text, Sharp menus, Sharp moon, Sharp gang tags, Sharp plates | Ours. Seven folders in `modloader`, made by `tools/sharp-hud/build.py`. |
 | SharpLetters | Ours. Lets the freeway signs and the license plates use the larger letters of Sharp moon and Sharp plates. |
 | CleanLeaves | Ours. Removes the blue lines between the leaves of normal trees and pines. Works only with SkyGfx 4.2b. |
+| NightColours | Ours. Gives the gym and some shops their dark colours at night. Has an effect only with SkyGfx. |
 | SoundWaitFix | Ours. Ends the endless wait for the sound when a save loads or a cutscene starts. |
 | Sharp Los Santos | Ours. Optional trial, made by `tools/sharp-hud/sharpen_city.py`. The user can delete it. |
 | PS2 parked cars | Ours. Folder in `modloader`, made by `tools/install/parked_cars.py` from the user's map files and a mod pack. |
