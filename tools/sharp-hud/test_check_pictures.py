@@ -19,7 +19,7 @@ from sharpen_hud_icons import (
 )
 from sharpen_map import as_stored
 from sharpen_menu_pictures import opaque_texture
-from small_text import restore_small_text
+from small_text import restore_compressed_detail, restore_small_text
 from txd_read import textures
 
 SCALE = 4
@@ -249,7 +249,7 @@ class RepairTest(unittest.TestCase):
 
         with patch("small_text.decoded", lambda *_: damaged):
             repaired = enlarged.copy()
-            restore_small_text("race04", repaired, original)
+            restore_compressed_detail(repaired, original)
 
         self.assertNotEqual(repaired.tobytes(), enlarged.tobytes())
 

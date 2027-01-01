@@ -90,22 +90,27 @@ def restore_small_logos(
 
 
 def restore_damaged_detail(
-    enlarged: Image.Image, original: Image.Image
+    enlarged: Image.Image, original: Image.Image, shown: Image.Image
 ) -> None:
     wanted, large = (
         np.asarray(image.convert("RGB")).astype(np.float32)
-        for image in (original, enlarged)
+        for image in (original, shown)
     )
-    stored = np.asarray(decoded(enlarged.size, compress(enlarged)))
 
     places = damaged_places(at_original_size(large, wanted), wanted)
-    places |= damaged_places(at_original_size(stored, wanted), wanted)
     if not places.any():
         return
 
     small_mask = Image.fromarray(places.astype(np.uint8) * 255)
     mask = small_mask.resize(enlarged.size, Image.Resampling.NEAREST)
     paste_original(enlarged, original, mask)
+
+
+def restore_compressed_detail(
+    enlarged: Image.Image, original: Image.Image
+) -> None:
+    stored = decoded(enlarged.size, compress(enlarged))
+    restore_damaged_detail(enlarged, original, stored)
 
 
 def restore_small_text(
@@ -119,4 +124,4 @@ def restore_small_text(
         enlarged.paste(enlarge_text(text, scale), position)
 
     restore_small_logos(name, enlarged, original)
-    restore_damaged_detail(enlarged, original)
+    restore_damaged_detail(enlarged, original, enlarged)

@@ -32,6 +32,7 @@ SMOOTH_MODEL_ADVANTAGE = 1.15
 COLOUR_RANGE_MARGIN = 5
 CORRECTION_ROUNDS = 2
 LINE_ROUNDS = 3
+STORED_ROUNDS = 2
 REAL_LINE_GAIN = 2
 STEP_SIZE = 5
 PERMITTED_LOSS = 8
@@ -279,7 +280,8 @@ def sharpen(source: str, enlarger: Path) -> Image.Image:
 
     result = correct_lines(result, original, darkest, brightest)
     result = repair_lines(result.clip(0, 255), original)
-    result = repair_lines(as_stored(result), original)
+    for _ in range(STORED_ROUNDS):
+        result = repair_lines(as_stored(result), original)
 
     result = keep_helipad_letters(result, original)
     return Image.fromarray(result.clip(0, 255).round().astype(np.uint8))

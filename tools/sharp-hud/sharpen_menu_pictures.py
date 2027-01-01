@@ -16,7 +16,7 @@ from sharpen_hud_icons import (
     chunk,
     native_texture,
 )
-from small_text import restore_small_text
+from small_text import restore_compressed_detail, restore_small_text
 from txd_read import picture, textures
 
 SCALE = 4
@@ -204,6 +204,7 @@ def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
         opacity = results.get(f"{name}.opacity")
 
         if opacity is None:
+            restore_compressed_detail(colour, image)
             can_fade = bool(originals[name]["flags"] & CAN_FADE)
             body.append(opaque_texture(name, colour, can_fade))
         else:
