@@ -1,4 +1,3 @@
-import io
 import struct
 import subprocess
 import sys
@@ -6,7 +5,9 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from card_back import draw_card_back, is_standard_card_back
 from dxt1 import compress
+from picture_sizes import filled_to_blocks, sizes_down_to_one_pixel
 from picture_types import Pixels
 from PIL import Image, ImageFilter
 from sharpen_hud_icons import (
@@ -15,7 +16,7 @@ from sharpen_hud_icons import (
     chunk,
     native_texture,
 )
-from small_text import restore_small_text
+from small_text import restore_compressed_detail, restore_small_text
 from txd_read import picture, textures
 
 SCALE = 4
@@ -46,9 +47,8 @@ DICTIONARIES = {
     "txd/LD_BUM.txd": SMOOTH_MODEL,
 }
 PICTURES_WITH_SMALL_FACES = {"title_pc_EU", "title_pc_US"}
+DRAWN_PICTURES = {"cdback": draw_card_back}
 SCRIPT_PICTURES = "LD_"
-DDS_HEADER = 128
-SMALLEST_SIDE = 4
 RGB565_WITH_MIPS = 0x8200
 RGB1555_WITH_MIPS = 0x8100
 DXT1_BITS = 16
@@ -152,29 +152,15 @@ def limited(image: Image.Image) -> Image.Image:
     )
 
 
-def compressed(image: Image.Image) -> bytes:
-    stream = io.BytesIO()
-    image.convert("RGBA").save(stream, "DDS", pixel_format="DXT1")
-    return stream.getvalue()[DDS_HEADER:]
-
-
-def compressed_picture(name: str, image: Image.Image) -> bytes:
-    if name in PICTURES_WITH_SMALL_FACES:
-        return compress(image)
-
-    return compressed(image)
-
-
 def opaque_texture(name: str, image: Image.Image, can_fade: bool) -> bytes:
     width, height = image.size
-    levels, count = b"", 0
+    sizes = sizes_down_to_one_pixel(width, height)
+    levels = b""
 
-    while min(width >> count, height >> count) >= SMALLEST_SIDE:
-        size = (width >> count, height >> count)
+    for size in sizes:
         copy = image.resize(size, Image.Resampling.BOX)
-        pixels = compressed_picture(name, copy)
+        pixels = compress(filled_to_blocks(copy))
         levels += struct.pack("<I", len(pixels)) + pixels
-        count += 1
 
     header = struct.pack(
         "<II32s32sI4sHHBBBB",
@@ -187,7 +173,7 @@ def opaque_texture(name: str, image: Image.Image, can_fade: bool) -> bytes:
         width,
         height,
         DXT1_BITS,
-        count,
+        len(sizes),
         TEXTURE_RASTER,
         COMPRESSED | CAN_FADE if can_fade else COMPRESSED,
     )
@@ -198,7 +184,17 @@ def opaque_texture(name: str, image: Image.Image, can_fade: bool) -> bytes:
 def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
     originals = {t["name"]: t for t in textures(source)}
     images = {name: picture(t) for name, t in originals.items()}
-    results = enlarge_pictures(images, enlarger, model)
+    drawn = {
+        f"{name}.colour": DRAWN_PICTURES[name](image)
+        for name, image in images.items()
+        if name in DRAWN_PICTURES and is_standard_card_back(image)
+    }
+    to_enlarge = {
+        name: image
+        for name, image in images.items()
+        if f"{name}.colour" not in drawn
+    }
+    results = enlarge_pictures(to_enlarge, enlarger, model) | drawn
 
     body = []
     for name, image in images.items():
@@ -208,6 +204,7 @@ def sharpen(source: Path, enlarger: Path, model: str) -> bytes:
         opacity = results.get(f"{name}.opacity")
 
         if opacity is None:
+            restore_compressed_detail(colour, image)
             can_fade = bool(originals[name]["flags"] & CAN_FADE)
             body.append(opaque_texture(name, colour, can_fade))
         else:

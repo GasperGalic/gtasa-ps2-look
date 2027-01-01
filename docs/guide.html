@@ -264,9 +264,9 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
             "minimap": {
               "label": "Minimap",
               "text": "Two models enlarge the map. Then the tool gives the original colours back.",
-              "where": ["tools/sharp-hud/sharpen_map.py", "tools/sharp-hud/false_lines.py", "tools/sharp-hud/check_map.py", "tools/sharp-hud/compare_map.py"],
+              "where": ["tools/sharp-hud/sharpen_map.py", "tools/sharp-hud/false_lines.py", "tools/sharp-hud/repair_lines.py", "tools/sharp-hud/check_pictures.py", "tools/sharp-hud/check_map.py", "tools/sharp-hud/compare_map.py"],
               "run": ["python tools/sharp-hud/build.py \"<game folder>\" \"<game folder>\\modloader\" \"<realesrgan-ncnn-vulkan.exe>\""],
-              "test": "check_map.py finds false lines, joined buildings and wrong pixels. compare_map.py shows each square next to the original.",
+              "test": "check_pictures.py compares all pictures with the originals. check_map.py shows where the map has false lines, joined buildings and wrong pixels. compare_map.py shows each square next to the original.",
               "risk": "low",
               "reason": "Delete the folder Sharp minimap to undo it."
             },
@@ -290,7 +290,7 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
             "menus": {
               "label": "Menus and start screens",
               "text": "A model enlarges the pictures. The small text on the start screens is made separately, because the model damages it.",
-              "where": ["tools/sharp-hud/sharpen_menu_pictures.py", "tools/sharp-hud/small_text.py"],
+              "where": ["tools/sharp-hud/sharpen_menu_pictures.py", "tools/sharp-hud/card_back.py", "tools/sharp-hud/small_text.py"],
               "test": "Start the game and read the small text on the first screen.",
               "risk": "low",
               "reason": "Delete the folder Sharp menus to undo it."

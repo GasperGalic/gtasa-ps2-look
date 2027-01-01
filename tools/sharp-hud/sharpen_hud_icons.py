@@ -4,11 +4,13 @@ from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
+from detail import at_original_size, damaged_places
 from icon_shapes import border_quarter, north, player, waypoint
 from line_smoothing import LONG_STROKE_REACH, smooth_along_lines
 from outline_tracing import trace
+from picture_sizes import sizes_down_to_one_pixel
 from picture_types import Pixels
-from PIL import Image
+from PIL import Image, ImageFilter
 from txd_read import chunks, picture, textures
 from weapon_frame import ORIGINAL_ICON_SIZE, with_frame, without_frame
 
@@ -27,6 +29,8 @@ REDRAWN: dict[str, Callable[[], Image.Image]] = {
     "radardisc": lambda: border_quarter(256, 15.75, 14.0),
 }
 TRACE_SCALE = 8
+FAINT_LINE_REACH = 2
+FAINTEST_LINE = 0.25
 EDGE_CONTRAST = 2.5
 KEEP_ORIGINAL = {"skipicon", "siterocket", "siteM16", "radarRingPlane"}
 
@@ -109,7 +113,41 @@ def steepen(layer: Pixels) -> Pixels:
     return np.clip((layer - 0.5) * EDGE_CONTRAST + 0.5, 0, 1)
 
 
-def traced_drawing(image: Image.Image) -> Image.Image:
+def enlarge(layer: Pixels) -> Pixels:
+    size = (layer.shape[1] * TRACE_SCALE, layer.shape[0] * TRACE_SCALE)
+    shape = Image.fromarray(layer.astype(np.float32))
+    return np.asarray(shape.resize(size, Image.Resampling.BICUBIC))
+
+
+def brightest_near(layer: Pixels) -> Pixels:
+    reach = FAINT_LINE_REACH * TRACE_SCALE
+    shape = Image.fromarray((layer.clip(0, 1) * 255).astype(np.uint8))
+
+    wide = shape.filter(ImageFilter.MaxFilter(2 * reach + 1))
+    even = wide.filter(ImageFilter.GaussianBlur(reach))
+    return np.asarray(even).astype(np.float32) / 255
+
+
+def with_lost_lines(traced: Pixels, amount: Pixels) -> Pixels:
+    wanted = amount[..., None] * 255
+    small = at_original_size(traced[..., None] * 255, wanted)
+    places = damaged_places(small, wanted)
+
+    missing = enlarge(np.where(places, amount - small[..., 0] / 255, 0))
+    lost = smooth_along_lines(missing, TRACE_SCALE, LONG_STROKE_REACH)
+    strength = brightest_near(lost)
+
+    shape = steepen(lost / strength.clip(FAINTEST_LINE))
+    is_line = strength > FAINTEST_LINE
+    lines = np.where(is_line, shape * strength, 0)
+
+    result: Pixels = np.maximum(traced, lines)
+    return result
+
+
+def traced_drawing(
+    image: Image.Image, has_lost_line: bool = False
+) -> Image.Image:
     pixels = np.asarray(image).astype(np.float32) / 255
     pixels = np.pad(pixels, ((PADDING,) * 2, (PADDING,) * 2, (0, 0)))
 
@@ -118,18 +156,14 @@ def traced_drawing(image: Image.Image) -> Image.Image:
     fill = brightest[brightest.sum(1).argmax()]
     amount = pixels[..., :3].max(2) / fill.max() * opacity
 
-    size = (pixels.shape[1] * TRACE_SCALE, pixels.shape[0] * TRACE_SCALE)
-
-    def enlarge(layer: Pixels) -> Pixels:
-        shape = Image.fromarray(layer.astype(np.float32))
-        return np.asarray(shape.resize(size, Image.Resampling.BICUBIC))
-
-    inside, visible = (
-        trace(
-            smooth_along_lines(enlarge(layer), TRACE_SCALE, LONG_STROKE_REACH)
-        )
+    smooth_inside, smooth_visible = (
+        smooth_along_lines(enlarge(layer), TRACE_SCALE, LONG_STROKE_REACH)
         for layer in (amount, opacity)
     )
+    inside = trace(smooth_inside)
+    if has_lost_line:
+        inside = with_lost_lines(inside, amount)
+    visible = trace(smooth_visible)
 
     result = (
         np.dstack([inside[..., None] * fill, np.maximum(visible, inside)]) * 255
@@ -141,11 +175,13 @@ def traced_drawing(image: Image.Image) -> Image.Image:
     ).reduce(2)
 
 
-def traced_weapon(image: Image.Image) -> Image.Image:
+def traced_weapon(
+    image: Image.Image, has_lost_line: bool = False
+) -> Image.Image:
     if image.size != ORIGINAL_ICON_SIZE:
-        return traced_drawing(image)
+        return traced_drawing(image, has_lost_line)
 
-    return with_frame(traced_drawing(without_frame(image)))
+    return with_frame(traced_drawing(without_frame(image), has_lost_line))
 
 
 def chunk(kind: int, body: bytes) -> bytes:
@@ -161,31 +197,22 @@ def small_copy(image: Image.Image, size: tuple[int, int]) -> Image.Image:
     return Image.fromarray(pixels)
 
 
-def small_copies(image: Image.Image, most_levels: int) -> list[Image.Image]:
-    width, height = image.size
-    copies: list[Image.Image] = []
-
-    while (
-        min(width >> len(copies), height >> len(copies)) >= 4
-        and len(copies) < most_levels
-    ):
-        size = (width >> len(copies), height >> len(copies))
-        copies.append(small_copy(image, size))
-
-    return copies
+def native_texture(name: str, image: Image.Image) -> bytes:
+    return texture_with_copies(name, [image])
 
 
-def native_texture(
-    name: str, image: Image.Image, most_levels: int = 8
-) -> bytes:
-    return texture_with_copies(name, small_copies(image, most_levels))
+def with_all_sizes(copies: list[Image.Image]) -> list[Image.Image]:
+    last = copies[-1]
+    sizes = sizes_down_to_one_pixel(*last.size)[1:]
+    return copies + [small_copy(last, size) for size in sizes]
 
 
 def texture_with_copies(name: str, copies: list[Image.Image]) -> bytes:
     width, height = copies[0].size
+    all_copies = with_all_sizes(copies)
     levels = b""
 
-    for copy in copies:
+    for copy in all_copies:
         pixels = copy.tobytes("raw", "BGRA")
         levels += struct.pack("<I", len(pixels)) + pixels
 
@@ -200,7 +227,7 @@ def texture_with_copies(name: str, copies: list[Image.Image]) -> bytes:
         width,
         height,
         32,
-        len(copies),
+        len(all_copies),
         4,
         1,
     )

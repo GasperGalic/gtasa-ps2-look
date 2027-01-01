@@ -5,20 +5,16 @@
   ],
   "situations": {
     "The streets and walls in Los Santos have the original colours": {
-      "passed_version": "eb0b4e8d7065f887",
-      "proof": 125
+      "untested_issue": 150
     },
     "A tour of 16 minutes in Los Santos stays at 30 fps": {
-      "passed_version": "eb0b4e8d7065f887",
-      "proof": 125
+      "untested_issue": 150
     },
     "The original textures are back after the folder is deleted": {
-      "passed_version": "eb0b4e8d7065f887",
-      "proof": 125
+      "untested_issue": 150
     },
     "The kerbs at Pershing Square are grey and not black, by day and at night": {
-      "passed_version": "eb0b4e8d7065f887",
-      "proof": 125
+      "untested_issue": 150
     }
   }
 }
