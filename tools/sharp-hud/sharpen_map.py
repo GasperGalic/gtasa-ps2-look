@@ -7,6 +7,7 @@ from itertools import product
 from pathlib import Path
 
 import numpy as np
+from dxt1 import compress, decoded
 from false_lines import (
     WIDE_LINE_SHIFTS,
     distance_from_original,
@@ -244,6 +245,12 @@ def keep_helipad_letters(result: Pixels, original: Pixels) -> Pixels:
     return result
 
 
+def as_stored(result: Pixels) -> Pixels:
+    picture = Image.fromarray(result.clip(0, 255).round().astype(np.uint8))
+    stored = decoded(picture.size, compress(picture))
+    return np.asarray(stored).astype(np.float32)
+
+
 def sharpen(source: str, enlarger: Path) -> Image.Image:
     original = np.asarray(Image.open(source).convert("RGB")).astype(np.float32)
 
@@ -272,6 +279,7 @@ def sharpen(source: str, enlarger: Path) -> Image.Image:
 
     result = correct_lines(result, original, darkest, brightest)
     result = repair_lines(result.clip(0, 255), original)
+    result = repair_lines(as_stored(result), original)
 
     result = keep_helipad_letters(result, original)
     return Image.fromarray(result.clip(0, 255).round().astype(np.uint8))

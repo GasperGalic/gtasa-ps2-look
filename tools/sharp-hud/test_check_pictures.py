@@ -17,6 +17,7 @@ from sharpen_hud_icons import (
     texture_with_copies,
     traced_drawing,
 )
+from sharpen_map import as_stored
 from sharpen_menu_pictures import opaque_texture
 from small_text import restore_small_text
 from txd_read import textures
@@ -238,6 +239,28 @@ class RepairTest(unittest.TestCase):
         middle_of_the_gap = enlarged.getpixel((140, 122))
         assert isinstance(middle_of_the_gap, tuple)
         self.assertLess(middle_of_the_gap[1], 90)
+
+    def test_detail_that_the_compression_damages_is_complete_again(
+        self,
+    ) -> None:
+        original = lettering()
+        enlarged = four_times_larger(original)
+        damaged = Image.new("RGB", enlarged.size, "navy")
+
+        with patch("small_text.decoded", lambda *_: damaged):
+            repaired = enlarged.copy()
+            restore_small_text("race04", repaired, original)
+
+        self.assertNotEqual(repaired.tobytes(), enlarged.tobytes())
+
+    def test_the_last_repair_of_the_map_sees_the_stored_colours(self) -> None:
+        colours = np.zeros((8, 8, 3), np.float32)
+        colours[:, ::3] = (250, 30, 10)
+        colours[:, 1::3] = (10, 200, 90)
+
+        once = as_stored(colours)
+        self.assertGreater(abs(once - colours).max(), 30)
+        self.assertLess(abs(as_stored(once) - once).max(), 9)
 
     def test_the_back_of_the_cards_keeps_the_lions_of_the_original(
         self,

@@ -1,5 +1,6 @@
 import numpy as np
 from detail import at_original_size, damaged_places
+from dxt1 import compress, decoded
 from line_smoothing import smooth_along_lines
 from picture_types import Pixels
 from PIL import Image, ImageDraw, ImageFilter
@@ -95,7 +96,10 @@ def restore_damaged_detail(
         np.asarray(image.convert("RGB")).astype(np.float32)
         for image in (original, enlarged)
     )
+    stored = np.asarray(decoded(enlarged.size, compress(enlarged)))
+
     places = damaged_places(at_original_size(large, wanted), wanted)
+    places |= damaged_places(at_original_size(stored, wanted), wanted)
     if not places.any():
         return
 

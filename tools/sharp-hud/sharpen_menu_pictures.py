@@ -1,4 +1,3 @@
-import io
 import struct
 import subprocess
 import sys
@@ -50,11 +49,9 @@ DICTIONARIES = {
 PICTURES_WITH_SMALL_FACES = {"title_pc_EU", "title_pc_US"}
 DRAWN_PICTURES = {"cdback": draw_card_back}
 SCRIPT_PICTURES = "LD_"
-DDS_HEADER = 128
 RGB565_WITH_MIPS = 0x8200
 RGB1555_WITH_MIPS = 0x8100
 DXT1_BITS = 16
-SMALL_COPY = 32
 TEXTURE_RASTER = 4
 COMPRESSED = 8
 CAN_FADE = 1
@@ -155,20 +152,6 @@ def limited(image: Image.Image) -> Image.Image:
     )
 
 
-def compressed(image: Image.Image) -> bytes:
-    stream = io.BytesIO()
-    image.convert("RGBA").save(stream, "DDS", pixel_format="DXT1")
-    return stream.getvalue()[DDS_HEADER:]
-
-
-def compressed_picture(name: str, image: Image.Image) -> bytes:
-    is_small = max(image.size) <= SMALL_COPY
-    if is_small or name in PICTURES_WITH_SMALL_FACES | DRAWN_PICTURES.keys():
-        return compress(image)
-
-    return compressed(image)
-
-
 def opaque_texture(name: str, image: Image.Image, can_fade: bool) -> bytes:
     width, height = image.size
     sizes = sizes_down_to_one_pixel(width, height)
@@ -176,7 +159,7 @@ def opaque_texture(name: str, image: Image.Image, can_fade: bool) -> bytes:
 
     for size in sizes:
         copy = image.resize(size, Image.Resampling.BOX)
-        pixels = compressed_picture(name, filled_to_blocks(copy))
+        pixels = compress(filled_to_blocks(copy))
         levels += struct.pack("<I", len(pixels)) + pixels
 
     header = struct.pack(
