@@ -1,6 +1,7 @@
 #pragma once
 #include "BuildingModels.h"
 #include "DrawStates.h"
+#include "GraphicsStart.h"
 #include "LargeMap.h"
 #include "Letters.h"
 #include "Minimap.h"
@@ -32,7 +33,7 @@ inline bool PlaceGameCode() {
       MissionLoadCall,        MinimapCall,         SaveFolderNameReference,
       LargeMapIconsCall,      SignTextureFunction, PlateTextureFunction,
       MakeSaveFolderFunction, SaveFolderNameCopy,  RenderEntityFunction,
-      FlushStatesFunction};
+      FlushStatesFunction,    GraphicsStartCall};
 
   for (DWORD place : places) {
     if (!IsInGameMemory(place)) return false;
@@ -48,6 +49,7 @@ inline bool PlaceGameCode() {
   }
 
   PlaceCall(ScriptUpdateCall, SuspendTimer);
+  PlaceCall(GraphicsStartCall, SuspendTimer);
   PlaceCall(TopRightCopyCall, (DWORD)Print);
   PlaceCall(BottomLeftCopyCall, (DWORD)Print);
   PlaceCall(MissionLoadCall, SuspendTimer);

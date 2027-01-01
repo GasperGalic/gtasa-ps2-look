@@ -219,7 +219,7 @@ class CheckPluginsTest(unittest.TestCase):
         build = (
             "for %%t in (ATest) do cl tests\\%%t.cpp\n"
             "for %%f in (One Two) do cl %%f.cpp\n"
-            "tests\\OtherGameTest.exe One Two || exit /b 1"
+            "tests\\OtherGameTest.exe One trial\\Two || exit /b 1"
         )
         plugins, tests = {"One", "Two"}, {"ATest", "OtherGameTest"}
 
@@ -228,7 +228,7 @@ class CheckPluginsTest(unittest.TestCase):
             list(build_list_problems(plugins, {*tests, "BTest"}, build))
         )
 
-        only_built = build.replace("exe One Two", "exe One")
+        only_built = build.replace("One trial\\Two", "One")
         self.assertTrue(list(build_list_problems(plugins, tests, only_built)))
 
     def test_build_record(self) -> None:

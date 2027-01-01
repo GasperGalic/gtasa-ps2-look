@@ -1,5 +1,5 @@
 {
-  "sources": "a600c54e3d1314573566ea96c362d49657b2201d7d007bca926775c5529d1bd8",
+  "sources": "c53e85fe94c12d80b8e5f2559e1baf59c017e4755a84be06ddda43d66727a6eb",
   "plugins": {
     "CleanLeaves.asi": "b02821cd72581732fa9334c6bd72326c83bf85e6286e8588b65d4829cd712539",
     "CollectibleFinder.asi": "26cc7b68a75b107426b8375eebeaaccd884a886a741eda35386c5a41bea605bb",
@@ -11,5 +11,8 @@
     "SharpLetters.asi": "9d41bf901d1284aeb627e626a71638772fcf5817dd43b72145a18604fa17c50b",
     "SmoothTextOutline.asi": "ac8b46178c74c7a95a0e524270fedf0bbdc38292c113753b19d43476f11e3faf",
     "SoundWaitFix.asi": "a8ab0197550e084895b90857658d121d2a62c39ea80916e8b1a2bd1ba7864597"
+  },
+  "trial_plugins": {
+    "FusionFixStart.asi": "6c62abfe66ca328c516da10ebf6362b2a491df8e6d3420a156f9973e31afe627"
   }
 }
