@@ -32,6 +32,12 @@ class GameScript {
     Byte(0);
   }
 
+  void ShowScreen(short milliseconds) {
+    Command(0x016A);
+    Word(milliseconds);
+    Byte(1);
+  }
+
   void Wait(short milliseconds) {
     Command(0x0001);
     Word(milliseconds);
@@ -146,6 +152,7 @@ class GameScript {
 
 struct MissionStart {
   int mission;
+  bool isScreenBlack;
   Position position;
   std::vector<HeldWeapon> weapons;
   int health;
@@ -179,6 +186,7 @@ inline void StartMissionAgain(const MissionStart& start) {
   if (start.addedMoney > 0) script.AddMoney(start.addedMoney);
 
   script.LoadScene(start.position);
+  if (!start.isScreenBlack) script.ShowScreen(fadeTime);
   script.StartMission(start.mission);
 
   script.Run();
