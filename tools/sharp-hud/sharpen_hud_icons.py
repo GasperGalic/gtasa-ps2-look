@@ -30,9 +30,12 @@ REDRAWN: dict[str, Callable[[], Image.Image]] = {
 }
 TRACE_SCALE = 8
 FAINT_LINE_REACH = 2
-FAINTEST_LINE = 0.25
+FAINTEST_LINE = 0.1
+SHORTEST_LINE = 6
 EDGE_CONTRAST = 2.5
 KEEP_ORIGINAL = {"skipicon", "siterocket", "siteM16", "radarRingPlane"}
+
+type Place = tuple[int, int]
 
 
 def smooth(layer: Pixels, strength: float, passes: int) -> Pixels:
@@ -128,6 +131,49 @@ def brightest_near(layer: Pixels) -> Pixels:
     return np.asarray(even).astype(np.float32) / 255
 
 
+def connected_part(places: Pixels, start: Place) -> list[Place]:
+    waiting, part = [start], [start]
+    places[start] = False
+
+    while waiting:
+        row, column = waiting.pop()
+        top, left = max(row - 1, 0), max(column - 1, 0)
+        near = np.argwhere(places[top : row + 2, left : column + 2])
+        found = [(top + int(y), left + int(x)) for y, x in near]
+
+        places[top : row + 2, left : column + 2] = False
+        waiting.extend(found)
+        part.extend(found)
+
+    return part
+
+
+def only_long_lines(missing: Pixels) -> Pixels:
+    places = missing > FAINTEST_LINE
+    result = np.zeros_like(missing)
+
+    for row, column in np.argwhere(places):
+        if not places[row, column]:
+            continue
+
+        rows, columns = np.array(
+            connected_part(places, (int(row), int(column)))
+        ).T
+        if max(np.ptp(rows), np.ptp(columns)) + 1 >= SHORTEST_LINE:
+            result[rows, columns] = missing[rows, columns]
+
+    return result
+
+
+def sharp_lines(missing: Pixels) -> Pixels:
+    lines = enlarge(only_long_lines(missing))
+    lost = smooth_along_lines(lines, TRACE_SCALE, LONG_STROKE_REACH)
+    strength = brightest_near(lost)
+
+    shape = steepen(lost / strength.clip(FAINTEST_LINE))
+    return shape * strength
+
+
 def with_lost_lines(traced: Pixels, amount: Pixels) -> Pixels:
     wanted = amount[..., None] * 255
     small = at_original_size(traced[..., None] * 255, wanted)
@@ -135,15 +181,10 @@ def with_lost_lines(traced: Pixels, amount: Pixels) -> Pixels:
     if not places.any():
         return traced
 
-    missing = enlarge(np.where(places, amount - small[..., 0] / 255, 0))
-    lost = smooth_along_lines(missing, TRACE_SCALE, LONG_STROKE_REACH)
-    strength = brightest_near(lost)
+    missing = np.where(places, amount - small[..., 0] / 255, 0)
+    with_light_lines = np.maximum(traced, sharp_lines(missing))
 
-    shape = steepen(lost / strength.clip(FAINTEST_LINE))
-    is_line = strength > FAINTEST_LINE
-    lines = np.where(is_line, shape * strength, 0)
-
-    result: Pixels = np.maximum(traced, lines)
+    result: Pixels = np.minimum(with_light_lines, 1 - sharp_lines(-missing))
     return result
 
 
