@@ -36,6 +36,7 @@ START_SECONDS, END_SECONDS, RESTART_SECONDS = 120, 90, 90
 APPEAR_SECONDS, STABLE_SECONDS = 20, 3
 OFFER_DELAY = 4
 LOAD_DELAY = 5
+MARKER_SECONDS = 10
 MAXIMUM_LAUNCHES = 10
 MONEY_BEFORE_LOAD = 123456789
 
@@ -110,13 +111,21 @@ def leave_house(game: Game) -> None:
     game.hold_player(*STREET_PLACE, 3)
 
 
+def stand_at_marker(game: Game) -> None:
+    end = time.monotonic() + MARKER_SECONDS
+
+    while not game.mission_flag() and time.monotonic() < end:
+        game.place(game.player(), *MISSION_PLACE)
+        time.sleep(0.003)
+
+
 def start_at_marker(game: Game, mission: int) -> Start | None:
     leave_house(game)
     original = game.change_next_mission(mission)
 
     try:
         focus()
-        game.hold_player(*MISSION_PLACE, 1.5)
+        stand_at_marker(game)
         return wait_for_start(game, START_SECONDS)
     finally:
         game.change_next_mission(original)
