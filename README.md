@@ -12,7 +12,7 @@ Open `docs/guide.html` in a browser to find the correct folder, command and test
 | `plugin-1.0/` | Plugins for version 1.0 US |
 | `plugin-launcher/` | ClassicWide, for the Rockstar launcher version only |
 | `tools/sharp-hud/` | Makes a sharp minimap, icons, text, menus, cards, race maps, moon and gang tags from your own game files |
-| `tools/install/` | Copies our plugins into the game folder and removes them. Adds the missing parked cars and car decals of the PS2 game. |
+| `tools/install/` | Copies our plugins into the game folder and removes them. Adds the missing parked cars, car decals and short haze of the PS2 game. |
 | `tools/auto/` | Controls and measures version 1.0 during tests |
 | `tools/launcher/` | Tools for the launcher version |
 | `tools/shared/` | Parts that the tools of both versions use |
@@ -135,6 +135,14 @@ In the PC game, two cars have wrong decals, because their pictures lost the tran
 4. For the two cars: `python tools/install/car_decals.py "<game folder>" "<bloodra.txd of the mod>"`. For the Sandking only: `python tools/install/car_decals.py "<game folder>"`
 
 The tool writes corrected copies to `modloader\PS2 car decals`. The original files do not change. To go back, close the game and delete the folder.
+
+## Short haze of the PS2 game
+In the PS2 game, the view in Los Santos ends at 450 m. In the PC game, it ends at 600 to 800 m in most types of weather. This option brings back the shorter view in Los Santos. Far towers then fade softly into the haze. When you fly higher than 250 m, the view is as long as before, so that you see the city. It is not installed by default. You need version 1.0 US and Mod Loader.
+
+1. Close the game.
+2. Make the folder: `python tools/install/short_haze.py "<game folder>"`
+
+The tool makes only the folder `modloader\PS2 short haze`. It calculates the area from your own file `data\info.zon`. To go back to the longer view, close the game and delete the folder.
 
 ## Sharper picture: 4K on a 1440p monitor
 The game can draw at 3840x2160, and the graphics card then makes the picture smaller for the monitor. Leaves, fences and wires flicker less, and the original textures do not change. Use it together with the 8x anti-aliasing of the game.

@@ -16,6 +16,7 @@ RELEASED_TOOLS = (
     "tools/sharp-hud/*.py",
     "tools/install/parked_cars.py",
     "tools/install/car_decals.py",
+    "tools/install/short_haze.py",
 )
 DEVELOPMENT_TOOLS = {
     "tools/sharp-hud/check_map.py",
