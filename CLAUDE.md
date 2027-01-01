@@ -34,7 +34,7 @@ What the user has decided:
 | `Documents\GTA San Andreas User Files` | The user's launcher saves. **Never change them.** |
 
 In this repository:
-- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder, SharpLetters, CleanLeaves, NightColours, SoundWaitFix). `trial/` has FusionFixStart, which is only for tests with Renewed120: the installer and the release do not take it. Game addresses are only in `plugin-1.0/game/`.
+- `plugin-1.0/`: our plugins for 1.0 (SeparateSaves, QuickSave, SmoothTextOutline, RestartMission, RoadGuide, CollectibleFinder, SharpLetters, CleanLeaves, NightColours, SoundWaitFix). `trial/` has FusionFixStart, which only a game with Renewed120 needs: the installer and the release do not take it. Game addresses are only in `plugin-1.0/game/`.
 - `plugin-launcher/`: ClassicWide, for the launcher version only
 - `tools/sharp-hud/`: makes the sharp minimap, icons, text, moon, gang tags, menu and loading pictures from the game's own files
 - `game-tests/`: the situations to test in the game and their results. A release needs all of them.
@@ -50,6 +50,8 @@ In this repository:
 | Mod | Notes |
 |---|---|
 | Fusion Fix | Uses its own `vorbisFile.dll` as loader. Crashes at startup with `dinput8.dll`. |
+| Renewed120 1.0.2 | 120 pictures per second. `FpsCap=120`, `EffectTiming=1`, `Telemetry=0`. Needs `FPSLimit = 0` in Fusion Fix. |
+| FusionFixStart | Ours, from `trial/`. Without it, Renewed120 crashes Fusion Fix at the start. |
 | SilentPatch | Bug fixes. Cosmetic extras off. |
 | Mod Loader 0.3.10 | Loads `modloader\PS2 colours` |
 | Open Limit Adjuster 2.0.9 | `MemoryAvailable` sets the map cache size |
@@ -90,7 +92,7 @@ In this repository:
 - Extra-sunny weather has heat haze, which moves the picture. Use weather 1 for sharpness comparisons.
 
 ## Limits
-- 30 fps stays: parts of the game's physics depend on it.
+- 30 physics steps per second stay, because the handling depends on them. Renewed120 draws 120 pictures per second between them. Without Renewed120, the game must stay at 30 fps.
 - The game is 32-bit: 2 GB of address space, or 4 GB with the large address aware flag.
 - Save files from the launcher version crash 1.0.
 - ScriptFixSA (beta, not installed) can't use saves made with the original scripts. Ask before adding it.

@@ -239,7 +239,7 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
             },
             "fusionfixstart": {
               "label": "The start with Renewed120 and Fusion Fix",
-              "text": "FusionFixStart lets the game start with Renewed120 and Fusion Fix. It gives Fusion Fix the original code for the word REPLAY, and then puts the change of Renewed120 back. BorrowedCode decides when. It is only for tests at 120 fps, so the build puts it in the folder trial, which the installer and the release do not take.",
+              "text": "FusionFixStart lets the game start with Renewed120 and Fusion Fix. It gives Fusion Fix the original code for the word REPLAY, and then puts the change of Renewed120 back. BorrowedCode decides when. Only a game with Renewed120 needs it, so the build puts it in the folder trial, which the installer and the release do not take.",
               "where": ["plugin-1.0/FusionFixStart.cpp", "plugin-1.0/BorrowedCode.logic.h", "plugin-1.0/game/ReplayText.h", "plugin-1.0/game/GraphicsStart.h", "plugin-1.0/tests/BorrowedCodeTest.cpp"],
               "run": ["plugin-1.0\\build.bat"],
               "test": "The build runs the tests. In a copy of the game, start with EffectTiming=1 in Renewed120.ini, and load a save. Then start without Renewed120.",
@@ -383,7 +383,7 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
         },
         "slow": {
           "label": "The game is not smooth",
-          "text": "The game must run at 30 fps, because its physics depend on it. Close programs that use the graphics card. Then measure.",
+          "text": "The game must draw 120 pictures per second with Renewed120, and 30 without it. The physics always have 30 steps per second. Both tools below show the physics steps. Close programs that use the graphics card. Then measure.",
           "where": ["tools/auto/inspect_game.py", "tools/auto/long_run.py"],
           "run": ["python -m tools.auto.inspect_game <process id> fps", "python -m tools.auto.long_run <process id> <gta_sa.exe>"],
           "test": "Compare the result with the long runs in NOTES.md."
