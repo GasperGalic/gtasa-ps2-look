@@ -1,0 +1,31 @@
+{
+  "files": [
+    "tools/install/short_haze.py"
+  ],
+  "situations": {
+    "The view at Grove Street at 18:00 ends at 450 m": {
+      "untested_issue": 129
+    },
+    "The view outside Los Santos is the same as without the folder": {
+      "untested_issue": 129
+    },
+    "The haze has no hard edge on the ground, by day and at night": {
+      "untested_issue": 129
+    },
+    "The view from an aircraft over Los Santos has no holes and no hard edge": {
+      "untested_issue": 129
+    },
+    "The sun and the lights in the distance look correct with the short haze": {
+      "untested_issue": 129
+    },
+    "A drive into and out of Los Santos changes the haze softly": {
+      "untested_issue": 129
+    },
+    "A long session stays at 30 fps with stable memory": {
+      "untested_issue": 129
+    },
+    "The longer view is back after the folder is deleted": {
+      "untested_issue": 129
+    }
+  }
+}

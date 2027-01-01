@@ -39,7 +39,7 @@ In this repository:
 - `tools/sharp-hud/`: makes the sharp minimap, icons, text, moon, gang tags, menu and loading pictures from the game's own files
 - `game-tests/`: the situations to test in the game and their results. A release needs all of them.
 - `tools/checks/`: `verify.py` and its checks. The git hooks and the workflows use them.
-- `tools/install/`: copies our plugins into the game folder and removes them. `parked_cars.py` and `car_decals.py` add the parked cars and car decals of the PS2 game.
+- `tools/install/`: copies our plugins into the game folder and removes them. `parked_cars.py`, `car_decals.py` and `short_haze.py` add the parked cars, car decals and optional short haze of the PS2 game.
 - `tools/auto/`: scripts that drive and measure the running 1.0 game. `tools/launcher/` is for the launcher version. `tools/shared/` is for both.
 - `README.md`: setup and settings for users
 - `docs/guide.html`: interactive decision tree for the user. Update it when a part moves or a new part comes.
