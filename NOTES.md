@@ -106,10 +106,10 @@ What we know:
 ## 120 fps with Renewed120
 Not installed. We test it only in a copy of the game folder ([issue 131](https://github.com/GasperGalic/gtasa-ps2-look/issues/131)).
 
-Results of 31 December 2026 with Renewed120 1.0.2 at 2560x1440 and 143 Hz:
+Results of 31 December 2026 and 1 January 2027 with Renewed120 1.0.2 at 2560x1440 and 143 Hz:
 - With `EffectTiming=1`, which is the normal setting, the copy crashed in 3 of 3 starts, inside Fusion Fix (`GTASA.FusionFix.asi+0x5C15C`). With FusionFixStart, it started without a crash in 3 of 3 starts, and the change of Renewed120 was back in the running game.
 - The cause: Renewed120 replaces the bytes `40 25 FF FF 00 00` at `0x45C223` in the function for the word "REPLAY". When the game first reaches its message loop, Fusion Fix searches for these bytes and uses the empty result. The version of 27 December 2026 still searches for them. FusionFixStart puts the original bytes there before the game starts its graphics, and gives the change back at the first script update.
-- With `EffectTiming=1`, the flash of a new mission timer, rain grain, the fade-in of models, clouds and heat haze have approximately the same speed as at 30 fps. With `EffectTiming=0`, the first three are 4 times too fast at 120 fps, and the clouds are 4 to 5 times too fast. Rain streaks, the fade of removed objects, plane trails, lens flares, runway lights and the marks on a target were not measured.
+- With `EffectTiming=1`, the flash of a new mission timer, rain grain, the fade-in of models, clouds and heat haze have approximately the same speed as at 30 fps. With `EffectTiming=0`, the first three are 4 times too fast at 120 fps, and the clouds are 4 to 5 times too fast.
 - Car test with `EffectTiming=0`, 10 runs: the stop places are 0.40 m at most from the places at 30 fps. The 10 runs at 30 fps alone are also 0.40 m apart at most.
 - Car test with `EffectTiming=1` and `Telemetry=1`: three recordings of 10 runs were up to 0.90, 1.84 and 1.06 m away. In the last one, 4 runs had more than 50 ms between two physics steps, and the 6 other runs were 0.40 m away at most. Of 32 more runs, 16 with the log and 16 without it, all were 0.40 m away at most. Thus the pauses move the car, not `EffectTiming`.
 - `Telemetry=1` writes a log file each second, and this probably makes the pauses. Set `Telemetry=0` for normal play.
@@ -119,7 +119,11 @@ Results of 31 December 2026 with Renewed120 1.0.2 at 2560x1440 and 143 Hz:
 - F6 with `EffectTiming=0`: pass after a death with `hoods5`, `scrash2` and `casino1`, and after an arrest with `scrash2`. After a load of an earlier save, F6 does nothing. With `EffectTiming=1`, one failed mission started again.
 - After five changes to another program with `EffectTiming=0`, and three with `EffectTiming=1`, the picture rate, the resolution and the sound came back.
 - Trees, fences, water, distant city lights, heat haze, HUD and minimap look the same. The dark weeds near a house on Grove Street are random, also without Renewed120. The bright mist in the rain comes at a different time, and we have only one recording of it.
-- Not tested: a complete mission, and play by a person.
+- "Sweet's Girl" ran from its start to "Mission passed". Its cutscene has the same length, subtitle times and sound as at 30 fps. Near the mission start, 3 of 316 seconds were below 119, and the longest picture took 80 ms.
+- With the same inputs, these are the same as at 30 fps: run, sprint, jump, swim, motorbike, boat, jetpack, fall damage, the fire rate of a pistol and an SMG, the turn of the lock-on mark, the turn of the camera for each mouse count, and the time until a burning car explodes.
+- Five flights of a plane at each rate do not separate, but they also vary at 30 fps. The time of fires after an explosion varies at both rates: 22 to 35 s at 120 fps, and 20 to 33 s at 30 fps.
+- Plane trails, the sun flare, rain streaks and the light on the edge of the radar look the same. The pause menu, the large map, the radio stations, a shop, a garage and an arrest work. The menu and the map have 60 pictures per second.
+- Not tested: a second mission, NightColours together with Renewed120, climbing out of the water at a wall, the fade of removed objects, the flares of lamps and cars, a session longer than 16 minutes, and play by a person.
 - All plugins of the copy load. The log of Renewed120 shows no conflict with another mod.
 
 These facts come from the source code of [Renewed120 1.0.2](https://github.com/rxmii6z/Renewed120):
