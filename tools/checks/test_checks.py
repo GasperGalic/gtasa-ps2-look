@@ -278,20 +278,22 @@ class CheckPullRequestTest(unittest.TestCase):
         self.assertTrue(list(title_problems("Add a menu", "feat/save/menu")))
         self.assertTrue(list(title_problems(title + ".", "feat/save/menu")))
 
-    def test_only_develop_goes_into_master(self) -> None:
+    def test_only_development_goes_into_master(self) -> None:
         title = "chore(repo): release version 1.1"
 
-        self.assertFalse(list(release_problems(title, "develop")))
-        self.assertFalse(list(release_problems(title + " beta 1", "develop")))
+        self.assertFalse(list(release_problems(title, "development")))
+        self.assertFalse(
+            list(release_problems(title + " beta 1", "development"))
+        )
         self.assertTrue(list(release_problems(title, "chore/repo/release")))
-        self.assertTrue(list(release_problems("Release 1.1", "develop")))
+        self.assertTrue(list(release_problems("Release 1.1", "development")))
 
     def test_an_old_commit_message_does_not_block_a_release(self) -> None:
         request = {
             "title": "chore(repo): release version 1.1",
             "body": "## What\nA\n## Why\nB\n## Test\n- C",
             "base": {"ref": "master", "sha": "1"},
-            "head": {"ref": "develop", "sha": "2"},
+            "head": {"ref": "development", "sha": "2"},
         }
 
         with mock.patch(

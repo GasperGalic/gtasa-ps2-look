@@ -16,7 +16,7 @@ RELEASE_TITLE = re.compile(
 )
 BRANCH = re.compile(rf"({TYPES})/({DOMAINS})/[a-z0-9]+(-[a-z0-9]+)*")
 MAXIMUM_TITLE = 72
-DEVELOPMENT_BRANCH = "develop"
+DEVELOPMENT_BRANCH = "development"
 RELEASE_BRANCH = "master"
 PERSON_LINE = re.compile(r"^[\w -]+-by:.*", re.MULTILINE | re.IGNORECASE)
 EMAIL = re.compile(r"[^\s<>,;:]+@[^\s<>,;:]+")
