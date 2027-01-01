@@ -20,6 +20,7 @@ from check_files import problems as file_problems
 from check_merge_readiness import (
     Review,
     merge_status,
+    problems_in_last_qa,
     problems_in_last_review,
 )
 from check_plugins import (
@@ -354,7 +355,7 @@ class CheckMergeReadinessTest(unittest.TestCase):
     def assert_state(
         self, expected: str, labels: list[str], files: list[str], threads: int
     ) -> None:
-        status = merge_status(labels, files, threads, [], 0)
+        status = merge_status(labels, files, threads, [], 0, 0)
         self.assertEqual(status.state, expected)
 
     def test_risk(self) -> None:
@@ -377,7 +378,7 @@ class CheckMergeReadinessTest(unittest.TestCase):
         ):
             with self.subTest(problems):
                 status = merge_status(
-                    ["risk: low"], ["README.md"], 0, [], problems
+                    ["risk: low"], ["README.md"], 0, [], problems, 0
                 )
                 self.assertEqual(status.state, expected)
 
@@ -407,9 +408,57 @@ class CheckMergeReadinessTest(unittest.TestCase):
         lists = ["game-tests/quick-save.json"]
         for risk, expected in (("low", "failure"), ("medium", "success")):
             status = merge_status(
-                [f"risk: {risk}"], lists, 0, ["F5 on foot"], 0
+                [f"risk: {risk}"], lists, 0, ["F5 on foot"], 0, None
             )
             self.assertEqual(status.state, expected)
+
+    def test_parts_for_the_user_wait_for_a_clean_qa_run(self) -> None:
+        for problems, expected in (
+            (None, "pending"),
+            (2, "pending"),
+            (0, "success"),
+        ):
+            for file in (
+                "README.md",
+                "plugin-1.0/QuickSave.asi",
+                "plugin-1.0/QuickSave.ini",
+                "tools/install/plugins.py",
+                "tools/sharp-hud/build.py",
+            ):
+                with self.subTest(problems=problems, file=file):
+                    status = merge_status(
+                        ["risk: medium"], [file], 0, [], 0, problems
+                    )
+                    self.assertEqual(status.state, expected)
+
+    def test_other_parts_need_no_qa_run(self) -> None:
+        files = ["NOTES.md", "tools/install/test_plugins.py"]
+        status = merge_status(["risk: low"], files, 0, [], 0, None)
+        self.assertEqual(status.state, "success")
+
+    def test_qa_run_counts_until_a_part_for_the_user_changes(self) -> None:
+        clean = one_review("QA: 0 problems.\n\nText")
+        found = one_review("QA: 1 problem.\n\nText")
+
+        for changed, expected in (
+            ([], 0),
+            (["NOTES.md"], 0),
+            (["README.md"], None),
+            (None, None),
+        ):
+            with self.subTest(changed):
+                result = problems_in_last_qa(
+                    [found, clean], mock.Mock(return_value=changed)
+                )
+                self.assertEqual(result, expected)
+
+        self.assertEqual(problems_in_last_qa([clean, found], lambda _: []), 1)
+
+    def test_only_a_qa_run_of_the_owner_counts(self) -> None:
+        stranger = one_review("QA: 0 problems.", "NONE")
+        review = one_review("Code review (medium): 0 important problems.")
+
+        self.assertIsNone(problems_in_last_qa([stranger, review], lambda _: []))
 
 
 PASSED: Result = {"passed_version": "new", "proof": 36}
