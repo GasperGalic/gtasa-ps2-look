@@ -54,6 +54,9 @@ What we know:
 - SilentPatch already corrects the phases of the moon, the parachute, the double rear wheels of trucks and the blur of rotors.
 - Radio icons in the audio menu: the game draws the stations that are not selected with an opacity of 30 of 255. It switches blending on only if the picture has the mark for transparency (the lowest bit of the flags in the `.txd` file), also when each pixel is opaque. A changed picture must keep this mark, or it cannot fade.
 - Keep `explicitBuildingPipe=0` in SkyGfx. With 1, only 46 model parts with night colours get the PS2 look, and 12858 do not.
+- 23 model parts have day colours, night colours and a material effect or a skin. The game without mods draws those with an effect as buildings. With `explicitBuildingPipe=0`, SkyGfx keeps their effect pipeline, and it also switches off the mixing of day and night colours of the game (`0x5D7200`). Thus they keep their bright day colours. Examples are the gym (`int_boxing07`), the shooting range (`range_main`) and the hotel `flamingo01_lvs`. The day/night balance (`0x8D12C0`) is correct indoors and outdoors.
+- NightColours corrects this when a model loads. It changes the three calls of the check `0x5D7F40` and not the check itself, because SkyGfx replaces the check. Thus the order in which the two load is not important.
+- NightColours does not change models with a skin. Only the parachute (`PARACHUTE`) and `MTSafe` have a skin and both sets of colours. `skygfx1.ini` tells that the building pipeline breaks the animation of the parachute.
 - The original `.ipl` files have 1045 places for parked cars, but none in the 13 files `countrye_stream*.ipl` of Red County. The mod pack "PS2 Features to PC" has 65 places there. Nobody compared them with a PS2 disc. The other places in the `.ipl` text files are the same on the PS2 disc. The places in the streamed files were not compared: the PS2 archive has 221 of these files and the PC archive has 164.
 - The part "PS2 Map + Fix" of the pack has 2 more places on a car park in Los Santos, at (2065, -1920) and (2059, -1904). It also has a truck at (-31, 1076), but in the place of a plane of our game. This is a change by the pack, so the tool does not add it.
 - Two of the 65 places show no car: a motorbike at (2165, -105) and a car at (855, -581). In the pack, they are 1.5 m below the ground.
@@ -99,6 +102,32 @@ What we know:
 - Fusion Fix changes the menu unit at `0x859520` from 1/640 to 1/853.3 for a wide large map. Use this value, not the screen width, for a place on the large map.
 - The game does not draw a letter that starts outside the screen. The outline of a number at the edge can then stay without its colour.
 - `/Brepro` gives identical files for identical source with the same compiler. GitHub has a newer compiler, so the workflow compares hashes in `build-record.json`.
+
+## 120 fps with Renewed120
+Not installed. We test it only in a copy of the game folder ([issue 131](https://github.com/GasperGalic/gtasa-ps2-look/issues/131)).
+
+Results of 31 December 2026 with Renewed120 1.0.2 at 2560x1440 and 143 Hz:
+- With its normal settings, the copy crashed in 3 of 3 starts, inside Fusion Fix (`GTASA.FusionFix.asi+0x5C15C`). The setting `EffectTiming=1` causes this. With only `EffectTiming=0`, the game works.
+- `EffectTiming` gives the right speed to rain, hot air, clouds, mission timers and other effects. With the setting off, rain grain, the fade-in of models and the flash of a new mission timer are 4 times too fast at 120 fps, and the clouds are 4 to 5 times too fast. The timer itself counts correctly, and the heat haze has approximately the same speed. Rain streaks, plane trails, lens flares, runway lights and the marks on a target were not measured.
+- Car test, 10 runs with and 10 without Renewed120: the stop places are 0.40 m apart at most. The 10 runs at 30 fps alone are also 0.40 m apart at most.
+- In three scenes and a drive in Los Santos, the slowest second had 119.5 pictures and the longest pause was 17 ms. After a jump to another place, one second had 118.7.
+- A run of 16 minutes over the full map had 119.9 pictures per second on average and no crash. 29 of 962 seconds were below 119, the slowest had 110.4, and the longest pause was 103 ms. The memory was 1875 MB at the end, the map cache 745 of 1024 MB, and 1.8 GB stayed free. There is no such run without Renewed120 to compare.
+- Save and load, F5, F7 and F8: pass. The save folder is correct.
+- F6: pass after a death with `hoods5`, `scrash2` and `casino1`, and after an arrest with `scrash2`. After a load of an earlier save, F6 does nothing.
+- After five changes to another program, the picture rate, the resolution and the sound came back.
+- Trees, fences, water, distant city lights, HUD and minimap look the same. Not explained: dark weeds near a house on Grove Street are mostly absent at dusk, and the bright mist in the rain comes at a different time. There is only one recording of each, so this can be random.
+- All 16 plugins of the copy load. The log of Renewed120 shows no conflict with another mod.
+
+These facts come from the source code of [Renewed120 1.0.2](https://github.com/rxmii6z/Renewed120):
+- It skips the update of the game (call at `0x53E981`) on the pictures between two physics steps. Thus our script updates (F5, F6, F7, F8) still run 30 times per second.
+- It changes the frame counter `0xB7CB4C` for a short time, only for the water. It puts the value back before the scripts run. Thus F6 does not lose its offer.
+- After a load of a save, the counter keeps the value from before the load. RestartMission then finds the other game only with the game clock `0xB7CB84`.
+- The frame counter shows physics steps, not pictures. Thus `inspect_game fps` and `long_run` show 30 also at 120 fps. Set `Telemetry=1` and `FpsCap=120` in `Renewed120.ini`, and use `picture_rate` for the pictures.
+- It hooks none of the addresses of our plugins. It uses the text functions of the game only for its own menu, which is off.
+- RoadGuide draws its line on each picture, but it searches for the route only after a fixed time.
+- `Renewed120.log` shows each function that another mod changed first. Read it after each change of a mod.
+- `repeat_drive` stops the control function of the game (`0x541DD0`) and writes the controls for each physics step. The delay of the keyboard then has no effect on the result. Compare two files of 10 runs: one without Renewed120 and one with it.
+- Fusion Fix also limits the frame rate. For 120 fps, set `FPSLimit = 0` in `GTASA.FusionFix.cfg`.
 
 ## GPS
 - The road files are `nodes0.dat` to `nodes63.dat` in `gta3.img`. The game keeps only the areas near CJ in memory, so RoadGuide reads the files itself.
