@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import check_pictures
 import numpy as np
-from card_back import draw_card_back, is_standard_card_back
+from card_back import checksum, draw_card_back, is_standard_card_back
 from map_faults import AreaFaults, map_faults
 from picture_types import Pixels
 from PIL import Image, ImageDraw
@@ -253,17 +253,18 @@ class RepairTest(unittest.TestCase):
         self.assertLess(card[242:278, 362:390].max(), 60)
         self.assertGreater(card[242:278, 170:180].min(), 200)
 
-    def test_only_the_standard_card_back_is_drawn(self) -> None:
+    def test_a_card_back_from_another_mod_is_not_replaced(self) -> None:
         card = draw_card_back(Image.new("RGB", (128, 128), "white")).reduce(4)
-        self.assertTrue(is_standard_card_back(card))
+        other_card = card.copy()
+        other_card.putpixel((64, 20), (0, 0, 255))
 
-        red, green, blue = card.split()
-        blue_card = Image.merge("RGB", (blue, green, red))
-        other_design = card.transpose(Image.Transpose.ROTATE_90)
-        larger_card = four_times_larger(card)
+        transparent_card = card.convert("RGBA")
+        transparent_card.putpixel((0, 0), (222, 220, 225, 0))
 
-        for other in (blue_card, other_design, larger_card):
-            self.assertFalse(is_standard_card_back(other))
+        with patch("card_back.STANDARD_CARD_BACK", checksum(card)):
+            self.assertTrue(is_standard_card_back(card))
+            self.assertFalse(is_standard_card_back(other_card))
+            self.assertFalse(is_standard_card_back(transparent_card))
 
     def test_an_icon_keeps_its_faint_line(self) -> None:
         icon = Image.new("RGBA", (64, 64), "black")

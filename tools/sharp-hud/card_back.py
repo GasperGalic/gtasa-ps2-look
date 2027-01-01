@@ -1,5 +1,6 @@
+import hashlib
+
 import numpy as np
-from detail import at_original_size, damaged_places
 from icon_shapes import curve
 from line_smoothing import gaussian
 from picture_types import Pixels, Points
@@ -51,7 +52,9 @@ TRACE_ROUNDS = 12
 TRACE_BLUR = 6.5
 TRACE_CONTRAST = 15
 TRACE_CORRECTION = 0.6
-LARGEST_MEAN_CHANGE = 15
+STANDARD_CARD_BACK = (
+    "250ee14feedc632c5ed47659f604d4f2a1d27bc15e160a4d4fc42118e341b7cb"
+)
 
 
 def distances_from_centre() -> tuple[Pixels, Pixels]:
@@ -270,12 +273,9 @@ def draw_card_back(original: Image.Image) -> Image.Image:
     return card.reduce(STEPS // SCALE)
 
 
+def checksum(image: Image.Image) -> str:
+    return hashlib.sha256(image.convert("RGBA").tobytes()).hexdigest()
+
+
 def is_standard_card_back(original: Image.Image) -> bool:
-    if original.size != (SIDE, SIDE):
-        return False
-
-    colours = np.asarray(original.convert("RGB")).astype(np.float32)
-    drawing = at_original_size(np.asarray(draw_card_back(original)), colours)
-
-    has_same_colours = abs(drawing - colours).mean() < LARGEST_MEAN_CHANGE
-    return bool(has_same_colours and not damaged_places(drawing, colours).any())
+    return checksum(original) == STANDARD_CARD_BACK
