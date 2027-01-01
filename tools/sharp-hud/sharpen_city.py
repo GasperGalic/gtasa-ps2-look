@@ -8,8 +8,8 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from dxt1 import compress, decoded
-from picture_sizes import filled_to_blocks, sizes_down_to_one_pixel
+from dxt1 import BLOCK, compress
+from picture_sizes import sizes_down_to_one_pixel
 from picture_types import Pixels, Texture
 from PIL import Image, ImageFilter
 from sharpen_hud_icons import build_dictionary, chunk, original_chunks
@@ -25,7 +25,6 @@ NEW_DETAIL_SHARE = 0.75
 COLOUR_RANGE_MARGIN = 3
 INVENTED_PATTERN_RATIO = 2.0
 FAINTEST_PATTERN = 0.5
-LARGEST_COLOUR_CHANGE = 12
 DXT1_OPAQUE_WITH_MIPS = 0x8200
 RASTER_FORMAT_MASK = 0x0F00
 OPAQUE_RASTER = 0x0200
@@ -155,22 +154,12 @@ def with_original_colours(
     return Image.fromarray(limited.clip(0, 255).astype(np.uint8))
 
 
-def mean_colour(image: Image.Image) -> Pixels:
-    colour: Pixels = np.asarray(image.convert("RGB")).mean((0, 1))
-    return colour
-
-
 def stored_copy(copy: Image.Image) -> bytes:
-    filled = filled_to_blocks(copy)
-    pixels = compress(filled)
+    missing = [-side % BLOCK for side in (copy.height, copy.width)]
+    edges = [(0, count) for count in missing] + [(0, 0)]
 
-    stored = decoded(filled.size, pixels).crop((0, 0, *copy.size))
-    change = np.abs(mean_colour(stored) - mean_colour(copy)).max()
-    if change <= LARGEST_COLOUR_CHANGE:
-        return pixels
-
-    colour = copy.resize((1, 1), Image.Resampling.BOX)
-    return compress(colour.resize(filled.size))
+    repeated = np.pad(np.asarray(copy), edges, "wrap")
+    return compress(Image.fromarray(repeated))
 
 
 def finish_picture(paths: tuple[Path, Path, Path]) -> None:
