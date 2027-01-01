@@ -1,0 +1,259 @@
+import argparse
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+from tools.auto.check_keys import MISSION_PLACE
+from tools.auto.game_memory import Game
+from tools.auto.menu_steps import follow_menu, wait_for_player
+from tools.auto.mission_results import (
+    FIRST_MISSION,
+    LAST_MISSION,
+    PASSED,
+    Result,
+    Start,
+    add_result,
+    compare_starts,
+    missions_to_test,
+    read_results,
+    summary,
+)
+from tools.auto.save_and_load import (
+    GAME_PAGE,
+    LOAD_CONFIRMATION,
+    LOAD_SLOTS,
+    load,
+)
+from tools.auto.start_new_game import MAIN_PAGE
+from tools.shared.game_window import focus, run_steps
+
+LAUNCHER = Path(__file__).with_name("launch_game.ps1")
+START_SECONDS, END_SECONDS, RESTART_SECONDS = 120, 90, 90
+APPEAR_SECONDS, STABLE_SECONDS = 20, 3
+OFFER_DELAY = 4
+MAXIMUM_LAUNCHES = 10
+MONEY_BEFORE_LOAD = 123456789
+
+
+def mission_scripts(game: Game) -> tuple[str, ...]:
+    return tuple(
+        sorted(script.name for script in game.scripts() if script.is_mission)
+    )
+
+
+def is_mission_ready(game: Game) -> bool:
+    return bool(
+        mission_scripts(game)
+        and game.player()
+        and game.is_free()
+        and game.has_control()
+    )
+
+
+def is_back_on_street(game: Game) -> bool:
+    return bool(
+        not mission_scripts(game)
+        and not game.mission_flag()
+        and game.player()
+        and game.area() == 0
+        and game.is_free()
+        and game.has_control()
+    )
+
+
+def wait_until(
+    game: Game,
+    condition: Callable[[Game], bool],
+    seconds: float,
+    stable_seconds: float = STABLE_SECONDS,
+) -> bool:
+    start = stable_since = time.monotonic()
+
+    while time.monotonic() - start < seconds:
+        if not condition(game):
+            stable_since = time.monotonic()
+        elif time.monotonic() - stable_since >= stable_seconds:
+            return True
+
+        if game.is_cutscene_playing():
+            focus()
+            run_steps("k:enter", "w:1.5")
+
+        time.sleep(0.1)
+
+    return False
+
+
+def wait_for_start(game: Game, seconds: float) -> Start | None:
+    def has_mission(game: Game) -> bool:
+        return bool(mission_scripts(game))
+
+    if not wait_until(game, has_mission, APPEAR_SECONDS, stable_seconds=0):
+        return None
+
+    has_control = wait_until(game, is_mission_ready, seconds)
+    scripts = mission_scripts(game)
+    if not scripts:
+        return None
+
+    return Start(scripts, game.position(game.player()), has_control)
+
+
+def start_at_marker(game: Game, mission: int) -> Start | None:
+    original = game.change_next_mission(mission)
+
+    try:
+        focus()
+        game.hold_player(*MISSION_PLACE, 1.5)
+        return wait_for_start(game, START_SECONDS)
+    finally:
+        game.change_next_mission(original)
+
+
+def test_restart(game: Game, mission: int) -> Result:
+    first = start_at_marker(game, mission)
+    if first is None:
+        return Result(mission, "", "the mission did not start")
+
+    script = " ".join(first.scripts)
+    game.set_health(0)
+    if not wait_until(game, is_back_on_street, END_SECONDS):
+        return Result(mission, script, "the mission did not end")
+
+    time.sleep(OFFER_DELAY)
+    focus()
+    run_steps("w:0.5", "k:f6")
+
+    second = wait_for_start(game, RESTART_SECONDS)
+    if second is None:
+        return Result(mission, script, "F6 did nothing")
+
+    detail = compare_starts(first, second)
+    return Result(mission, script, "fault" if detail else PASSED, detail)
+
+
+def stop_game(process: int) -> None:
+    subprocess.run(
+        ["taskkill", "/F", "/PID", str(process)], capture_output=True
+    )
+
+
+def launch_game(program: Path) -> int:
+    with tempfile.TemporaryDirectory() as folder:
+        command = [
+            "powershell",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(LAUNCHER),
+            "-Exe",
+            str(program),
+            "-Shot",
+            str(Path(folder) / "start.png"),
+            "-Keys",
+            "m:-3000,-3000 w:1",
+        ]
+        output = subprocess.run(command, capture_output=True, text=True).stdout
+
+    found = re.search(r"started pid (\d+)", output)
+    if not found:
+        sys.exit(f"The game did not start.\n{output}")
+
+    return int(found[1])
+
+
+def load_from_main_menu(game: Game, slot: int) -> bool:
+    items = {
+        MAIN_PAGE: 0,
+        GAME_PAGE: 1,
+        LOAD_SLOTS: slot,
+        LOAD_CONFIRMATION: 2,
+    }
+    return follow_menu(game, items) and wait_for_player(game, 60)
+
+
+def load_again(game: Game, slot: int) -> bool:
+    game.set_money(MONEY_BEFORE_LOAD)
+    return load(game, slot) is not None and game.money() != MONEY_BEFORE_LOAD
+
+
+class Session:
+    def __init__(self, program: Path, slot: int) -> None:
+        self.program, self.slot = program, slot
+        self.process = 0
+        self.launches = 0
+
+    def load_save(self) -> Game:
+        if self.process:
+            try:
+                game = Game(self.process)
+                if load_again(game, self.slot):
+                    return game
+            except OSError:
+                pass
+
+        return self.start()
+
+    def start(self) -> Game:
+        while self.launches < MAXIMUM_LAUNCHES:
+            self.close()
+            self.process = launch_game(self.program)
+            self.launches += 1
+
+            try:
+                game = Game(self.process)
+                if load_from_main_menu(game, self.slot):
+                    return game
+            except OSError:
+                pass
+
+        sys.exit("The game stopped too many times.")
+
+    def close(self) -> None:
+        if self.process:
+            stop_game(self.process)
+            self.process = 0
+
+
+def test_missions(session: Session, missions: list[int], path: Path) -> None:
+    for mission in missions:
+        game = session.load_save()
+
+        try:
+            result = test_restart(game, mission)
+        except OSError as error:
+            result = Result(mission, "", "the game closed", str(error))
+
+        add_result(path, result)
+        print(*result, sep="  ", flush=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("program", type=Path)
+    parser.add_argument("slot", type=int)
+    parser.add_argument("results", type=Path)
+    parser.add_argument("--first", type=int, default=FIRST_MISSION)
+    parser.add_argument("--last", type=int, default=LAST_MISSION)
+    arguments = parser.parse_args()
+
+    wanted = range(arguments.first, arguments.last + 1)
+    missions = missions_to_test(wanted, read_results(arguments.results))
+    if missions:
+        session = Session(arguments.program, arguments.slot)
+        try:
+            test_missions(session, missions, arguments.results)
+        finally:
+            session.close()
+
+    results = read_results(arguments.results)
+    print(summary(results))
+    return 0 if all(result.outcome == PASSED for result in results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

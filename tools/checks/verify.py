@@ -64,6 +64,12 @@ def quick_checks() -> dict[str, list[str]]:
             "-s",
             "tools/install",
         ],
+        "Game drivers": [
+            python,
+            "-m",
+            "unittest",
+            "tools.auto.test_mission_results",
+        ],
         "Comments": [python, f"{CHECKS}/find_comments.py"],
         "File limits": [python, f"{CHECKS}/check_files.py"],
         "Plugins": [python, f"{CHECKS}/check_plugins.py"],
