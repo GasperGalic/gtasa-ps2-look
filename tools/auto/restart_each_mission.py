@@ -8,7 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from tools.auto.check_keys import MISSION_PLACE
-from tools.auto.game_memory import Game
+from tools.auto.game_memory import STREET_PLACE, Game
 from tools.auto.menu_steps import follow_menu, wait_for_player
 from tools.auto.mission_results import (
     FIRST_MISSION,
@@ -35,6 +35,7 @@ LAUNCHER = Path(__file__).with_name("launch_game.ps1")
 START_SECONDS, END_SECONDS, RESTART_SECONDS = 120, 90, 90
 APPEAR_SECONDS, STABLE_SECONDS = 20, 3
 OFFER_DELAY = 4
+LOAD_DELAY = 5
 MAXIMUM_LAUNCHES = 10
 MONEY_BEFORE_LOAD = 123456789
 
@@ -103,7 +104,13 @@ def wait_for_start(game: Game, seconds: float) -> Start | None:
     return Start(scripts, game.position(game.player()), has_control)
 
 
+def leave_house(game: Game) -> None:
+    game.enter_area(0)
+    game.hold_player(*STREET_PLACE, 3)
+
+
 def start_at_marker(game: Game, mission: int) -> Start | None:
+    leave_house(game)
     original = game.change_next_mission(mission)
 
     try:
@@ -173,7 +180,11 @@ def load_from_main_menu(game: Game, slot: int) -> bool:
         LOAD_SLOTS: slot,
         LOAD_CONFIRMATION: 2,
     }
-    return follow_menu(game, items) and wait_for_player(game, 60)
+    if not follow_menu(game, items) or not wait_for_player(game, 60):
+        return False
+
+    time.sleep(LOAD_DELAY)
+    return True
 
 
 def load_again(game: Game, slot: int) -> bool:
