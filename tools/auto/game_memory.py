@@ -1,6 +1,6 @@
 import math
 import time
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from typing import NamedTuple
 
 from tools.shared.process_memory import ProcessMemory
@@ -27,7 +27,9 @@ TURN_SPEED = 0x50
 PLAYER_STATE = 0xB7CE74
 PLAYER_WANTED, WANTED_STARS = 0xB7CD9C, 0x2C
 MONEY, HEALTH, ENTITY_AREA = 0xB7CE50, 0x540, 0x2F
-MISSION_START_OFFSET, MISSION_START_CODE = 0xF3D6, b"\x17\x04\x04"
+MISSION_START_OFFSETS = range(0xF33A, 0xF473, 0x34)
+MISSION_START_CODE = b"\x17\x04\x04"
+SCREEN_DARKNESS = 0xB6FC24
 SCRIPT_LIMIT = 200
 STREET_PLACE = (1529.0, -1668.0, 14.6)
 
@@ -101,11 +103,19 @@ class Game(ProcessMemory):
     def stars(self) -> int:
         return self.number(self.number(PLAYER_WANTED) + WANTED_STARS)
 
+    def remove_stars(self) -> None:
+        wanted = self.number(PLAYER_WANTED)
+        for address in (wanted, wanted + WANTED_STARS):
+            self.write(address, bytes(4))
+
     def is_free(self) -> bool:
         return self.number(PLAYER_STATE, 1) == 0
 
     def is_cutscene_playing(self) -> bool:
         return self.number(CUTSCENE_PLAYING, 1) != 0
+
+    def is_screen_visible(self) -> bool:
+        return self.floats(SCREEN_DARKNESS, 1) == (0.0,)
 
     def is_menu_open(self) -> bool:
         return self.number(MENU_OPEN, 1) != 0
@@ -129,14 +139,29 @@ class Game(ProcessMemory):
         offset = self.number(MISSION_FLAG_OFFSET)
         return self.number(self.script_space() + offset) if offset else 0
 
-    def change_next_mission(self, mission: int) -> int:
-        start = self.script_space() + MISSION_START_OFFSET
+    def missions_at_marker(self) -> list[int]:
         size = len(MISSION_START_CODE)
-        if self.read(start, size) != MISSION_START_CODE:
-            raise OSError("The script does not start a mission here.")
+        missions = []
 
-        previous = self.number(start + size, 1)
-        self.write(start + size, bytes([mission]))
+        for offset in MISSION_START_OFFSETS:
+            start = self.script_space() + offset
+            if self.read(start, size) != MISSION_START_CODE:
+                raise OSError("The script does not start a mission here.")
+
+            missions.append(self.number(start + size, 1))
+
+        return missions
+
+    def set_missions_at_marker(self, missions: Iterable[int]) -> None:
+        starts = zip(MISSION_START_OFFSETS, missions, strict=True)
+
+        for offset, mission in starts:
+            address = self.script_space() + offset + len(MISSION_START_CODE)
+            self.write(address, bytes([mission]))
+
+    def change_next_mission(self, mission: int) -> list[int]:
+        previous = self.missions_at_marker()
+        self.set_missions_at_marker([mission] * len(previous))
         return previous
 
     def scripts(self) -> Iterator[Script]:

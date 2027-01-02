@@ -68,7 +68,7 @@ F8 shows on the large map how many collectibles are left in each district. It is
 ## RestartMission
 If a story mission fails, the plugin shows "Press F6 to start the mission again." for 30 seconds. F6 puts you back at the start and starts the mission.
 
-- It works for story missions that start outdoors with a dark screen.
+- It works for story missions that start outdoors with a dark screen. It does not work for the races of the Race Tournament. Go to their marker again.
 - It removes your wanted level. It gives back the weapons, ammo, health and armour that you had at the first start, and the money that the hospital or the police took. It does not give back money that you spent.
 - It does not change your saves. If you load a save, the offer goes away.
 

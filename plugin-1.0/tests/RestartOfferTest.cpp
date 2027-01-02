@@ -8,19 +8,29 @@ struct World {
   RestartOffer offer;
   unsigned int frame = 100, time = 0, offerTime = 0;
   bool isMissionActive = false, isFlagSet = false, isFailureShown = false;
-  bool isBusy = false, isArrested = false, isOffered = false;
-  bool hasFailedMission = false;
+  bool isBusy = false, isArrested = false, isDown = false, isOffered = false;
+  bool hasFailedMission = false, isSuccessShown = false;
   int restarts = 0;
 
   void StartMission() {
     isMissionActive = isFlagSet = true;
-    isFailureShown = isOffered = hasFailedMission = false;
+    isFailureShown = isOffered = hasFailedMission = isDown = false;
+    isSuccessShown = false;
     offer.MissionStarted(true);
   }
 
   void EndMission(bool hasFailed) {
     isMissionActive = isFlagSet = false;
     isFailureShown = hasFailedMission = hasFailed;
+    isSuccessShown = !hasFailed;
+  }
+
+  void PlayerDies() {
+    isDown = true;
+    if (!isMissionActive) return;
+
+    EndMission(true);
+    isFailureShown = false;
   }
 
   void LoadEarlierGame() {
@@ -36,14 +46,15 @@ struct World {
   }
 
   void ForgetMission() {
-    isMissionActive = isFlagSet = isFailureShown = false;
-    isOffered = hasFailedMission = false;
+    isMissionActive = isFlagSet = isFailureShown = isDown = false;
+    isOffered = hasFailedMission = isSuccessShown = false;
   }
 
   const char* Update(bool isKeyPressed) {
-    bool canRestart = !isMissionActive && !isFlagSet && !isBusy;
-    GameMoment now = {frame++,    time,       isFailureShown,
-                      isArrested, canRestart, isKeyPressed};
+    bool canRestart = !isMissionActive && !isFlagSet && !isBusy && !isDown;
+    GameMoment now = {frame++,         time,   isFailureShown, isSuccessShown,
+                      isMissionActive, isDown, isArrested,     canRestart,
+                      isKeyPressed};
     RestartOffer::Action action = offer.Update(now);
 
     if (action == RestartOffer::Nothing) return nullptr;
@@ -84,6 +95,9 @@ static const char* PlayRandomGame(unsigned int seed, int& restarts) {
     if (event == 22) world.LoadLaterGame();
     if (event >= 23 && event < 28) world.isArrested = !world.isArrested;
 
+    if (event >= 28 && event < 31) world.PlayerDies();
+    if (event >= 31 && event < 40) world.isDown = false;
+
     world.time += random() % (event == 99 ? 40000 : 900);
 
     const char* problem = world.Update(random() % 4 == 0);
@@ -94,7 +108,101 @@ static const char* PlayRandomGame(unsigned int seed, int& restarts) {
   return nullptr;
 }
 
+static World WorldInMission() {
+  World world;
+  world.StartMission();
+  world.Update(false);
+
+  return world;
+}
+
+static bool IsOfferedAfterHospital(World& world) {
+  world.isDown = false;
+
+  for (int step = 0; step < 3; step++) {
+    world.time += RestartOffer::CalmTime;
+
+    bool isWrongOffer = world.Update(false) != nullptr;
+    if (isWrongOffer) return true;
+  }
+
+  return world.isOffered;
+}
+
+static bool IsOfferedAfterDeathInMission() {
+  World world = WorldInMission();
+  world.PlayerDies();
+  world.Update(false);
+
+  return IsOfferedAfterHospital(world);
+}
+
+static bool IsOfferedAfterDeathInFreePlay() {
+  World world = WorldInMission();
+  world.EndMission(false);
+  world.Update(false);
+
+  world.PlayerDies();
+  world.Update(false);
+
+  return IsOfferedAfterHospital(world);
+}
+
+static bool IsOfferedAfterDeathInLastMoment() {
+  World world = WorldInMission();
+  world.EndMission(false);
+  world.PlayerDies();
+  world.Update(false);
+
+  return IsOfferedAfterHospital(world);
+}
+
+static bool IsOfferedAfterSuccessOfDeadPlayer() {
+  World world = WorldInMission();
+  world.isDown = true;
+  world.Update(false);
+
+  world.EndMission(false);
+  world.Update(false);
+
+  return IsOfferedAfterHospital(world);
+}
+
+static bool IsOfferedInMissionAfterSuccess() {
+  World world = WorldInMission();
+  world.EndMission(false);
+  world.StartMission();
+  world.isSuccessShown = true;
+  world.Update(false);
+
+  world.PlayerDies();
+  world.Update(false);
+
+  return IsOfferedAfterHospital(world);
+}
+
+static const char* PlayKnownGames() {
+  if (!IsOfferedAfterDeathInMission())
+    return "offers nothing after a death without the failure text";
+  if (!IsOfferedInMissionAfterSuccess())
+    return "offers nothing in a mission that follows a passed mission";
+  if (IsOfferedAfterDeathInFreePlay())
+    return "offers a passed mission after a death in free play";
+  if (IsOfferedAfterDeathInLastMoment())
+    return "offers a passed mission after a death in its last moment";
+  if (IsOfferedAfterSuccessOfDeadPlayer())
+    return "offers a mission that passed after the death";
+
+  return nullptr;
+}
+
 int main() {
+  const char* knownProblem = PlayKnownGames();
+  if (knownProblem) {
+    printf("The plugin %s.\n", knownProblem);
+    return 1;
+  }
+
   const unsigned int games = 2000;
   int restarts = 0;
 

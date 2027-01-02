@@ -146,7 +146,7 @@ def check_restart_key(game: Game, mission: int, delay: float) -> list[str]:
 
         started = wait_for_mission(game, True, 60)
     finally:
-        game.change_next_mission(original)
+        game.set_missions_at_marker(original)
 
     print(f"F6 {delay:.0f} s after the end: mission starts: {started}")
     expected = delay < OFFER_SECONDS
