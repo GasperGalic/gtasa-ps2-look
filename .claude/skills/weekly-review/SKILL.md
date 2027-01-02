@@ -9,17 +9,17 @@ The code review of a PR sees only one change. The weekly review looks at the cod
 This review only reads the code. Do not change code, open a PR, start the game or use the PC of the user.
 
 ## Select the code
-Use the newest `development`. Each week, review these two parts:
+Use the newest `development`. Each week, review these two parts. If the user asks for a review of the whole codebase, review all five areas.
 
-1. **New changes:** all commits after the commit that the last report names. If you do not know it, use the last eight days. Look for problems between changes that were correct alone.
+1. **New changes:** all commits after the commit that the last report names. If you do not know it, use the last 30 days, and say so in the report. Look for problems between changes that were correct alone.
 2. **One area, each file completely:** divide the ISO week number (`date +%V`) by 5. The remainder gives the area:
 
 | Remainder | Area |
 |---|---|
-| 0 | `plugin-1.0/`: the plugins for saves and missions (SeparateSaves, QuickSave, RestartMission), their headers and their tests |
-| 1 | `plugin-1.0/`: all other plugins, and `plugin-launcher/` |
+| 0 | `plugin-1.0/`: the plugins for saves and missions (SeparateSaves, QuickSave, RestartMission), their headers and their tests, the folder `game/`, `build.bat` and `build-record.json` |
+| 1 | `plugin-1.0/`: all other plugins, their headers and their tests, and `plugin-launcher/` |
 | 2 | `tools/sharp-hud/` |
-| 3 | `tools/install/`, `tools/checks/`, `.githooks/` and `.github/` |
+| 3 | `tools/install/`, `tools/checks/`, `.githooks/`, `.github/` and the configuration files in the root folder |
 | 4 | `tools/auto/`, `tools/shared/`, `tools/launcher/`, and all documents, skills and `game-tests/` |
 
 ## Look for
@@ -36,13 +36,13 @@ Use the newest `development`. Each week, review these two parts:
 4. Do not report style, personal taste or a possible future need.
 
 ## Open the issues
-Obey the section "Issues" of the skill `commit-and-pr`. The last sentence of the body says what to change.
+Obey the rules for the title and the body of an issue in the skill `commit-and-pr`. Do not work on the issues during the review. The last sentence of the body says what to change.
 
 - Open a maximum of five issues each week, the most important first. Put the other findings in the report only. A security problem or a danger for saves has no maximum.
 - Add the label `bug` for a fault and `enhancement` for an improvement.
 - If you find nothing important, open no issue. This is a good result.
 
-**This repository is public.** If a person can use a security problem to cause damage, do not write it in an issue, a comment, a commit or a PR. Tell only the user, in the private chat, with the correction that you propose. Wait for the decision of the user. A general improvement of security can be a public issue.
+**This repository is public.** If a person can use a security problem to cause damage, do not write it in an issue, a comment, a commit or a PR. The same rule applies to each secret and to all private data, also if you are not sure. Tell only the user, in the private chat, with the correction that you propose. Wait for the decision of the user. A general improvement of security can be a public issue.
 
 ## Report
 Send the user one short message in the private chat:
