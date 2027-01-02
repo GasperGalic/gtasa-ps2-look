@@ -6,7 +6,7 @@ struct GameMoment {
   bool isFailureShown;
   bool isSuccessShown;
   bool isMissionRunning;
-  bool isPlayerDown;
+  bool isSilentFailure;
   bool isArrested;
   bool canRestart;
   bool isKeyPressed;
@@ -80,7 +80,7 @@ class RestartOffer {
     bool isNewFailure = now.isFailureShown && !wasFailureShown;
     bool isInMission = now.isMissionRunning || wasMissionRunning;
 
-    return isNewFailure || (now.isPlayerDown && isInMission);
+    return isNewFailure || (now.isSilentFailure && isInMission);
   }
 
   bool IsOtherGame(const GameMoment& now) const {

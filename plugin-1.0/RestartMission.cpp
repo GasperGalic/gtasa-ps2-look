@@ -79,12 +79,14 @@ static void __cdecl UpdateScriptsAndOfferRestart() {
   charge.Update(IsAlive() && !IsArrested(), PlayerMoney());
 
   bool isPlayerDown = !IsAlive() || IsArrested();
+  bool isSilentFailure = HasNoFailureText(startedMission) && isPlayerDown;
+
   GameMoment now = {FrameNumber(),
                     GameTime(),
                     IsMissionFailedShown(),
-                    IsMissionPassedShown(),
+                    IsSuccessShown(),
                     IsMissionScriptActive(),
-                    isPlayerDown,
+                    isSilentFailure,
                     IsArrested(),
                     CanRestart(),
                     restartKey.WasJustPressed()};

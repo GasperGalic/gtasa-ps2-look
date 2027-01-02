@@ -186,7 +186,12 @@ inline void StartMissionAgain(const MissionStart& start) {
   if (start.addedMoney > 0) script.AddMoney(start.addedMoney);
 
   script.LoadScene(start.position);
-  if (!start.isScreenBlack) script.ShowScreen(fadeTime);
+
+  if (!start.isScreenBlack) {
+    script.ShowScreen(fadeTime);
+    script.Wait(waitTime);
+  }
+
   script.StartMission(start.mission);
 
   script.Run();
