@@ -21,7 +21,7 @@ What the user has decided:
 - Before you add a feature or move code, read `CLAUDE-architecture.md`.
 - Before you start the game, merge a PR or make a release, use `.claude/skills/parallel-work`.
 - Run the `code-review` skill after each push to a PR, also after a small correction, and submit each result on the PR. Do not merge a commit without a clean review.
-- A scheduled task reviews the whole code each week with the skill `weekly-review`. It only opens issues.
+- A scheduled task reviews the whole code each week with the skill `weekly-review`. It only opens issues. A second task checks the open issues each day with the skill `issue-check`, and corrects a maximum of one.
 - PRs go into `development`. `master` has only releases.
 - After a clean review, use the skill `qa` if the PR changes a part for the user: a plugin, an install or picture tool, or `README.md`. Use the result as a player does, and try to break it.
 - Each graphical change shows before and after pictures in its PR, in the section `## Before and after`. Look at them near and far, and judge the result yourself. If you are not sure, ask the user. The skill `commit-and-pr` has the steps, and a check finds a missing section.
