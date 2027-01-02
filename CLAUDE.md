@@ -18,6 +18,7 @@ What the user has decided:
 ## Writing and code rules
 - Use Simplified Technical English for messages to the user, commits, PRs and documents: `.claude/skills/simple-english`.
 - Before each issue, branch, commit or PR, use `.claude/skills/commit-and-pr`. Do not add Claude attribution.
+- Before you add a feature or move code, read `CLAUDE-architecture.md`.
 - Before you start the game, merge a PR or make a release, use `.claude/skills/parallel-work`.
 - Run the `code-review` skill after each push to a PR, also after a small correction, and submit each result on the PR. Do not merge a commit without a clean review.
 - A scheduled task reviews the whole code each week with the skill `weekly-review`. It only opens issues.
