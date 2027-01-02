@@ -48,7 +48,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: python tools/checks/check_merge_readiness.py
+      - name: Get the check from development
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/development" \
+            origin/development
+      - name: Report the result
+        run: |
+          python "$RUNNER_TEMP/development/tools/checks/check_merge_readiness.py"
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

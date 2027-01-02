@@ -7,7 +7,7 @@
 - Keep only what is needed to work. Test results belong in `NOTES.md`. Remove a statement there when it is not true now.
 
 ## Goal
-Resolve all open GitHub issues and improve the game autonomously. Keep the original **PS2 look and feel**, and add quality-of-life features.
+Resolve all open GitHub issues that `GasperGalic` wrote, and improve the game autonomously. Keep the original **PS2 look and feel**, and add quality-of-life features.
 What the user has decided:
 - World textures stay original. A sharper texture pack is only an optional trial, in its own Mod Loader folder.
 - The HUD, minimap, icons and text must be sharp at 1440p, with the original shapes and colours.
@@ -77,7 +77,9 @@ In this repository:
 | 4 GB flag on `gta_sa.exe` | Keep a copy of the original exe. Map cache limit: 1024 MB. |
 
 ## Building and running
-- In a new clone, run `git config core.hooksPath .githooks` and set `user.email` to the GitHub noreply address. The hooks find the usual private data, but not all of it, so also look at your changes.
+- In a new clone, run `cp .githooks/* .git/hooks/` on `development`, and set `user.email` to the GitHub noreply address. In an old clone, first run `git config --unset core.hooksPath`, because with that setting a branch can change the hooks. Copy the hooks again when they change.
+- The hooks find the usual private data, but not all of it, so also look at your changes.
+- Read the PR of another person on GitHub. Do not check it out, because the hooks and checks run its code.
 - Build: run `plugin-1.0\build.bat` from PowerShell or cmd (Visual Studio 2022, x86). A "vswhere.exe" message is harmless. Commit the new `.asi` files and `build-record.json` with the source.
 - Sharp HUD: `python tools/sharp-hud/build.py "<game folder>" "<game folder>\modloader" "<realesrgan-ncnn-vulkan.exe>"` (packages in `requirements.txt`). Shapes that do not enlarge well are drawn in `icon_shapes.py` and `card_back.py`.
 - After each build, run `python tools/sharp-hud/check_pictures.py "<game folder>" "<game folder>\modloader"`
