@@ -37,7 +37,7 @@ Use the same type and domain as the title: `type/domain/short-name`. Example: `f
 ## Issues
 1. Open an issue for each problem that you or the user finds.
 2. In the body, write one to three short sentences: what is wrong or missing, and where. Do not use headings.
-3. Work on the open issues without a request from the user.
+3. Work on the open issues without a request from the user. First claim the issue, as the skill `parallel-work` tells in the section "An issue".
 4. Write `Closes #<number>` in the PR that corrects the issue.
 
 ## Commit body

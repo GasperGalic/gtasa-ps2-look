@@ -11,7 +11,7 @@ This review only reads the code. Do not change code, open a PR, start the game o
 ## Select the code
 First run `git fetch origin development`. If `git rev-parse --is-shallow-repository` prints `true`, add `--unshallow`. Then check out `origin/development`, and read only this version.
 
-Each week, review these two parts. If the user asks for a review of the whole codebase, review all five areas.
+Each week, review these two parts. In the first weekly review, and if the user asks for a review of the whole codebase, review all five areas.
 
 1. **New changes:** all commits after the commit that the last report names. The scheduled task always continues in the same chat, so the report is there. If you do not know it, use the last 30 days, and say so in the report. Look for problems between changes that were correct alone.
 2. **One area, each file completely:** run `echo $(($(date +%s) / 604800 % 5))`. The number gives the area:
@@ -23,6 +23,13 @@ Each week, review these two parts. If the user asks for a review of the whole co
 | 2 | `tools/install/`, `tools/checks/`, `.githooks/`, `.github/` and the configuration files in the root folder |
 | 3 | `tools/auto/`, `tools/shared/`, `tools/launcher/`, and all documents, skills and `game-tests/` |
 | 4 | `plugin-1.0/`: the plugins for saves and missions (SeparateSaves, QuickSave, RestartMission), their headers and their tests, the folder `game/`, `build.bat` and `build-record.json` |
+
+## Run the review
+Use the skill `code-review` at the level `xhigh` for both parts. Use `max` only if the user asks for it.
+
+1. **New changes:** `xhigh --include-pre-existing --include-nits --max-findings all <last reviewed commit>..origin/development`
+2. **Area:** `xhigh --include-pre-existing --include-nits --max-findings all <paths>`. Without these options, the skill hides old faults, small faults and broken project rules. Use a maximum of approximately 60 KB of code for each run. Keep a plugin and its headers, or a tool and its test, in the same run.
+3. The skill `code-review` looks mainly for faults. Then read the code again yourself for the other items in "Look for".
 
 ## Look for
 - **Faults:** a wrong result, a crash, a damaged save or a lost file of the user.
@@ -40,7 +47,9 @@ Each week, review these two parts. If the user asks for a review of the whole co
 ## Open the issues
 Obey the rules for the title and the body of an issue in the skill `commit-and-pr`. Do not work on the issues during the review. The last sentence of the body says what to change.
 
-- Open a maximum of five issues each week, the most important first. Put the other findings in the report only. A security problem or a danger for saves has no maximum.
+- Open an issue for each important fault that you proved: a player sees it, it can damage a file, or a test or check gives a wrong result.
+- Put faults with the same cause or in the same tool into one issue, with a list of one line for each fault.
+- Open a maximum of five issues each week for improvements, the most important first. Put the other improvements in the report only.
 - Add the label `bug` for a fault and `enhancement` for an improvement.
 - If you find nothing important, open no issue. This is a good result.
 

@@ -11,6 +11,15 @@ A worker is one Claude session, or one person, that works on one package. Each p
 
 Read the board immediately before each game start, merge, freeze and release. Write `game: free` or `development: open` only if the valid claim or freeze is yours. If another worker was first, delete your comment.
 
+## An issue
+Only one worker at a time works on an issue.
+
+1. Before you start, look for a branch, an open PR or a comment `work: started` on the issue. If there is one, take a different issue.
+2. Write the comment `work: started`, and read the comments again. If another worker was first, delete your comment.
+3. If you stop without a PR, write `work: stopped` and the reason.
+
+If a claim is older than two days and has no branch and no PR, its worker stopped. You can then write your claim.
+
 ## The game
 Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.
 
