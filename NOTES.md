@@ -84,6 +84,7 @@ What we know:
 - The game copies exactly 28 bytes of the save folder name (`0x745039`). The name of SeparateSaves needs 32, so the plugin also changes the length. SilentPatch replaces this function and copies the full name.
 - QuickSave refuses in a mission, in a vehicle, in the air and indoors. The plugin looks at the mission flag and for an active mission script.
 - RestartMission runs a short script with the commands of the game: mission flag, control off, fade, place, load the scene, start the mission. The marker script of the game also reacts to CJ at the start. Without the mission flag, the mission ran two times at the same time.
+- A save while the restart script runs is damaged, because this script is not in the script memory of the game: the file has 49,152 bytes and does not load. Thus F6 does nothing when the save menu is requested (`0xBA67A7`). The plugin also runs its script immediately (`0x469F00`), so the mission flag is set before QuickSave looks at it. This works in each load order of the two plugins: 33 tries, 20 saves, all correct.
 - After a load of an earlier or a later save, F6 does nothing. The limit of 30 seconds: pass.
 - F6 after a death, an arrest and a failure while CJ is alive, in "Nines and AKs": weapons, ammo, health, armour and the hospital or police cost come back. Money that CJ spent does not come back. More money or ammo from the mission stays. F6 from a car and from a bicycle: pass.
 - "Nines and AKs" after an F6 restart, played to its end: pass. After that, F6 does nothing, and a save loads.
