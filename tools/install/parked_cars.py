@@ -28,6 +28,7 @@ OBJECT_COUNT, PLACE_COUNT, PLACES_OFFSET = 1, 5, 15
 OBJECT_SIZE, PLACE_SIZE = 40, 48
 SAME_PLACE_METRES = 1.0
 LARGEST_MAP_FILE = 1024 * 1024
+SAFE_COMPRESSION = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
 
 
 class RefusedError(Exception):
@@ -44,10 +45,16 @@ def digest(files: Mapping[str, bytes]) -> str:
 
 
 def read_small_file(archive: zipfile.ZipFile, name: str) -> bytes:
-    if archive.getinfo(name).file_size > LARGEST_MAP_FILE:
+    if archive.getinfo(name).compress_type not in SAFE_COMPRESSION:
+        raise RefusedError(f"The mod pack has an unknown compression: {name}")
+
+    with archive.open(name) as file:
+        content = file.read(LARGEST_MAP_FILE + 1)
+
+    if len(content) > LARGEST_MAP_FILE:
         raise RefusedError(f"The mod pack has a file that is too large: {name}")
 
-    return archive.read(name)
+    return content
 
 
 def read_pack(pack: Path) -> dict[str, bytes]:

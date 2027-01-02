@@ -4,39 +4,39 @@
   ],
   "situations": {
     "The view at Grove Street at 18:00 ends at 450 m": {
-      "passed_version": "467dda9d2de69e7b",
+      "passed_version": "e40e56b4d68c804f",
       "proof": 207
     },
     "The view 300 m outside Los Santos is the same as without the folder": {
-      "passed_version": "467dda9d2de69e7b",
+      "passed_version": "e40e56b4d68c804f",
       "proof": 207
     },
     "The haze has no hard edge on the ground, by day and at night": {
-      "passed_version": "467dda9d2de69e7b",
+      "passed_version": "e40e56b4d68c804f",
       "proof": 207
     },
     "The view from an aircraft 300 m over Los Santos is the same as without the folder": {
-      "passed_version": "467dda9d2de69e7b",
+      "passed_version": "e40e56b4d68c804f",
       "proof": 207
     },
     "The sun and the lights in the distance look correct with the short haze": {
-      "passed_version": "467dda9d2de69e7b",
+      "passed_version": "e40e56b4d68c804f",
       "proof": 207
     },
     "A climb over Los Santos changes the haze softly": {
-      "passed_version": "467dda9d2de69e7b",
+      "passed_version": "e40e56b4d68c804f",
       "proof": 207
     },
     "A drive into and out of Los Santos changes the haze softly": {
-      "passed_version": "467dda9d2de69e7b",
+      "passed_version": "e40e56b4d68c804f",
       "proof": 207
     },
     "A long session stays at 30 fps with stable memory": {
-      "passed_version": "467dda9d2de69e7b",
+      "passed_version": "e40e56b4d68c804f",
       "proof": 207
     },
     "The longer view is back after the folder is deleted": {
-      "passed_version": "467dda9d2de69e7b",
+      "passed_version": "e40e56b4d68c804f",
       "proof": 207
     }
   }
