@@ -19,7 +19,7 @@ Only one worker at a time works on an issue. The last `work:` comment on the iss
 | `work: started` | A worker has the issue. Take a different one. |
 | `work: stopped` | The issue is free. If it has a branch that is not merged, continue there. |
 | `work: blocked` | The same step failed two times. Take the issue only if you have a new way or if the situation changed. |
-| None | The issue is free. If it has a branch or an open PR with a comment or commit from the last three days, a worker has it. |
+| None | The issue is free. If it has a branch or an open PR with a comment or commit from the last three days, or a PR that waits for the user, a worker has it. |
 
 1. If the issue is free, write `work: started by <worker>, branch <name>`. The worker is the title of your thread or session, because all workers use the same account. Read the comments again. The first `work: started` after the last `work: stopped` or `work: blocked` is valid. If it is not yours, delete your comment.
 2. If you stop before the issue is closed, also after the merge of a part, write `work: stopped` and what is still open. If the same step failed two times, write `work: blocked` and the facts.
