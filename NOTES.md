@@ -92,6 +92,7 @@ What we know:
 - The limit adjuster moves the memory of the scripts. The function at `0x464D50` reads the mission flag at the correct place.
 - Missions 11 to 112 are story missions. Before 98 of them, the screen becomes dark. Missions 41 to 44 follow a mission that ends with a dark screen. The race markers (mission 35) start on a visible screen with CJ on foot, so the restart script shows the screen again before the race menu opens.
 - In missions 35 and 73, a death shows only "Wasted" and not "Mission failed". Thus a death or an arrest during a mission also counts as a failure.
+- `restart_each_mission` keeps the handle of its game open. Windows then does not give the process number to another program, so `taskkill` closes only the game of the test.
 - `tools.auto.restart_each_mission` starts each story mission, lets CJ die and presses F6. 94 of 102 missions pass with one early save. Mission 72 is in this number, but CJ had to die in the attack. Not tested: 36 and 48 (they start in a car), and 56, 59, 71, 78, 83 and 87 (they end by themselves with this save). The program skips each scene with Enter.
 - If "New Model Army" (mission 74) starts again a few seconds after a death, its opening scene can hang in an empty room, also without F6. Enter skips the scene. After a second death, or after a wait of 20 seconds, it did not occur.
 - SmoothTextOutline draws 32 outline copies in place of 8. Each copy has a lower opacity, so a fade keeps its strength.

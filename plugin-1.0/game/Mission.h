@@ -13,15 +13,28 @@ inline bool IsStoryMission(int mission) {
   return mission >= FirstStoryMission && mission <= LastStoryMission;
 }
 
-inline bool IsMissionFailedShown() {
+inline const char* FindText(const char* name) {
+  typedef const char*(__thiscall * Find)(void* texts, const char* name);
+  return ((Find)0x6A0050)((void*)0xC1B340, name);
+}
+
+inline bool IsLargeTextShown(const char* name) {
   const DWORD messages = 0xC1A970, styleSize = 0xC0;
   const int styles = 7;
-
-  typedef const char*(__thiscall * FindText)(void* texts, const char* name);
-  const char* failed = ((FindText)0x6A0050)((void*)0xC1B340, "M_FAIL");
+  const char* text = FindText(name);
 
   for (int style = 0; style < styles; style++) {
-    if (At<const char*>(messages + style * styleSize) == failed) return true;
+    if (At<const char*>(messages + style * styleSize) == text) return true;
+  }
+
+  return false;
+}
+
+inline bool IsMissionFailedShown() { return IsLargeTextShown("M_FAIL"); }
+
+inline bool IsMissionPassedShown() {
+  for (const char* name : {"M_PASS", "M_PASSD", "M_PASSR", "M_PASSS"}) {
+    if (IsLargeTextShown(name)) return true;
   }
 
   return false;

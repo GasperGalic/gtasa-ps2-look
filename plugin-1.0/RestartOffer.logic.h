@@ -4,6 +4,7 @@ struct GameMoment {
   unsigned int frame;
   unsigned int time;
   bool isFailureShown;
+  bool isSuccessShown;
   bool isMissionRunning;
   bool isPlayerDown;
   bool isArrested;
@@ -22,6 +23,7 @@ class RestartOffer {
       : lastFrame(0),
         lastTime(0),
         wasFailureShown(false),
+        wasSuccessShown(false),
         wasMissionRunning(false) {
     Forget();
   }
@@ -36,8 +38,12 @@ class RestartOffer {
     lastFrame = now.frame;
     lastTime = now.time;
 
+    bool hasJustPassed = now.isSuccessShown && !wasSuccessShown;
+    if (state == Started && hasJustPassed) Forget();
     if (state == Started && HasJustFailed(now)) state = Failed;
+
     wasFailureShown = now.isFailureShown;
+    wasSuccessShown = now.isSuccessShown;
     wasMissionRunning = now.isMissionRunning;
 
     if (state != Failed && state != Offered) return Nothing;
@@ -57,7 +63,7 @@ class RestartOffer {
   State state;
   bool isCalm;
   unsigned int calmStart, offerStart, lastFrame, lastTime;
-  bool wasFailureShown, wasMissionRunning;
+  bool wasFailureShown, wasSuccessShown, wasMissionRunning;
 
   void Forget() {
     state = NoMission;

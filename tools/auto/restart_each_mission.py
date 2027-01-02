@@ -36,6 +36,7 @@ START_SECONDS, END_SECONDS, RESTART_SECONDS = 180, 90, 180
 APPEAR_SECONDS, STABLE_SECONDS = 20, 3
 OFFER_DELAY = 4
 LOAD_DELAY = 5
+CLOSE_SECONDS = 10
 MARKER_SECONDS = 10
 MAXIMUM_LAUNCHES = 10
 MONEY_BEFORE_LOAD = 123456789
@@ -161,6 +162,22 @@ def stop_game(process: int) -> None:
     )
 
 
+def is_running(program: Path) -> bool:
+    command = ["tasklist", "/FI", f"IMAGENAME eq {program.name}", "/NH"]
+    output = subprocess.run(command, capture_output=True, text=True).stdout
+    return program.name.lower() in output.lower()
+
+
+def wait_until_closed(program: Path) -> None:
+    end = time.monotonic() + CLOSE_SECONDS
+
+    while is_running(program):
+        if time.monotonic() > end:
+            sys.exit("A game runs already. Possibly the user plays.")
+
+        time.sleep(1)
+
+
 def launch_game(program: Path) -> int:
     with tempfile.TemporaryDirectory() as folder:
         command = [
@@ -208,14 +225,14 @@ class Session:
     def __init__(self, program: Path, slot: int) -> None:
         self.program, self.slot = program, slot
         self.process = 0
+        self.game: Game | None = None
         self.launches = 0
 
     def load_save(self) -> Game:
-        if self.process:
+        if self.game:
             try:
-                game = Game(self.process)
-                if load_again(game, self.slot):
-                    return game
+                if load_again(self.game, self.slot):
+                    return self.game
             except OSError:
                 pass
 
@@ -224,22 +241,23 @@ class Session:
     def start(self) -> Game:
         while self.launches < MAXIMUM_LAUNCHES:
             self.close()
-            self.process = launch_game(self.program)
+            wait_until_closed(self.program)
             self.launches += 1
 
             try:
-                game = Game(self.process)
-                if load_from_main_menu(game, self.slot):
-                    return game
+                self.process = launch_game(self.program)
+                self.game = Game(self.process)
+                if load_from_main_menu(self.game, self.slot):
+                    return self.game
             except OSError:
                 pass
 
         sys.exit("The game stopped too many times.")
 
     def close(self) -> None:
-        if self.process:
+        if self.game:
             stop_game(self.process)
-            self.process = 0
+            self.game = None
 
 
 def test_missions(session: Session, missions: list[int], path: Path) -> None:

@@ -79,10 +79,15 @@ static void __cdecl UpdateScriptsAndOfferRestart() {
   charge.Update(IsAlive() && !IsArrested(), PlayerMoney());
 
   bool isPlayerDown = !IsAlive() || IsArrested();
-  GameMoment now = {FrameNumber(),          GameTime(),
-                    IsMissionFailedShown(), IsMissionScriptActive(),
-                    isPlayerDown,           IsArrested(),
-                    CanRestart(),           restartKey.WasJustPressed()};
+  GameMoment now = {FrameNumber(),
+                    GameTime(),
+                    IsMissionFailedShown(),
+                    IsMissionPassedShown(),
+                    IsMissionScriptActive(),
+                    isPlayerDown,
+                    IsArrested(),
+                    CanRestart(),
+                    restartKey.WasJustPressed()};
 
   switch (offer.Update(now)) {
     case RestartOffer::ShowMessage:
