@@ -84,14 +84,16 @@ What we know:
 - The game copies exactly 28 bytes of the save folder name (`0x745039`). The name of SeparateSaves needs 32, so the plugin also changes the length. SilentPatch replaces this function and copies the full name.
 - QuickSave refuses in a mission, in a vehicle, in the air and indoors. The plugin looks at the mission flag and for an active mission script.
 - RestartMission runs a short script with the commands of the game: mission flag, control off, fade, place, load the scene, start the mission. The marker script of the game also reacts to CJ at the start. Without the mission flag, the mission ran two times at the same time.
-- RestartMission in the game: 35 restarts of the first mission with one copy of the mission each time, 25 of them with an earlier build. Restart from a car and the limit of 30 seconds: pass.
-- RestartMission also works with "Nines and AKs", RYDER3 and CRASH1, after an arrest, and after a death. After a load of an earlier or a later save, F6 does nothing.
+- After a load of an earlier or a later save, F6 does nothing. The limit of 30 seconds: pass.
 - F6 after a death, an arrest and a failure while CJ is alive, in "Nines and AKs": weapons, ammo, health, armour and the hospital or police cost come back. Money that CJ spent does not come back. More money or ammo from the mission stays. F6 from a car and from a bicycle: pass.
 - "Nines and AKs" after an F6 restart, played to its end: pass. After that, F6 does nothing, and a save loads.
 - For a test of an arrest, write 63 to the state of CJ at `+0x530`. The game then does the full arrest. The value 2 at `0xB7CD98 + 0xDC` alone does not end.
 - During an arrest, CJ is alive and has control. The value 2 at `0xB7CD98 + 0xDC` shows the arrest.
 - The limit adjuster moves the memory of the scripts. The function at `0x464D50` reads the mission flag at the correct place.
-- Missions 11 to 112 are story missions. The plugin skips a mission that starts without a dark screen, for example races.
+- Missions 11 to 112 are story missions. Before 98 of them, the screen becomes dark. Missions 41 to 44 follow a mission that ends with a dark screen. The race markers (mission 35) start on a visible screen with CJ on foot, so the restart script shows the screen again before the race menu opens.
+- In missions 35 and 73, a death shows only "Wasted" and not "Mission failed". Thus a death or an arrest during a mission also counts as a failure.
+- `tools.auto.restart_each_mission` starts each story mission, lets CJ die and presses F6. 94 of 102 missions pass with one early save. Mission 72 is in this number, but CJ had to die in the attack. Not tested: 36 and 48 (they start in a car), and 56, 59, 71, 78, 83 and 87 (they end by themselves with this save). The program skips each scene with Enter.
+- If "Supply Lines" (mission 74) starts again a few seconds after a death, its opening scene can hang in an empty room, also without F6. Enter skips the scene. After a second death, or after a wait of 20 seconds, it did not occur.
 - SmoothTextOutline draws 32 outline copies in place of 8. Each copy has a lower opacity, so a fade keeps its strength.
 - The game waits without a limit until a sound track stops (`0x507240` and four more loops) or is ready (`0x4DC100`). The answer -8 means that no file is open. The radio at `0x4EBEE4` accepts it, but the ambience at `0x4D7823` and the cutscene track at `0x4DC07A` do not. SoundWaitFix corrects both.
 - After a file that did not open, the answer stays -8 until the next file is open (flag at `0xB5F8B8 + 0xE29`). Thus -8 can also mean a slow open. The open failed only if there is no open request and the sound thread does not hold its lock. In the game, a sound file that opened after 3 seconds then played.
