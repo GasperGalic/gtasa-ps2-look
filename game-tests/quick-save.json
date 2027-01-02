@@ -43,6 +43,10 @@
     "Another key in QuickSave.ini works": {
       "passed_version": "1e2a0ca881ef7515",
       "proof": 58
+    },
+    "F5 and F6 in the same moment never damage a save": {
+      "passed_version": "1e2a0ca881ef7515",
+      "proof": 169
     }
   }
 }
