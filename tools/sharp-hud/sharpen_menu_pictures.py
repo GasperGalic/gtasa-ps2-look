@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from card_back import draw_card_back, is_standard_card_back
 from dxt1 import compress
+from file_names import checked_file_name
 from picture_sizes import filled_to_blocks, sizes_down_to_one_pixel
 from picture_types import Pixels
 from PIL import Image, ImageFilter
@@ -100,7 +101,7 @@ def enlarge(
 
         padded = {name: with_edge(image) for name, image in images.items()}
         for name, image in padded.items():
-            image.save(source / f"{name}.png")
+            image.save(source / checked_file_name(f"{name}.png"))
 
         command: list[str | Path] = [
             enlarger,

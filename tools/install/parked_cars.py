@@ -27,6 +27,7 @@ MAP_START = struct.Struct("<4s18I")
 OBJECT_COUNT, PLACE_COUNT, PLACES_OFFSET = 1, 5, 15
 OBJECT_SIZE, PLACE_SIZE = 40, 48
 SAME_PLACE_METRES = 1.0
+LARGEST_MAP_FILE = 1024 * 1024
 
 
 class RefusedError(Exception):
@@ -42,11 +43,18 @@ def digest(files: Mapping[str, bytes]) -> str:
     return total.hexdigest()
 
 
+def read_small_file(archive: zipfile.ZipFile, name: str) -> bytes:
+    if archive.getinfo(name).file_size > LARGEST_MAP_FILE:
+        raise RefusedError(f"The mod pack has a file that is too large: {name}")
+
+    return archive.read(name)
+
+
 def read_pack(pack: Path) -> dict[str, bytes]:
     try:
         with zipfile.ZipFile(pack) as archive:
             return {
-                name: archive.read(f"{folder}/{name}")
+                name: read_small_file(archive, f"{folder}/{name}")
                 for folder, names in PACK_PARTS.items()
                 for name in names
             }

@@ -136,6 +136,14 @@ class ParkedCarsTest(unittest.TestCase):
 
         self.assertFalse(self.result.exists())
 
+    def test_a_very_large_file_in_the_pack_is_not_read(self) -> None:
+        self.write_pack(bytes(parked_cars.LARGEST_MAP_FILE + 1))
+
+        with patch.object(zipfile.ZipFile, "read") as read:
+            self.assert_refused()
+
+        read.assert_not_called()
+
     def test_a_running_game_or_another_version_is_refused(self) -> None:
         with patch.object(parked_cars, "write_problem", return_value="Close"):
             self.assert_refused()

@@ -4,6 +4,8 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
+from file_names import checked_file_name
+
 SECTOR = 2048
 WEAPON_DICTIONARY_LIMIT = 200 * SECTOR
 WEAPON_ICON_NAME = re.compile(rb"icon\0", re.IGNORECASE)
@@ -23,7 +25,10 @@ def read_dictionaries(archive_path: str) -> Iterator[tuple[str, bytes]]:
             name = name.split(b"\0")[0].decode("latin1").lower()
             if name.endswith(".txd"):
                 archive.seek(offset * SECTOR)
-                yield name, archive.read((streaming or size) * SECTOR)
+                yield (
+                    checked_file_name(name),
+                    archive.read((streaming or size) * SECTOR),
+                )
 
 
 def has_weapon_icon(dictionary: bytes) -> bool:
