@@ -110,7 +110,10 @@ class GameScript {
     memcpy(commands, buffer, length);
 
     typedef void*(__cdecl * StartScript)(const BYTE* firstCommand);
-    ((StartScript)0x464C20)(commands);
+    void* script = ((StartScript)0x464C20)(commands);
+
+    typedef void(__thiscall * RunUntilWait)(void* script);
+    ((RunUntilWait)0x469F00)(script);
   }
 
  private:

@@ -4,72 +4,76 @@
   ],
   "situations": {
     "F6 starts the mission again after it fails while CJ is alive": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 starts the mission again after a death": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 starts the mission again after an arrest": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 works when CJ is in a vehicle": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 does nothing after 30 seconds": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 does nothing after a load of an earlier save": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 does nothing after a load of a later save": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 works for a mission in San Fierro and in Las Venturas": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "A restarted mission runs to its end, and a save after it loads": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "Weapons, ammo, health and armour come back after a death": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "Weapons, ammo, health and armour come back after an arrest": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 gives back only the hospital or police cost, not money that CJ spent": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "More ammo and money from the mission stay": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "CJ gets no weapons and no armour if he had none before the mission": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "The old weapon comes back if CJ has another weapon of the same type": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 starts the mission again if a death shows only Wasted": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     },
     "F6 does nothing after a death that follows a won race": {
-      "passed_version": "6b92c63588bcb423",
-      "proof": 133
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
+    },
+    "F5 and F6 in the same moment never damage a save": {
+      "passed_version": "db48a88b9b844090",
+      "proof": 169
     }
   }
 }

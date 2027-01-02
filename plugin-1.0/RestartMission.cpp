@@ -49,9 +49,9 @@ static void RestartAsBefore() {
 }
 
 static bool CanRestart() {
-  return IsAlive() && !IsIndoors() && !IsMenuOpen() && !IsCutscenePlaying() &&
-         !IsControlTakenAway() && !IsMissionScriptActive() &&
-         !IsMissionFlagSet() && IsScreenVisible();
+  return IsAlive() && !IsIndoors() && !IsMenuOpen() && !IsSaveMenuRequested() &&
+         !IsCutscenePlaying() && !IsControlTakenAway() &&
+         !IsMissionScriptActive() && !IsMissionFlagSet() && IsScreenVisible();
 }
 
 static void __cdecl RememberMissionStart() {
