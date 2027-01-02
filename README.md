@@ -46,7 +46,7 @@ If a plugin was different from the one in this repository, its last version is i
 
 ## QuickSave
 Press F5 to open the save menu. You must stand on the ground, outdoors, and not be in a mission.
-`QuickSave.ini`: `Key` is a Windows key code. 116 is F5, 117 is F6, 118 is F7.
+`QuickSave.ini`: `Key` is a Windows key code. For example, 116 is F5 and 121 is F10. Do not use 117 to 119, because our other plugins use F6, F7 and F8.
 
 ## RoadGuide
 F7 shows the road route to a target on the minimap while CJ drives. It has three steps: off, your marker (red line), and your marker and missions (gold line for a mission). It is off by default. The large map shows the full route, also when CJ is on foot.
@@ -66,7 +66,7 @@ F8 shows on the large map how many collectibles are left in each district. It is
 `CollectibleFinder.ini`: `Key` is a Windows key code, as in `QuickSave.ini`. `Show` keeps your last choice.
 
 ## RestartMission
-If a story mission fails, the plugin shows "Press F6 to start the mission again." for 30 seconds. F6 puts you back at the start and starts the mission.
+If a story mission fails, the plugin shows "Press F6 to start the mission again." for a short time. You can press F6 for 30 seconds. F6 puts you back at the start and starts the mission.
 
 - It works for story missions that start outdoors with a dark screen. It does not work for the races of the Race Tournament. Go to their marker again.
 - It removes your wanted level. It gives back the weapons, ammo, health and armour that you had at the first start, and the money that the hospital or the police took. It does not give back money that you spent.
