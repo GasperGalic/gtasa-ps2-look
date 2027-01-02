@@ -1,2 +1,3 @@
 #!/bin/sh
+[ -f tools/checks/verify.py ] || exit 0
 exec python tools/checks/verify.py

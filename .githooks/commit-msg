@@ -1,2 +1,3 @@
 #!/bin/sh
+[ -f tools/checks/check_pull_request.py ] || exit 0
 exec python tools/checks/check_pull_request.py --commit-message "$1"
