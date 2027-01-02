@@ -1,11 +1,11 @@
 {
-  "sources": "f747fb2ba02e7cd578f159b901ac6792aa24d3632d1cbf5ff98f2c5d19541b15",
+  "sources": "d2ef51d6374a47177f1ff51bf882c65950277e65d4919214b91a8b25c7d6b9dd",
   "plugins": {
     "CleanLeaves.asi": "b02821cd72581732fa9334c6bd72326c83bf85e6286e8588b65d4829cd712539",
     "CollectibleFinder.asi": "26cc7b68a75b107426b8375eebeaaccd884a886a741eda35386c5a41bea605bb",
     "NightColours.asi": "3dc4741d0cb5d0aad1b4f7911806cced86e2feec5b8219e31300cb5d6e1ad7a8",
     "QuickSave.asi": "4ba97fba0ebb817c0a623a01d869f505f2dcc32a742c21a5d5164aeb4bf18065",
-    "RestartMission.asi": "4354566e52b5e440d45ceae09a3b386a6ae4a4b53eebf7355eef7e7f154a03e1",
+    "RestartMission.asi": "1463566d3484f929e4ef9e140ee538684dc65bc0d0521b9f2721e7b2b7a3054a",
     "RoadGuide.asi": "fdf20c5f244222937afcc640b642ba5a5d2d43fa47e2acf3147999344b94a483",
     "SeparateSaves.asi": "38308b7e0c14ad3a5eba4f6f6067d8a67674ef541271607373ab8335f35fac83",
     "SharpLetters.asi": "9d41bf901d1284aeb627e626a71638772fcf5817dd43b72145a18604fa17c50b",
