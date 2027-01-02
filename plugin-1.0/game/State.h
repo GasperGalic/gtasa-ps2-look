@@ -33,6 +33,7 @@ inline bool IsIndoors() { return At<DWORD>(0xB72914) != 0; }
 inline bool IsMenuOpen() { return At<BYTE>(0xBA67A4) != 0; }
 inline bool IsCutscenePlaying() { return At<BYTE>(0xB5F851) != 0; }
 inline bool IsControlTakenAway() { return At<WORD>(0xB73458 + 0x10E) != 0; }
+inline bool IsSaveMenuRequested() { return At<BYTE>(0xBA67A7) != 0; }
 inline void OpenSaveMenu() { At<BYTE>(0xBA67A7) = 1; }
 
 inline DWORD FrameNumber() { return At<DWORD>(0xB7CB4C); }
