@@ -17,14 +17,14 @@ Only one worker at a time works on an issue. The last `work:` comment on the iss
 | Last comment | State |
 |---|---|
 | `work: started` | A worker has the issue. Take a different one. |
-| `work: stopped` | The issue is free. If it has a branch, continue there. |
+| `work: stopped` | The issue is free. If it has a branch that is not merged, continue there. |
 | `work: blocked` | The same step failed two times. Take the issue only if you have a new way or if the situation changed. |
-| None | The issue is free, if it has no branch and no open PR. |
+| None | The issue is free. If it has a branch or an open PR with a comment or commit from the last three days, a worker has it. |
 
 1. If the issue is free, write `work: started by <worker>, branch <name>`. The worker is the title of your thread or session, because all workers use the same account. Read the comments again. The first `work: started` after the last `work: stopped` or `work: blocked` is valid. If it is not yours, delete your comment.
 2. If you stop before the issue is closed, also after the merge of a part, write `work: stopped` and what is still open. If the same step failed two times, write `work: blocked` and the facts.
 
-If a claim, its branch and its PR have no new comment or commit for three days, its worker stopped. Write one comment in place of step 1: `work: started by <worker>, branch <name>, replaces the claim of <date and time>`. Read the comments again. The first comment that replaces this claim is valid. This does not apply to a PR that waits for the user.
+If a claim, its branch and its PR have no new comment or commit for three days, its worker stopped. Write one comment in place of step 1: `work: started by <worker>, branch <name>, replaces the claim of <date and time>`. Read the comments again. The old claim then ends, and the first comment that replaces it is valid. This does not apply to a PR that waits for the user.
 
 Before you continue after a wait, read the last `work:` comment. If your claim ended, claim the issue again.
 
