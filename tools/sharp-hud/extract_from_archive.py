@@ -4,6 +4,8 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
+from file_names import checked_file_name
+
 SECTOR = 2048
 WEAPON_DICTIONARY_LIMIT = 200 * SECTOR
 WEAPON_ICON_NAME = re.compile(rb"icon\0", re.IGNORECASE)
@@ -37,9 +39,9 @@ def extract(archive_path: str, map_folder: str, weapon_folder: str) -> None:
 
     for name, data in read_dictionaries(archive_path):
         if name.startswith("radar"):
-            Path(map_folder, name).write_bytes(data)
+            Path(map_folder, checked_file_name(name)).write_bytes(data)
         elif has_weapon_icon(data):
-            Path(weapon_folder, name).write_bytes(data)
+            Path(weapon_folder, checked_file_name(name)).write_bytes(data)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from dxt1 import BLOCK, compress
+from file_names import checked_file_name
 from picture_sizes import sizes_down_to_one_pixel
 from picture_types import Pixels, Texture
 from PIL import Image, ImageFilter
@@ -66,7 +67,7 @@ def extract(archive: Path, names: Iterable[str], folder: Path) -> None:
         for name in filter(data.__contains__, names):
             start, size = data[name]
             source.seek(start)
-            (folder / name).write_bytes(source.read(size))
+            (folder / checked_file_name(name)).write_bytes(source.read(size))
 
 
 def is_opaque(texture: Texture) -> bool:

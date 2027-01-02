@@ -6,6 +6,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
+import sharpen_city
+import sharpen_gang_tags
 import sharpen_map
 import sharpen_menu_pictures
 import sharpen_moon
@@ -15,7 +17,7 @@ from build_map_tiles import texture_dictionary
 from check_used_pictures import names_in_archive, unused_pictures
 from detail import at_original_size, detail_agreement
 from dxt1 import dds_file, decoded
-from extract_from_archive import has_weapon_icon
+from extract_from_archive import extract, has_weapon_icon
 from false_lines import permitted_contrasts, remove_false_lines
 from join_map import decode
 from picture_types import Pixels
@@ -42,6 +44,7 @@ from weapon_frame import frame
 from weapon_shapes import REDRAWN_WEAPONS
 
 UNUSED = Path("unused")
+SECTOR = 2048
 LARGEST_MAP_ERROR = 30
 FOUND = 'Found file [0x1] "{}" with handler "gta3.std.{}"\n'
 
@@ -139,6 +142,52 @@ class PictureToolsTest(unittest.TestCase):
         ]
         path.write_bytes(build_dictionary(chunks))
         return path
+
+    def archive_with(self, name: bytes) -> Path:
+        content = self.dictionary({"tag": noise(8, 8)}).read_bytes()
+        sectors = -(-len(content) // SECTOR)
+
+        entry = struct.pack("<IHH24s", 1, sectors, 0, name)
+        start = struct.pack("<4sI", b"VER2", 1) + entry
+
+        archive = self.folder / "gta3.img"
+        archive.write_bytes(start.ljust(SECTOR, b"\0") + content)
+        return archive
+
+    def test_an_archive_cannot_write_outside_the_target_folder(self) -> None:
+        folders = [self.folder / name for name in ("radar", "tags", "icons")]
+        for folder in folders:
+            folder.mkdir()
+
+        for name in ("radar/../../a.txd", "radar\\..\\a.txd", "radar:a.txd"):
+            archive = self.archive_with(name.encode())
+            with self.assertRaises(ValueError):
+                extract(str(archive), str(folders[1]), str(folders[2]))
+
+        other = self.archive_with(b"../car.txd")
+        extract(str(other), str(folders[1]), str(folders[2]))
+        self.assertFalse(list(folders[1].iterdir()))
+
+        tags = self.archive_with(b"tags/../../outside.txd")
+        arguments = ["", str(tags), str(folders[1])]
+        with patch("sys.argv", arguments), self.assertRaises(ValueError):
+            sharpen_gang_tags.main()
+
+        name = "../outside.txd"
+        archive = self.archive_with(name.encode())
+        with self.assertRaises(ValueError):
+            sharpen_city.extract(archive, [name], folders[0])
+
+        self.assertFalse((self.folder / "outside.txd").exists())
+
+    def test_a_picture_name_cannot_write_outside_the_folder(self) -> None:
+        outside = self.folder / "outside"
+        images = {str(outside): noise(8, 8)}
+
+        with self.assertRaises(ValueError):
+            sharpen_menu_pictures.enlarge(images, UNUSED, "unused")
+
+        self.assertFalse(outside.with_suffix(".png").exists())
 
     def test_finds_weapon_icons_with_small_and_capital_letters(self) -> None:
         icon = small_icon_with_a_stick()

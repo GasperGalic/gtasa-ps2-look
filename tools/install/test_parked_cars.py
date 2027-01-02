@@ -1,5 +1,6 @@
 import struct
 import tempfile
+import tracemalloc
 import unittest
 import zipfile
 from pathlib import Path
@@ -114,9 +115,9 @@ class ParkedCarsTest(unittest.TestCase):
     def test_no_other_file_of_the_pack_is_read(self) -> None:
         with patch.object(
             zipfile.ZipFile,
-            "read",
+            "open",
             autospec=True,
-            side_effect=zipfile.ZipFile.read,
+            side_effect=zipfile.ZipFile.open,
         ) as read:
             add_parked_cars(self.game, self.pack)
 
@@ -135,6 +136,33 @@ class ParkedCarsTest(unittest.TestCase):
         self.assert_refused()
 
         self.assertFalse(self.result.exists())
+
+    def write_large_file(self, size: int, compression: int) -> None:
+        folder, names = next(iter(PACK_PARTS.items()))
+        with zipfile.ZipFile(self.pack, "w", compression) as archive:
+            archive.writestr(f"{folder}/{names[0]}", bytes(size))
+
+    def memory_for_a_refused_pack(self) -> int:
+        tracemalloc.start()
+        self.assert_refused()
+        _, most = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+
+        return most
+
+    def test_a_large_file_in_the_pack_cannot_fill_the_memory(self) -> None:
+        size = 32 * parked_cars.LARGEST_MAP_FILE
+        limit = 8 * parked_cars.LARGEST_MAP_FILE
+
+        for compression in (zipfile.ZIP_DEFLATED, zipfile.ZIP_BZIP2):
+            self.write_large_file(size, compression)
+            self.assertLess(self.memory_for_a_refused_pack(), limit)
+
+            false_size = self.pack.read_bytes().replace(
+                struct.pack("<I", size), struct.pack("<I", 1000)
+            )
+            self.pack.write_bytes(false_size)
+            self.assertLess(self.memory_for_a_refused_pack(), limit)
 
     def test_a_running_game_or_another_version_is_refused(self) -> None:
         with patch.object(parked_cars, "write_problem", return_value="Close"):
