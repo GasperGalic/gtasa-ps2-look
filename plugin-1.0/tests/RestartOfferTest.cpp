@@ -108,16 +108,15 @@ static const char* PlayRandomGame(unsigned int seed, int& restarts) {
   return nullptr;
 }
 
-static bool IsOfferedAfterDeath(bool isInMission, bool isLater) {
+static World WorldInMission() {
   World world;
   world.StartMission();
   world.Update(false);
 
-  if (!isInMission) world.EndMission(false);
-  if (isLater) world.Update(false);
+  return world;
+}
 
-  world.PlayerDies();
-  world.Update(false);
+static bool IsOfferedAfterHospital(World& world) {
   world.isDown = false;
 
   for (int step = 0; step < 3; step++) {
@@ -130,14 +129,77 @@ static bool IsOfferedAfterDeath(bool isInMission, bool isLater) {
   return world.isOffered;
 }
 
-int main() {
-  if (!IsOfferedAfterDeath(true, true)) {
-    printf("A death in a mission without the failure text gives no offer.\n");
-    return 1;
-  }
+static bool IsOfferedAfterDeathInMission() {
+  World world = WorldInMission();
+  world.PlayerDies();
+  world.Update(false);
 
-  if (IsOfferedAfterDeath(false, true) || IsOfferedAfterDeath(false, false)) {
-    printf("A death after a passed mission gives an offer.\n");
+  return IsOfferedAfterHospital(world);
+}
+
+static bool IsOfferedAfterDeathInFreePlay() {
+  World world = WorldInMission();
+  world.EndMission(false);
+  world.Update(false);
+
+  world.PlayerDies();
+  world.Update(false);
+
+  return IsOfferedAfterHospital(world);
+}
+
+static bool IsOfferedAfterDeathInLastMoment() {
+  World world = WorldInMission();
+  world.EndMission(false);
+  world.PlayerDies();
+  world.Update(false);
+
+  return IsOfferedAfterHospital(world);
+}
+
+static bool IsOfferedAfterSuccessOfDeadPlayer() {
+  World world = WorldInMission();
+  world.isDown = true;
+  world.Update(false);
+
+  world.EndMission(false);
+  world.Update(false);
+
+  return IsOfferedAfterHospital(world);
+}
+
+static bool IsOfferedInMissionAfterSuccess() {
+  World world = WorldInMission();
+  world.EndMission(false);
+  world.StartMission();
+  world.isSuccessShown = true;
+  world.Update(false);
+
+  world.PlayerDies();
+  world.Update(false);
+
+  return IsOfferedAfterHospital(world);
+}
+
+static const char* PlayKnownGames() {
+  if (!IsOfferedAfterDeathInMission())
+    return "offers nothing after a death without the failure text";
+  if (!IsOfferedInMissionAfterSuccess())
+    return "offers nothing in a mission that follows a passed mission";
+  if (IsOfferedAfterDeathInFreePlay())
+    return "offers a passed mission after a death in free play";
+  if (IsOfferedAfterDeathInLastMoment())
+    return "offers a passed mission after a death in its last moment";
+  if (IsOfferedAfterSuccessOfDeadPlayer())
+    return "offers a mission that passed after the death";
+
+  return nullptr;
+}
+
+int main() {
+  const char* knownProblem = PlayKnownGames();
+  if (knownProblem) {
+    printf("The plugin %s.\n", knownProblem);
     return 1;
   }
 

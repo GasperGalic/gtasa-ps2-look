@@ -33,7 +33,8 @@ inline bool IsLargeTextShown(const char* name) {
 inline bool IsMissionFailedShown() { return IsLargeTextShown("M_FAIL"); }
 
 inline bool IsMissionPassedShown() {
-  for (const char* name : {"M_PASS", "M_PASSD", "M_PASSR", "M_PASSS"}) {
+  for (const char* name :
+       {"M_PASS", "M_PASSD", "M_PASSR", "M_PASSS", "DS_PASS"}) {
     if (IsLargeTextShown(name)) return true;
   }
 

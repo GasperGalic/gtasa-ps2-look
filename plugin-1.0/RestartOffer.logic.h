@@ -24,12 +24,14 @@ class RestartOffer {
         lastTime(0),
         wasFailureShown(false),
         wasSuccessShown(false),
-        wasMissionRunning(false) {
+        wasMissionRunning(false),
+        isFirstUpdate(false) {
     Forget();
   }
 
   void MissionStarted(bool canStartAgain) {
     Forget();
+    isFirstUpdate = true;
     if (canStartAgain) state = Started;
   }
 
@@ -38,12 +40,15 @@ class RestartOffer {
     lastFrame = now.frame;
     lastTime = now.time;
 
-    bool hasJustPassed = now.isSuccessShown && !wasSuccessShown;
-    if (state == Started && hasJustPassed) Forget();
+    bool isNewSuccess = now.isSuccessShown && !wasSuccessShown;
+    bool isOfMissionBefore = isFirstUpdate;
+    if (isNewSuccess && !isOfMissionBefore) Forget();
+
     if (state == Started && HasJustFailed(now)) state = Failed;
 
     wasFailureShown = now.isFailureShown;
     wasSuccessShown = now.isSuccessShown;
+    isFirstUpdate = false;
     wasMissionRunning = now.isMissionRunning;
 
     if (state != Failed && state != Offered) return Nothing;
@@ -63,7 +68,7 @@ class RestartOffer {
   State state;
   bool isCalm;
   unsigned int calmStart, offerStart, lastFrame, lastTime;
-  bool wasFailureShown, wasSuccessShown, wasMissionRunning;
+  bool wasFailureShown, wasSuccessShown, wasMissionRunning, isFirstUpdate;
 
   void Forget() {
     state = NoMission;
