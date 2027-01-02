@@ -25,10 +25,7 @@ def read_dictionaries(archive_path: str) -> Iterator[tuple[str, bytes]]:
             name = name.split(b"\0")[0].decode("latin1").lower()
             if name.endswith(".txd"):
                 archive.seek(offset * SECTOR)
-                yield (
-                    checked_file_name(name),
-                    archive.read((streaming or size) * SECTOR),
-                )
+                yield name, archive.read((streaming or size) * SECTOR)
 
 
 def has_weapon_icon(dictionary: bytes) -> bool:
@@ -42,9 +39,9 @@ def extract(archive_path: str, map_folder: str, weapon_folder: str) -> None:
 
     for name, data in read_dictionaries(archive_path):
         if name.startswith("radar"):
-            Path(map_folder, name).write_bytes(data)
+            Path(map_folder, checked_file_name(name)).write_bytes(data)
         elif has_weapon_icon(data):
-            Path(weapon_folder, name).write_bytes(data)
+            Path(weapon_folder, checked_file_name(name)).write_bytes(data)
 
 
 if __name__ == "__main__":

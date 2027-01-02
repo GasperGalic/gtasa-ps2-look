@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 from extract_from_archive import read_dictionaries
+from file_names import checked_file_name
 from line_smoothing import smooth_along_lines
 from picture_types import Pixels
 from PIL import Image
@@ -64,7 +65,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as folder:
         for name, data in read_dictionaries(str(archive)):
             if name.startswith("tags"):
-                source = Path(folder, name)
+                source = Path(folder, checked_file_name(name))
                 source.write_bytes(data)
                 (target / name).write_bytes(sharpen(source))
 

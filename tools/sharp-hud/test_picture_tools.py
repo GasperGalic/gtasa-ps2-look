@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import numpy as np
 import sharpen_city
+import sharpen_gang_tags
 import sharpen_map
 import sharpen_menu_pictures
 import sharpen_moon
@@ -162,6 +163,15 @@ class PictureToolsTest(unittest.TestCase):
             archive = self.archive_with(name.encode())
             with self.assertRaises(ValueError):
                 extract(str(archive), str(folders[1]), str(folders[2]))
+
+        other = self.archive_with(b"../car.txd")
+        extract(str(other), str(folders[1]), str(folders[2]))
+        self.assertFalse(list(folders[1].iterdir()))
+
+        tags = self.archive_with(b"tags/../../outside.txd")
+        arguments = ["", str(tags), str(folders[1])]
+        with patch("sys.argv", arguments), self.assertRaises(ValueError):
+            sharpen_gang_tags.main()
 
         name = "../outside.txd"
         archive = self.archive_with(name.encode())

@@ -6,11 +6,11 @@
   ],
   "situations": {
     "A tag of each gang is sharp and has the original colours": {
-      "passed_version": "dc837006abdebb14",
+      "passed_version": "7d39324714995ec0",
       "proof": 207
     },
     "CJ can spray over a tag, and the new tag is correct": {
-      "passed_version": "dc837006abdebb14",
+      "passed_version": "7d39324714995ec0",
       "proof": 207
     }
   }
