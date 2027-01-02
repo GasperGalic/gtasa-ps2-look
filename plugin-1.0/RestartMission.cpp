@@ -18,7 +18,6 @@ static UpdateScripts originalUpdateScripts;
 static KeyPress restartKey(VK_F6);
 static RestartOffer offer;
 static int startedMission;
-static bool wasScreenBlack;
 static Position missionStart;
 static WeaponSlots weaponsAtStart;
 static Condition conditionAtStart;
@@ -45,9 +44,8 @@ static void RestartAsBefore() {
   ConditionToReturn condition =
       ConditionFor(conditionAtStart, CurrentCondition(), charge.Total());
 
-  StartMissionAgain({startedMission, wasScreenBlack, missionStart, returned,
-                     condition.health, condition.addedArmour,
-                     condition.addedMoney});
+  StartMissionAgain({startedMission, missionStart, returned, condition.health,
+                     condition.addedArmour, condition.addedMoney});
 }
 
 static bool CanRestart() {
@@ -57,13 +55,11 @@ static bool CanRestart() {
 }
 
 static void __cdecl RememberMissionStart() {
-  bool isStartKnown = IsScreenBlack() || !IsInVehicle();
   bool canStartAgain = IsStoryMission(RequestedMission()) && IsAlive() &&
-                       !IsIndoors() && isStartKnown;
+                       !IsIndoors() && IsScreenBlack();
 
   if (canStartAgain) {
     startedMission = RequestedMission();
-    wasScreenBlack = IsScreenBlack();
     missionStart = PlayerPosition();
     weaponsAtStart = CurrentWeapons();
     conditionAtStart = CurrentCondition();
@@ -79,12 +75,12 @@ static void __cdecl UpdateScriptsAndOfferRestart() {
   charge.Update(IsAlive() && !IsArrested(), PlayerMoney());
 
   bool isPlayerDown = !IsAlive() || IsArrested();
-  bool isSilentFailure = HasNoFailureText(startedMission) && isPlayerDown;
+  bool isSilentFailure = isPlayerDown && HasDeathWithoutText(startedMission);
 
   GameMoment now = {FrameNumber(),
                     GameTime(),
                     IsMissionFailedShown(),
-                    IsSuccessShown(),
+                    IsMissionPassedShown(),
                     IsMissionScriptActive(),
                     isSilentFailure,
                     IsArrested(),

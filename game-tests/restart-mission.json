@@ -67,9 +67,8 @@
       "passed_version": "e1b08825cc698647",
       "proof": 133
     },
-    "F6 opens the race menu again at a race marker, with the street behind it": {
-      "passed_version": "e1b08825cc698647",
-      "proof": 133
+    "F6 does nothing after a death that follows a won race": {
+      "untested_issue": 133
     }
   }
 }

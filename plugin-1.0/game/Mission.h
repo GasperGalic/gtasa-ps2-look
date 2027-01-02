@@ -13,9 +13,15 @@ inline bool IsStoryMission(int mission) {
   return mission >= FirstStoryMission && mission <= LastStoryMission;
 }
 
-inline bool HasNoFailureText(int mission) {
+inline bool IsRaceOver() {
+  const DWORD missionVariables = 0xA48960, raceState = 49;
+  const int showsResult = 14;
+  return At<int>(missionVariables + raceState * sizeof(int)) >= showsResult;
+}
+
+inline bool HasDeathWithoutText(int mission) {
   const int race = 35, supplyLines = 73;
-  return mission == race || mission == supplyLines;
+  return mission == supplyLines || (mission == race && !IsRaceOver());
 }
 
 inline const char* FindText(const char* name) {
@@ -37,9 +43,7 @@ inline bool IsLargeTextShown(const char* name) {
 
 inline bool IsMissionFailedShown() { return IsLargeTextShown("M_FAIL"); }
 
-inline bool IsSuccessShown() {
-  return IsLargeTextShown("M_PASS") || IsLargeTextShown("RACES18");
-}
+inline bool IsMissionPassedShown() { return IsLargeTextShown("M_PASS"); }
 
 typedef void(__cdecl* MissionLoad)();
 
