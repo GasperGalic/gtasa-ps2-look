@@ -11,16 +11,16 @@ This review only reads the code. Do not change code, open a PR, start the game o
 ## Select the code
 Use the newest `development` with its full history. If `git rev-parse --is-shallow-repository` prints `true`, run `git fetch --unshallow origin development` first. Each week, review these two parts. If the user asks for a review of the whole codebase, review all five areas.
 
-1. **New changes:** all commits after the commit that the last report names. If you do not know it, use the last 30 days, and say so in the report. Look for problems between changes that were correct alone.
-2. **One area, each file completely:** divide the ISO week number (`date +%V`) by 5. The remainder gives the area:
+1. **New changes:** all commits after the commit that the last report names. The scheduled task always continues in the same chat, so the report is there. If you do not know it, use the last 30 days, and say so in the report. Look for problems between changes that were correct alone.
+2. **One area, each file completely:** run `echo $(($(date +%s) / 604800 % 5))`. The number gives the area:
 
-| Remainder | Area |
+| Number | Area |
 |---|---|
-| 0 | `plugin-1.0/`: the plugins for saves and missions (SeparateSaves, QuickSave, RestartMission), their headers and their tests, the folder `game/`, `build.bat` and `build-record.json` |
-| 1 | `plugin-1.0/`: all other plugins, their headers and their tests, and `plugin-launcher/` |
-| 2 | `tools/sharp-hud/` |
-| 3 | `tools/install/`, `tools/checks/`, `.githooks/`, `.github/` and the configuration files in the root folder |
-| 4 | `tools/auto/`, `tools/shared/`, `tools/launcher/`, and all documents, skills and `game-tests/` |
+| 0 | `plugin-1.0/`: all other plugins, their headers and their tests, and `plugin-launcher/` |
+| 1 | `tools/sharp-hud/` |
+| 2 | `tools/install/`, `tools/checks/`, `.githooks/`, `.github/` and the configuration files in the root folder |
+| 3 | `tools/auto/`, `tools/shared/`, `tools/launcher/`, and all documents, skills and `game-tests/` |
+| 4 | `plugin-1.0/`: the plugins for saves and missions (SeparateSaves, QuickSave, RestartMission), their headers and their tests, the folder `game/`, `build.bat` and `build-record.json` |
 
 ## Look for
 - **Faults:** a wrong result, a crash, a damaged save or a lost file of the user.
@@ -32,7 +32,7 @@ Use the newest `development` with its full history. If `git rev-parse --is-shall
 ## Prove each finding
 1. Write the exact input or situation that causes the problem, and the line of the code. If you cannot, it is not a finding.
 2. Try to prove that the finding is wrong: read the callers, the tests and `NOTES.md`. Run a small test if the code runs without the game.
-3. Search the open and closed issues. Do not open a second issue for the same problem. Do not open an issue again that the user closed as not planned.
+3. Search the open and closed issues. Do not open a second issue for the same problem. If a corrected problem is back, open a new issue with a link to the old one. Do not open an issue again that the user closed as not planned.
 4. Do not report style, personal taste or a possible future need.
 
 ## Open the issues
