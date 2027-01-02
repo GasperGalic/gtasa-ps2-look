@@ -12,13 +12,18 @@ A worker is one Claude session, or one person, that works on one package. Each p
 Read the board immediately before each game start, merge, freeze and release. Write `game: free` or `development: open` only if the valid claim or freeze is yours. If another worker was first, delete your comment.
 
 ## An issue
-Only one worker at a time works on an issue.
+Only one worker at a time works on an issue. The last `work:` comment on the issue shows its state. Count only comments, branches and PRs of `GasperGalic`.
 
-1. Before you start, read the last `work:` comment, and look for a branch or an open PR for the issue. If the comment is `work: started`, or if there is a branch or a PR, take a different issue. Count only comments, branches and PRs of `GasperGalic`.
-2. Write the comment `work: started`, and read the comments again. If another worker was first, delete your comment.
-3. If you stop without a PR, write `work: stopped` and the reason.
+| Last comment | State |
+|---|---|
+| `work: started` | A worker has the issue. Take a different one. |
+| `work: stopped` | The issue is free. If it has a branch, continue there. |
+| None | The issue is free, if it has no branch and no open PR. |
 
-The comment `work: stopped` makes the issue free. If a claim, its branch and its PR have no new comment or commit for three days, its worker stopped. Then write your claim, and continue on the same branch. A PR that waits for the user is not stopped.
+1. If the issue is free, write `work: started`. Read the comments again. The first `work: started` after the last `work: stopped` is valid. If it is not yours, delete your comment.
+2. If you stop before the issue is closed, also after the merge of a part, write `work: stopped` and what is still open.
+
+If a claim, its branch and its PR have no new comment or commit for three days, its worker stopped. Write `work: stopped, no activity for three days`, and then do step 1. This does not apply to a PR that waits for the user.
 
 ## The game
 Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.
