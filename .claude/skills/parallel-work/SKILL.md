@@ -14,11 +14,11 @@ Read the board immediately before each game start, merge, freeze and release. Wr
 ## An issue
 Only one worker at a time works on an issue.
 
-1. Before you start, look for a branch, an open PR or a comment `work: started` on the issue. If there is one, take a different issue.
+1. Before you start, read the last `work:` comment, and look for a branch or an open PR for the issue. If the comment is `work: started`, or if there is a branch or a PR, take a different issue. Count only comments, branches and PRs of `GasperGalic`.
 2. Write the comment `work: started`, and read the comments again. If another worker was first, delete your comment.
 3. If you stop without a PR, write `work: stopped` and the reason.
 
-If a claim is older than two days and has no branch and no PR, its worker stopped. You can then write your claim.
+The comment `work: stopped` makes the issue free. If a claim, its branch and its PR have no new comment or commit for three days, its worker stopped. Then write your claim, and continue on the same branch. A PR that waits for the user is not stopped.
 
 ## The game
 Only one worker at a time uses the game. The game stops when it is not in front, and all tests share one graphics card.

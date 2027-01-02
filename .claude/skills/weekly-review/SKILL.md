@@ -47,8 +47,8 @@ Use the skill `code-review` at the level `xhigh` for both parts. Use `max` only 
 ## Open the issues
 Obey the rules for the title and the body of an issue in the skill `commit-and-pr`. Do not work on the issues during the review. The last sentence of the body says what to change.
 
-- Open an issue for each important fault that you proved: a player sees it, it can damage a file, or a test or check gives a wrong result.
-- Put faults with the same cause or in the same tool into one issue, with a list of one line for each fault.
+- Open an issue for each important fault that you proved: a player sees it, it can damage a file, it is a security problem, or a test or check gives a wrong result.
+- Put faults with the same cause or in the same tool into one issue, with a list of one line for each fault. Put faults that need the game for their test into a separate issue.
 - Open a maximum of five issues each week for improvements, the most important first. Put the other improvements in the report only.
 - Add the label `bug` for a fault and `enhancement` for an improvement.
 - If you find nothing important, open no issue. This is a good result.
