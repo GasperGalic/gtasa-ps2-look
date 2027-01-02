@@ -4,24 +4,24 @@
   ],
   "situations": {
     "The parked cars of Red County stand upright on the ground": {
-      "passed_version": "de5a3f8c71e963e4",
-      "proof": 79
+      "passed_version": "509b38fb79f8d783",
+      "proof": 207
     },
     "The two added cars in Los Santos stand on their car park": {
-      "passed_version": "de5a3f8c71e963e4",
-      "proof": 79
+      "passed_version": "509b38fb79f8d783",
+      "proof": 207
     },
     "A long drive through Red County stays at 30 fps with stable memory": {
-      "passed_version": "de5a3f8c71e963e4",
-      "proof": 79
+      "passed_version": "509b38fb79f8d783",
+      "proof": 207
     },
     "Saves work with and without the folder": {
-      "passed_version": "de5a3f8c71e963e4",
-      "proof": 79
+      "passed_version": "509b38fb79f8d783",
+      "proof": 207
     },
     "The added cars are gone after the folder is deleted": {
-      "passed_version": "de5a3f8c71e963e4",
-      "proof": 79
+      "passed_version": "509b38fb79f8d783",
+      "proof": 207
     }
   }
 }

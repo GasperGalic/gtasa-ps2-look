@@ -10,24 +10,24 @@
       "untested_issue": 150
     },
     "The cards are sharp in a card game": {
-      "passed_version": "b6fbc257e72f36ce",
-      "proof": 140
+      "passed_version": "373e430143369368",
+      "proof": 207
     },
     "The race map is correct before a race": {
-      "passed_version": "b6fbc257e72f36ce",
-      "proof": 140
+      "passed_version": "373e430143369368",
+      "proof": 207
     },
     "The slot machine and the roulette are correct": {
-      "passed_version": "b6fbc257e72f36ce",
-      "proof": 140
+      "passed_version": "373e430143369368",
+      "proof": 207
     },
     "The dance and lowrider symbols are correct": {
-      "passed_version": "b6fbc257e72f36ce",
-      "proof": 159
+      "passed_version": "373e430143369368",
+      "proof": 207
     },
     "The audio menu shows only the selected radio station in full colour": {
-      "passed_version": "b6fbc257e72f36ce",
-      "proof": 140
+      "passed_version": "373e430143369368",
+      "proof": 207
     }
   }
 }
