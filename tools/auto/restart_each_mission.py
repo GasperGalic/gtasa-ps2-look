@@ -130,7 +130,7 @@ def start_at_marker(game: Game, mission: int) -> Start | None:
         stand_at_marker(game)
         return wait_for_start(game, START_SECONDS)
     finally:
-        game.change_next_mission(original)
+        game.set_missions_at_marker(original)
 
 
 def test_restart(game: Game, mission: int) -> Result:

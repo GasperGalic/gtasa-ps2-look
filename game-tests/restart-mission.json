@@ -62,6 +62,14 @@
     "The old weapon comes back if CJ has another weapon of the same type": {
       "passed_version": "e1b08825cc698647",
       "proof": 133
+    },
+    "F6 starts the mission again if a death shows only Wasted": {
+      "passed_version": "e1b08825cc698647",
+      "proof": 133
+    },
+    "F6 opens the race menu again at a race marker, with the street behind it": {
+      "passed_version": "e1b08825cc698647",
+      "proof": 133
     }
   }
 }
