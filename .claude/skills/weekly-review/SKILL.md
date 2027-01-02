@@ -9,7 +9,7 @@ The code review of a PR sees only one change. The weekly review looks at the cod
 This review only reads the code. Do not change code, open a PR, start the game or use the PC of the user.
 
 ## Select the code
-Use the newest `development`. Each week, review these two parts. If the user asks for a review of the whole codebase, review all five areas.
+Use the newest `development` with its full history. If `git rev-parse --is-shallow-repository` prints `true`, run `git fetch --unshallow origin development` first. Each week, review these two parts. If the user asks for a review of the whole codebase, review all five areas.
 
 1. **New changes:** all commits after the commit that the last report names. If you do not know it, use the last 30 days, and say so in the report. Look for problems between changes that were correct alone.
 2. **One area, each file completely:** divide the ISO week number (`date +%V`) by 5. The remainder gives the area:
